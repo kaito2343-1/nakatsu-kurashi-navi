@@ -8,74 +8,25 @@
    ============================================================ */
 
 (function () {
+  // 一覧、ホーム、キーワードのカテゴリ名で同じ判定を使う。
+  // 住所・紹介文の「駐車場あり」「病院の近く」などは施設の種類に含めない。
   const CATEGORY_PRESETS = [
-    {
-      key: "all",
-      label: "すべて",
-      icon: "🔎",
-      test: function () { return true; }
-    },
-    {
-      key: "飲食店",
-      label: "飲食店",
-      icon: "🍽️",
-      words: ["飲食", "ご飯", "安いご飯", "弁当", "惣菜", "ランチ", "居酒屋", "夜ご飯", "ラーメン", "カフェ", "焼肉", "寿司", "からあげ", "食堂", "レストラン", "ファミレス", "バー", "焼き鳥", "海鮮", "テイクアウト"]
-    },
-    {
-      key: "居酒屋",
-      label: "居酒屋",
-      icon: "🍺",
-      words: ["居酒屋", "夜ご飯", "焼き鳥", "串", "バー", "大衆酒場", "飲み会", "海鮮", "刺身", "二軒目"]
-    },
-    {
-      key: "ラーメン",
-      label: "ラーメン",
-      icon: "🍜",
-      words: ["ラーメン", "中華", "麺", "しおラーメン", "豚骨"]
-    },
-    {
-      key: "カフェ",
-      label: "カフェ",
-      icon: "☕",
-      words: ["カフェ", "喫茶", "コーヒー", "coffee", "スイーツ"]
-    },
-    {
-      key: "病院",
-      label: "病院",
-      icon: "🏥",
-      words: ["病院", "歯医者", "歯科", "クリニック", "内科", "整形", "外科", "救急"]
-    },
-    {
-      key: "薬局",
-      label: "薬局",
-      icon: "💊",
-      words: ["薬局", "ドラッグ", "市販薬", "処方箋"]
-    },
-    {
-      key: "駐車場",
-      label: "駐車場",
-      icon: "🅿️",
-      words: ["駐車場", "パーキング", "コインパーキング", "駐車"]
-    },
-    {
-      key: "スーパー",
-      label: "スーパー",
-      icon: "🛒",
-      words: ["スーパー", "買い物", "ショッピング", "ゆめタウン", "イオン", "モール", "マーケット", "食品", "shopping"]
-    },
-    {
-      key: "観光",
-      label: "観光",
-      icon: "🏯",
-      words: ["観光", "中津城", "福澤", "福沢", "歴史", "資料館", "記念館", "寺", "神社", "道の駅", "温泉"]
-    },
-    {
-      key: "生活",
-      label: "生活",
-      icon: "🏠",
-      words: ["生活", "市役所", "手続き", "銀行", "ATM", "郵便", "コインランドリー", "相談", "福祉", "子育て", "図書館", "ホテル", "美容", "車", "修理"]
-    }
+    { key: "all", label: "すべて", icon: "🔎" },
+    { key: "飲食店", icon: "🍽️", group: /飲食|ご飯|弁当|惣菜|ランチ|定食|ラーメン|居酒屋|焼肉|寿司|からあげ|食堂|レストラン|喫茶|^カフェ|焼き鳥|テイクアウト/ },
+    { key: "居酒屋", icon: "🍺", group: /居酒屋|酒場|焼き鳥/, tags: ["居酒屋", "大衆酒場"] },
+    { key: "ラーメン", icon: "🍜", group: /ラーメン|中華そば|らーめん/, tags: ["ラーメン", "中華そば"] },
+    { key: "カフェ", icon: "☕", group: /^カフェ|喫茶/, tags: ["カフェ", "喫茶店"] },
+    { key: "病院", icon: "🏥", group: /病院|歯医者|歯科|クリニック|医院|診療所/ },
+    { key: "薬局", icon: "💊", group: /薬局|ドラッグストア/ },
+    { key: "駐車場", icon: "🅿️", group: /駐車場|パーキング/ },
+    { key: "スーパー", label: "スーパー・コンビニ", icon: "🛒", group: /スーパー|コンビニ|ショッピング|買い物/, tags: ["スーパー", "コンビニ", "ショッピングモール"] },
+    { key: "観光", icon: "🏯", group: /観光|釣り場|公園|歴史|名所|温泉/, tags: ["観光", "歴史", "公園", "温泉", "名所", "絶景"] },
+    { key: "生活", icon: "🏠", group: /生活|市役所|手続き|銀行|ATM|郵便|コインランドリー|相談|福祉|子育て|図書館|ホテル|美容|車・|修理|ガソリン/, tags: ["公共施設", "図書館", "交通"] }
   ];
+  CATEGORY_PRESETS.forEach(function (preset) {
+    if (!preset.label) preset.label = preset.key;
+  });
+  const isFavoritesPage = document.body.dataset.page === "favorites";
 
   function safeText(value) {
     return String(value || "")
@@ -86,35 +37,39 @@
   }
 
   function normalizeText(value) {
-    return String(value || "").toLowerCase();
+    return String(value || "").normalize("NFKC").toLowerCase()
+      .replace(/溪/g, "渓").replace(/澤/g, "沢").replace(/唐揚げ?/g, "からあげ");
   }
 
   function facilityText(facility) {
-    const tags = Array.isArray(facility.tags) ? facility.tags.join(" ") : String(facility.tags || "");
-    return [
-      facility.name,
-      facility.category,
-      facility.description,
-      facility.address,
-      facility.memo,
-      facility.sourceMemo,
-      tags
-    ].join(" ").toLowerCase();
+    return normalizeText([
+      facility.name, facility.category, facility.description, facility.address,
+      facility.memo, (facility.tags || []).join(" ")
+    ].join(" "));
   }
 
   function matchesPreset(facility, preset) {
     if (!preset || preset.key === "all") return true;
-    if (typeof preset.test === "function") return preset.test(facility);
-
-    const text = facilityText(facility);
-    return (preset.words || []).some(function (word) {
-      return text.indexOf(normalizeText(word)) !== -1;
-    });
+    return preset.group.test(facility.category || "") ||
+      Boolean(preset.tags && preset.tags.some(tag => (facility.tags || []).includes(tag)));
   }
 
   function getPresetByKey(key) {
-    return CATEGORY_PRESETS.find(function (preset) {
-      return preset.key === key;
+    return CATEGORY_PRESETS.find(preset => preset.key === key || preset.label === key);
+  }
+
+  function categoryCounts(list) {
+    return CATEGORY_PRESETS.map(preset => ({
+      ...preset, count: list.filter(f => matchesPreset(f, preset)).length
+    }));
+  }
+
+  function matchesWords(facility, terms) {
+    if (!terms.length) return true;
+    const text = facilityText(facility);
+    return terms.every(({ word, preset }) => {
+      if (preset) return matchesPreset(facility, preset);
+      return text.includes(word);
     });
   }
 
@@ -248,24 +203,13 @@
     if (typeof facilities === "undefined" || !Array.isArray(facilities)) return [];
 
     const preset = getPresetByKey(state.category);
+    const terms = normalizeText(state.keyword).split(/\s+/).filter(Boolean)
+      .map(word => ({ word, preset: getPresetByKey(word) }));
 
     return facilities.filter(function (facility) {
       normalizeFacility(facility);
-
-      if (state.category === "favorites") {
-        if (state.favorites.indexOf(facility.id) === -1) return false;
-      } else if (state.category !== "all") {
-        if (preset) {
-          if (!matchesPreset(facility, preset)) return false;
-        } else if (facility.category !== state.category) {
-          return false;
-        }
-      }
-
-      if (state.keyword) {
-        const text = facilityText(facility);
-        if (text.indexOf(normalizeText(state.keyword)) === -1) return false;
-      }
+      if (state.favoritesOnly && !state.favorites.includes(facility.id)) return false;
+      if (!matchesPreset(facility, preset) || !matchesWords(facility, terms)) return false;
 
       if (state.openNowOnly) {
         const openStatus = window.getOpenStatus(facility);
@@ -379,22 +323,21 @@
     normalizeAllFacilities();
     let html = "";
 
-    CATEGORY_PRESETS.forEach(function (preset) {
-      const count = preset.key === "all"
-        ? facilities.length
-        : facilities.filter(function (facility) {
-            return matchesPreset(facility, preset);
-          }).length;
-
+    categoryCounts(facilities).forEach(function (preset) {
+      const count = preset.count;
       const active = state.category === preset.key ? "active" : "";
 
-      html += '<button class="cat-btn ' + active + '" type="button" data-category="' + safeText(preset.key) + '">' +
+      html += '<button class="cat-btn ' + active + '" aria-pressed="' + Boolean(active) + '" type="button" data-category="' + safeText(preset.key) + '">' +
         safeText(preset.icon + " " + preset.label) +
         ' <span class="cat-count">(' + count + ')</span>' +
       '</button>';
     });
 
+    if (nav.dataset.markup === html) return;
+    const previousLeft = nav.scrollLeft;
+    nav.dataset.markup = html;
     nav.innerHTML = html;
+    nav.scrollLeft = previousLeft;
 
     nav.querySelectorAll(".cat-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -408,7 +351,8 @@
     const btn = document.getElementById("favOnlyBtn");
     if (!btn) return;
 
-    const active = state.category === "favorites";
+    const active = state.favoritesOnly;
+    btn.setAttribute("aria-pressed", String(active));
     btn.classList.toggle("active", active);
     btn.textContent = active ? "⭐ お気に入り表示中" : "⭐ お気に入りだけ表示";
   };
@@ -430,11 +374,7 @@
     list.innerHTML = filtered.map(window.createCardHtml).join("");
 
     if (resultCount) {
-      const catLabel = state.category === "all"
-        ? "すべて"
-        : state.category === "favorites"
-          ? "お気に入り"
-          : state.category;
+      const catLabel = getPresetByKey(state.category).label;
 
       resultCount.textContent = filtered.length + "件表示中｜カテゴリ：" + catLabel +
         (state.keyword ? "｜検索：" + state.keyword : "");
@@ -464,6 +404,15 @@
     const modal = document.getElementById("requestModal");
     const modalCloseBtn = document.getElementById("modalCloseBtn");
 
+    const params = new URLSearchParams(location.search);
+    const initial = getPresetByKey(params.get("category"));
+    state.category = initial && !isFavoritesPage ? initial.key : "all";
+    state.keyword = (keywordInput?.value || params.get("q") || "").trim();
+    state.openNowOnly = !isFavoritesPage && params.get("open") === "1";
+    state.favoritesOnly = isFavoritesPage;
+    if (keywordInput) keywordInput.value = state.keyword;
+    if (openNowToggle) openNowToggle.checked = state.openNowOnly;
+
     if (searchForm) {
       searchForm.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -488,7 +437,7 @@
 
     if (favOnlyBtn) {
       favOnlyBtn.addEventListener("click", function () {
-        state.category = state.category === "favorites" ? "all" : "favorites";
+        state.favoritesOnly = !state.favoritesOnly;
         window.render();
       });
     }
@@ -498,6 +447,7 @@
         state.category = "all";
         state.keyword = "";
         state.openNowOnly = false;
+        state.favoritesOnly = isFavoritesPage;
 
         if (keywordInput) keywordInput.value = "";
         if (openNowToggle) openNowToggle.checked = false;
@@ -528,6 +478,7 @@
   }
 
   /* 後から読み込むファイル（phase1/phase2など）がカテゴリ判定を再利用できるように公開 */
+  window.nakatsuCategoryCounts = categoryCounts;
   window.NAKATSU_CATEGORY_PRESETS = CATEGORY_PRESETS;
   window.NAKATSU_MATCHES_PRESET = matchesPreset;
 
@@ -537,14 +488,9 @@
         loadFavorites();
       }
 
+      normalizeAllFacilities();
       setupEvents();
-      window.render();
-
-      // Supabaseなど非同期追加データが後から来る場合の再描画
-      // ※ window.render を直接渡すと「その時点の関数」が固定されてしまい、
-      //   後から読み込む改善レイヤーのrenderが無視されるため、関数で包んで呼ぶ
-      setTimeout(function () { window.render(); }, 800);
-      setTimeout(function () { window.render(); }, 1800);
+      document.addEventListener("nakatsu:app-ready", () => window.render(), { once: true });
     } catch (error) {
       console.error("中津くらしナビ改善パッチでエラー:", error);
     }

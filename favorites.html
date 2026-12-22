@@ -49,41 +49,23 @@
   </div>
 
   <section class="hero-search" aria-label="検索とカテゴリ絞り込み">
-    <h2 class="hero-search-title">何を探しますか？</h2>
-
+    <h2 class="hero-search-title">お気に入り</h2>
+    <p class="search-help">このブラウザに保存したお店・施設です。星をタップすると解除できます。</p>
     <form class="search-row" id="searchForm">
       <label for="keywordInput" class="visually-hidden">キーワード検索</label>
       <input
         type="text"
         id="keywordInput"
-        placeholder="例：居酒屋、ラーメン、薬局、駐車場"
+        placeholder="お気に入りの中から検索"
         autocomplete="off"
       >
       <button type="submit" id="searchBtn">検索</button>
     </form>
 
-    <p class="search-help">
-      店名が分からない人は、下のカテゴリボタンから探せます。
-    </p>
-
-    <p class="category-block-title">目的別カテゴリ</p>
-    <nav class="category-scroll" id="categoryScroll" aria-label="カテゴリで絞り込み"></nav>
-
-    <div class="filter-row">
-      <label class="open-now-toggle">
-        <input type="checkbox" id="openNowToggle">
-        <span>営業時間で絞り込み（営業時間が確認できた施設のみ対象）</span>
-      </label>
-
-      <div class="action-row">
-        <button type="button" id="favOnlyBtn" class="fav-only-btn">⭐ お気に入りだけ表示</button>
-        <button type="button" id="resetBtn" class="reset-btn">ぜんぶ表示に戻す</button>
-      </div>
-    </div>
+    <button type="button" id="resetBtn" class="reset-btn">検索をクリア</button>
   </section>
 
   <main>
-    <h2 class="section-heading">お気に入り</h2>
     <p id="resultCount" class="result-count" aria-live="polite"></p>
 
     <div id="cardList" class="card-list"></div>
@@ -135,7 +117,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app-shell.js?v=10"></script>
+<script src="app-shell.js?v=14"></script>
 <link rel="stylesheet" href="local-app-theme.css?v=1" data-theme-final>
 </body>
 </html>

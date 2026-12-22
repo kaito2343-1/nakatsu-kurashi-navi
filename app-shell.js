@@ -26,8 +26,6 @@
     "bulk-facilities-003.js?v=1",
     "bulk-facilities-004.js?v=1",
 
-    "food-extra-all.js?v=1",
-
     "safety-cleanup-extra.js?v=1",
     "official-url-extra.js?v=1",
     "official-url-extra-002.js?v=1",
@@ -37,26 +35,29 @@
     "instagram-extra-002.js?v=1",
 
     "supabase-config.js?v=3",
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-    "supabase-auth.js?v=2",
     "dynamic-facilities-extra.js?v=5",
 
     "ranking.js?v=1",
-    "ui-extra.js?v=1",
+    "ui-extra.js?v=2",
     "about-extra.js?v=1",
 
-    "core-upgrade.js?v=1",
+    "core-upgrade.js?v=2",
 
     "design-refresh.js?v=2",
-    "phase2-features.js?v=1",
+    "phase2-features.js?v=2",
+
+    "local-app-theme.js?v=1",
+    "search-ux-upgrade.js?v=2"
+  ];
+
+  var OPTIONAL = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "supabase-auth.js?v=2",
     "phase4-shop-status.js?v=1",
     "status-note-extra.js?v=2",
     "phase6-business-upgrade.js?v=7",
     "phase6-position-fix.js?v=1",
-
-        "shop-profile-public.js?v=3",
-    "local-app-theme.js?v=1",
-    "search-ux-upgrade.js?v=1"
+    "shop-profile-public.js?v=3"
   ];
 
   function getBasePath() {
@@ -82,43 +83,34 @@
     });
   }
 
-  function loadScriptsSequentially(list, index, done) {
-    if (index >= list.length) {
-      done();
-      return;
-    }
+  // 通信は並行にし、実行は定義順を守る。外部SDKを待たずに検索を開始する。
+  function loadScripts(list) {
+    return Promise.all(list.map(function (src) {
+      return new Promise(function (resolve) {
+        var script = document.createElement("script");
+        script.async = false;
+        script.src = /^https?:/.test(src) ? src : BASE + src;
+        script.onload = resolve;
+        script.onerror = function () {
+          console.warn("[app-shell] 読み込み失敗:", src);
+          resolve();
+        };
+        document.body.appendChild(script);
+      });
+    }));
+  }
 
-    var src = list[index];
-    var isAbsolute = /^https?:\/\//.test(src);
-    var script = document.createElement("script");
-
-    script.src = isAbsolute ? src : BASE + src;
-
-    script.onload = function () {
-      loadScriptsSequentially(list, index + 1, done);
-    };
-
-    script.onerror = function () {
-      console.warn(
-        "[app-shell] 読み込み失敗（続行します）:",
-        src
-      );
-
-      loadScriptsSequentially(list, index + 1, done);
-    };
-
-    document.body.appendChild(script);
+  function start() {
+    loadScripts(SCRIPTS).then(function () {
+      document.dispatchEvent(new CustomEvent("nakatsu:app-ready"));
+      loadScripts(OPTIONAL);
+    });
   }
 
   loadStyles();
-
-  loadScriptsSequentially(
-    SCRIPTS,
-    0,
-    function () {
-      document.dispatchEvent(
-        new CustomEvent("nakatsu:app-ready")
-      );
-    }
-  );
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
 })();

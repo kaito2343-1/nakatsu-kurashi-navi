@@ -207,6 +207,7 @@
       }
 
       .bottom-nav-btn {
+        text-decoration: none;
         border: none;
         border-radius: 18px;
         padding: 8px 4px 7px;
@@ -345,61 +346,28 @@
     nav.id = "bottomNav";
     nav.className = "bottom-nav";
     nav.setAttribute("aria-label", "下部メニュー");
-    nav.innerHTML = `
-      <button type="button" class="bottom-nav-btn is-active" data-nav="home">
-        <span class="bottom-nav-icon">🏠</span>
-        <span class="bottom-nav-label">ホーム</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-nav="search">
-        <span class="bottom-nav-icon">🔎</span>
-        <span class="bottom-nav-label">検索</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-nav="fav">
-        <span class="bottom-nav-icon">⭐</span>
-        <span class="bottom-nav-label">お気に入り</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-nav="request">
-        <span class="bottom-nav-icon">📩</span>
-        <span class="bottom-nav-label">掲載依頼</span>
-      </button>
-    `;
-
-    document.body.appendChild(nav);
-
-    nav.querySelectorAll(".bottom-nav-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        nav.querySelectorAll(".bottom-nav-btn").forEach(function (b) {
-          b.classList.remove("is-active");
-        });
-        btn.classList.add("is-active");
-
-        const action = btn.dataset.nav;
-
-        if (action === "home") {
-          resetAll();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-
-        if (action === "search") {
-          const input = document.getElementById("keywordInput");
-          scrollToElement(document.querySelector(".search-section"));
-          setTimeout(function () {
-            if (input) input.focus();
-          }, 300);
-        }
-
-        if (action === "fav") {
-          const favBtn = document.getElementById("favOnlyBtn");
-          if (favBtn) favBtn.click();
-          scrollToElement(document.querySelector("main"));
-        }
-
-        if (action === "request") {
-          const requestBtn = document.getElementById("postRequestBtn");
-          if (requestBtn) requestBtn.click();
-        }
-      });
+    const pages = [
+      ["home", "index.html", "🏠", "ホーム"],
+      ["shops", "shops.html", "🔎", "探す"],
+      ["favorites", "favorites.html", "⭐", "お気に入り"],
+      ["business", "business.html", "📩", "掲載案内"]
+    ];
+    const keys = ["home", "search", "fav", "request"];
+    pages.forEach(function ([page, href, icon, label], index) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.className = "bottom-nav-btn";
+      link.dataset.nav = keys[index];
+      if (document.body.dataset.page === page) {
+        link.classList.add("is-active");
+        link.setAttribute("aria-current", "page");
+        if (page === "shops") link.href = "#keywordInput";
+      }
+      link.innerHTML = '<span class="bottom-nav-icon" aria-hidden="true">' + icon +
+        '</span><span class="bottom-nav-label">' + label + '</span>';
+      nav.appendChild(link);
     });
+    document.body.appendChild(nav);
   }
 
   ready(function () {

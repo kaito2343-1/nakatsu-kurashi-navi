@@ -191,6 +191,11 @@
     var noResult = $("#noResult");
     if (!noResult || noResult.hidden || $(".no-result-upgrade", noResult)) return;
 
+    if (document.body.dataset.page === "favorites" && !$("#keywordInput").value.trim()) {
+      noResult.innerHTML = '<span class="no-result-upgrade"><strong>表示できるお気に入りはありません</strong>' +
+        '<span>店舗の♡や☆を押すと、ここから開けます。</span><a href="shops.html">お店を探す</a></span>';
+      return;
+    }
     noResult.innerHTML =
       '<div class="no-result-upgrade">' +
         '<span class="no-result-upgrade__icon" aria-hidden="true">🔍</span>' +
@@ -295,7 +300,7 @@
       button.textContent = "↗ 共有";
 
       button.addEventListener("click", function () {
-        var url = new URL(window.location.href);
+        var url = new URL("shops.html", window.location.href);
         url.searchParams.set("q", title);
         if (id) url.hash = "facility-" + id;
 
@@ -379,7 +384,7 @@
 
     var cardList = $("#cardList");
     if (cardList && "MutationObserver" in window) {
-      new MutationObserver(enhance).observe(cardList, { childList: true, subtree: true });
+      new MutationObserver(enhance).observe(cardList, { childList: true });
     }
 
     var noResult = $("#noResult");
@@ -392,32 +397,14 @@
     }
   }
 
-  function applySharedSearch() {
-    var input = $("#keywordInput");
-    if (!input) return;
-
-    var query = new URLSearchParams(window.location.search).get("q");
-    if (query && !input.value.trim()) {
-      input.value = query;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-  }
-
   function init() {
     if (!$("#cardList")) return;
     injectStyles();
     bind();
-    applySharedSearch();
+
     enhance();
   }
 
   document.addEventListener("nakatsu:app-ready", init, { once: true });
 
-  if (document.readyState !== "loading") {
-    setTimeout(init, 1500);
-  } else {
-    document.addEventListener("DOMContentLoaded", function () {
-      setTimeout(init, 1500);
-    }, { once: true });
-  }
 })();

@@ -187,27 +187,59 @@
      5. チェーンまとめ表示（render の置き換え）
         元の render と同じ流れ＋同一チェーン2店舗以上をまとめる
   ========================================================= */
+  const pageSize = 24;
+  let limit = pageSize;
+  let previousFilters = "";
+
   function chainAwareRender() {
     var cardListEl = document.getElementById("cardList");
     var noResultEl = document.getElementById("noResult");
     var resultCountEl = document.getElementById("resultCount");
     if (!cardListEl) return;
 
-    /* index.html内の改善パッチと同じ流れ：カテゴリナビとお気に入りボタンも更新 */
-    if (typeof window.renderCategoryNav === "function") window.renderCategoryNav();
-    if (typeof window.renderFavOnlyButton === "function") window.renderFavOnlyButton();
+    window.renderCategoryNav();
+    window.renderFavOnlyButton();
 
-    var filtered = getFilteredFacilities();
-
+    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, p2]);
+    if (previousFilters !== filters) {
+      limit = pageSize;
+      previousFilters = filters;
+    }
+    const all = getFilteredFacilities();
+    const filtered = all.slice(0, limit);
     if (resultCountEl) {
-      var catLabel = state.category === "all"
-        ? "すべて"
-        : state.category === "favorites"
-          ? "お気に入り"
-          : state.category;
-      resultCountEl.textContent = filtered.length + "件表示中｜カテゴリ：" + catLabel +
+      const label = window.NAKATSU_CATEGORY_PRESETS.find(preset => preset.key === state.category).label;
+      const suffix = all.length > filtered.length ? "（" + filtered.length + "件表示）" : "";
+      resultCountEl.textContent = all.length + "件" + suffix +
+        (state.favoritesOnly ? "｜お気に入り" : "") +
+        (state.category !== "all" ? "｜" + label : "") +
         (state.keyword ? "｜検索：" + state.keyword : "");
     }
+
+    let more = document.getElementById("moreResults");
+    if (!more) {
+      more = document.createElement("button");
+      more.type = "button";
+      more.id = "moreResults";
+      more.setAttribute("aria-controls", "cardList");
+      cardListEl.after(more);
+      more.addEventListener("click", function () {
+        const shown = new Set(Array.from(cardListEl.querySelectorAll(".card"), card => card.dataset.id));
+        limit += pageSize;
+        window.render();
+        const next = Array.from(cardListEl.querySelectorAll(".card")).find(card => !shown.has(card.dataset.id));
+        if (next) {
+          const details = next.closest("details");
+          if (details) details.open = true;
+          next.tabIndex = -1;
+          next.focus({ preventScroll: true });
+          next.scrollIntoView({ block: "start" });
+        }
+      });
+    }
+    const remaining = all.length - filtered.length;
+    more.hidden = !remaining;
+    more.textContent = remaining ? "次の" + Math.min(pageSize, remaining) + "件を見る（残り" + remaining + "件）" : "";
 
     if (filtered.length === 0) {
       cardListEl.innerHTML = "";
@@ -258,7 +290,11 @@
       htmlParts.push(createCardHtml(f));
     });
 
+    const expanded = new Set($all("details[open] .p2-chain-name", cardListEl).map(el => el.textContent));
     cardListEl.innerHTML = htmlParts.join("");
+    $all(".p2-chain-name", cardListEl).forEach(el => {
+      if (expanded.has(el.textContent)) el.closest("details").open = true;
+    });
 
     /* お気に入りボタンの結線（元の render と同じ） */
     $all(".fav-btn", cardListEl).forEach(function (btn) {
@@ -387,7 +423,9 @@
       ".p2-chain-group[open] .p2-chain-summary { border-bottom: 1px solid var(--hairline, #e3e2da); }",
       ".p2-chain-group[open] .p2-chain-hint { display: none; }",
       ".p2-chain-body { padding: 12px; background: var(--paper, #f2f1ec); display: flex; flex-direction: column; gap: 12px; }",
-      ".p2-chain-body .card { box-shadow: none; }"
+      ".p2-chain-body .card { box-shadow: none; }",
+      "#moreResults:not([hidden]) { display:block; margin:20px auto 32px; padding:14px 24px; border-radius:16px; background:#185342; color:#fff; font:inherit; font-weight:700; border:0; cursor:pointer; }",
+      "#cardList .card { scroll-margin-top:96px; }"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -417,15 +455,7 @@
 
     document.addEventListener("nakatsu:facilities-updated", attachPaymentSamples);
 
-    render();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      /* phase1（setTimeout 50ms）の初期化が終わってから動かす */
-      setTimeout(init, 150);
-    });
-  } else {
-    setTimeout(init, 150);
-  }
+  init();
 })();

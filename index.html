@@ -1774,7 +1774,7 @@ body[data-page="home"] .toast {
 
           <div class="nk-hero-links" aria-label="人気の検索">
             <span>人気：</span>
-            <a href="shops.html?q=%E5%B1%85%E9%85%92%E5%B1%8B">駅周辺の居酒屋</a>
+            <a href="shops.html?q=中津駅%20居酒屋">駅周辺の居酒屋</a>
             <a href="shops.html?q=%E3%81%8B%E3%82%89%E3%81%82%E3%81%92">中津からあげ</a>
             <a href="shops.html?q=%E7%97%85%E9%99%A2">病院</a>
           </div>
@@ -1806,8 +1806,8 @@ body[data-page="home"] .toast {
           </div>
           <div class="nk-floating-card nk-floating-card-b">
             <span>📍</span>
-            <strong>現在地周辺</strong>
-            <small>近いお店を見つける</small>
+            <strong>中津駅周辺</strong>
+            <small>駅周辺のお店を探す</small>
           </div>
         </div>
       </div>
@@ -1864,9 +1864,9 @@ body[data-page="home"] .toast {
             <a class="nk-map-chip chip-yabakei" href="shops.html?q=%E8%80%B6%E9%A6%AC%E6%B8%93">耶馬溪</a>
           </div>
 
-          <a class="nk-nearby-button" href="shops.html?nearby=1">
+          <a class="nk-nearby-button" href="shops.html?q=中津駅">
             <span aria-hidden="true">⌖</span>
-            現在地から近いお店を探す
+            中津駅周辺のお店を探す
             <span aria-hidden="true">→</span>
           </a>
 
@@ -1891,12 +1891,12 @@ body[data-page="home"] .toast {
         <div class="nk-purpose-grid">
           <a class="nk-purpose-card" href="shops.html?q=%E5%AD%90%E9%80%A3%E3%82%8C">
             <span aria-hidden="true">👨‍👩‍👧</span>
-            <div><strong>家族で出かける</strong><small>子連れ・駐車場ありから探す</small></div>
+            <div><strong>家族で出かける</strong><small>子連れの情報がある施設</small></div>
             <b aria-hidden="true">→</b>
           </a>
-          <a class="nk-purpose-card" href="shops.html?q=%E5%96%B6%E6%A5%AD%E4%B8%AD">
+          <a class="nk-purpose-card" href="shops.html?open=1">
             <span aria-hidden="true">◷</span>
-            <div><strong>今から行ける場所</strong><small>営業時間を確認して探す</small></div>
+            <div><strong>営業時間で絞り込む</strong><small>掲載時間からの目安を見る</small></div>
             <b aria-hidden="true">→</b>
           </a>
           <a class="nk-purpose-card" href="tourism.html">
@@ -1904,7 +1904,7 @@ body[data-page="home"] .toast {
             <div><strong>中津を観光する</strong><small>名物・歴史・モデルコース</small></div>
             <b aria-hidden="true">→</b>
           </a>
-          <a class="nk-purpose-card" href="shops.html?q=%E9%9B%A8%E3%81%AE%E6%97%A5">
+          <a class="nk-purpose-card" href="shops.html?q=屋内">
             <span aria-hidden="true">☂</span>
             <div><strong>雨の日に過ごす</strong><small>屋内施設や買い物スポット</small></div>
             <b aria-hidden="true">→</b>
@@ -1992,7 +1992,7 @@ body[data-page="home"] .toast {
 <div class="home-hero-extra" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app-shell.js?v=13"></script>
+<script src="app-shell.js?v=14"></script>
 <script>
 /* ============================================================
    中津くらしナビ home-redesign.js
@@ -2006,20 +2006,7 @@ body[data-page="home"] .toast {
 
   var FAVORITES_KEY_HOME = "nakatsu_kurashi_navi_favorites";
 
-  var CATEGORY_CONFIG = [
-    { key: "all", label: "すべて", icon: "▦", query: "" },
-    { key: "food", label: "飲食店", icon: "🍽", query: "飲食店" },
-    { key: "izakaya", label: "居酒屋", icon: "🍺", query: "居酒屋" },
-    { key: "ramen", label: "ラーメン", icon: "🍜", query: "ラーメン" },
-    { key: "cafe", label: "カフェ", icon: "☕", query: "カフェ" },
-    { key: "hospital", label: "病院", icon: "✚", query: "病院" },
-    { key: "pharmacy", label: "薬局", icon: "💊", query: "薬局" },
-    { key: "parking", label: "駐車場", icon: "P", query: "駐車場" },
-    { key: "supermarket", label: "スーパー", icon: "🛒", query: "スーパー" },
-    { key: "tourism", label: "観光", icon: "🏯", query: "観光" },
-    { key: "life", label: "生活", icon: "⌂", query: "生活" }
-  ];
-
+  // カードの挿絵用。カテゴリ件数は一覧と共通。
   var MATCHERS = {
     food: /飲食|ご飯|ランチ|弁当|惣菜|からあげ|焼肉|寿司|うどん|そば|レストラン|ファミレス|定食|グルメ|居酒屋|ラーメン|カフェ|喫茶|パン|ベーカリー/i,
     izakaya: /居酒屋|焼鳥|焼き鳥|酒場|バー|bar|夜ごはん|地酒/i,
@@ -2065,12 +2052,6 @@ body[data-page="home"] .toast {
     ].join(" ");
   }
 
-  function matchesCategory(item, key) {
-    if (key === "all") return true;
-    var matcher = MATCHERS[key];
-    return matcher ? matcher.test(facilityText(item)) : false;
-  }
-
   function shopsUrl(query) {
     return query ? "shops.html?q=" + encodeURIComponent(query) : "shops.html";
   }
@@ -2079,13 +2060,15 @@ body[data-page="home"] .toast {
     var rail = document.getElementById("homeCategoryRail");
     if (!rail) return;
 
-    rail.innerHTML = CATEGORY_CONFIG.map(function (category) {
-      var count = category.key === "all"
-        ? list.length
-        : list.filter(function (item) { return matchesCategory(item, category.key); }).length;
-
+    if (!window.nakatsuCategoryCounts) {
+      rail.innerHTML = '<a href="shops.html">店舗・施設一覧へ</a>';
+      return;
+    }
+    rail.innerHTML = window.nakatsuCategoryCounts(list).map(function (category) {
+      var count = category.count;
+      var link = category.key === "all" ? "shops.html" : "shops.html?category=" + encodeURIComponent(category.key);
       return (
-        '<a class="nk-category-card' + (category.key === "all" ? " is-active" : "") + '" href="' + shopsUrl(category.query) + '">' +
+        '<a class="nk-category-card' + (category.key === "all" ? " is-active" : "") + '" href="' + link + '">' +
           '<span class="nk-category-icon" aria-hidden="true">' + escapeHtml(category.icon) + "</span>" +
           "<strong>" + escapeHtml(category.label) + "</strong>" +
           "<small>" + count.toLocaleString("ja-JP") + "件</small>" +
@@ -2307,173 +2290,20 @@ body[data-page="home"] .toast {
     });
   }
 
-  function initHomeRedesign() {
-    if (initHomeRedesign.done) return;
-    initHomeRedesign.done = true;
-
+  function renderHome() {
     var list = getFacilities();
     renderCategories(list);
     renderFeatured(list);
-    setupMenu();
-    setupSearchEnhancement();
   }
 
-  document.addEventListener("nakatsu:app-ready", initHomeRedesign, { once: true });
-
-  if (document.readyState === "complete") {
-    window.setTimeout(initHomeRedesign, 0);
-  } else {
-    window.addEventListener("load", function () {
-      window.setTimeout(initHomeRedesign, 300);
-    }, { once: true });
-  }
+  setupMenu();
+  setupSearchEnhancement();
+  document.addEventListener("nakatsu:app-ready", renderHome, { once: true });
+  document.addEventListener("nakatsu:facilities-updated", renderHome);
+  window.addEventListener("pageshow", event => { if (event.persisted) renderHome(); });
 })();
 
 </script>
 <link rel="stylesheet" href="local-app-theme.css?v=1" data-theme-final>
-
-   <style>
-#cardList .home-share-btn {
-  width: 100%;
-  min-height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 10px;
-  border: 0;
-  border-radius: 16px;
-  color: #fff;
-  background: #0e5148;
-  font-size: 16px;
-  font-weight: 900;
-}
-</style>
-
-<script>
-(function () {
-  "use strict";
-
-  function addShareButtons() {
-    document.querySelectorAll(
-      "#cardList .card, #cardList article, #cardList [data-id]"
-    ).forEach(function (card) {
-      if (
-        card.querySelector(
-          ".home-share-btn, .share-btn"
-        )
-      ) {
-        return;
-      }
-
-      var title =
-        card.querySelector(".card-title") ||
-        card.querySelector("h3");
-
-      var mapButton = Array.from(
-        card.querySelectorAll("a, button")
-      ).find(function (element) {
-        return element.textContent
-          .replace(/\s+/g, "")
-          .includes("地図で見る");
-      });
-
-      if (!title || !mapButton) {
-        return;
-      }
-
-      var button =
-        document.createElement("button");
-
-      button.type = "button";
-      button.className = "home-share-btn";
-      button.textContent = "↗ この店舗を共有";
-
-      button.addEventListener(
-        "click",
-        function () {
-          var shopName =
-            title.textContent.trim();
-
-          var url =
-            window.location.origin +
-            window.location.pathname +
-            "?q=" +
-            encodeURIComponent(shopName);
-
-          var shareData = {
-            title:
-              shopName +
-              "｜中津くらしナビ",
-            text:
-              shopName +
-              "を中津くらしナビで見る",
-            url: url
-          };
-
-          if (navigator.share) {
-            navigator.share(shareData)
-              .catch(function (error) {
-                if (
-                  !error ||
-                  error.name !== "AbortError"
-                ) {
-                  window.prompt(
-                    "URLをコピーしてください",
-                    url
-                  );
-                }
-              });
-          } else {
-            window.prompt(
-              "URLをコピーしてください",
-              url
-            );
-          }
-        }
-      );
-
-      mapButton.insertAdjacentElement(
-        "afterend",
-        button
-      );
-    });
-  }
-
-  function start() {
-    addShareButtons();
-
-    var cardList =
-      document.getElementById("cardList");
-
-    if (
-      cardList &&
-      "MutationObserver" in window
-    ) {
-      new MutationObserver(
-        addShareButtons
-      ).observe(cardList, {
-        childList: true,
-        subtree: true
-      });
-    }
-
-    window.setInterval(
-      addShareButtons,
-      1000
-    );
-  }
-
-  if (
-    document.readyState === "loading"
-  ) {
-    document.addEventListener(
-      "DOMContentLoaded",
-      start
-    );
-  } else {
-    start();
-  }
-})();
-</script>
 </body>
 </html>
