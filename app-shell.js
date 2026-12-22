@@ -38,7 +38,6 @@
     "shop-profile-public.js?v=4",
     "dynamic-facilities-extra.js?v=6",
 
-    "ranking.js?v=1",
     "ui-extra.js?v=2",
 
     "core-upgrade.js?v=3",
@@ -52,6 +51,7 @@
 
   // 公開ページは読み取り専用。店舗ログイン用の SDK は店舗ポータルでのみ使う。
   const page = document.body.dataset.page;
+  if (page === "rankings") SCRIPTS.push("ranking.js?v=2");
   if (page === "tourism" || page === "business") {
     SCRIPTS = ["ui-extra.js?v=2", "design-refresh.js?v=2", "local-app-theme.js?v=1"];
   }

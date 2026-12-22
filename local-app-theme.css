@@ -894,3 +894,125 @@ body input:focus-visible {
   overflow-wrap: anywhere;
 }
 .shop-update strong { display: block; }
+
+/* 観光、ランキング、お気に入り、掲載案内の共通レイアウト */
+body:is([data-page="tourism"],[data-page="rankings"],[data-page="business"],[data-page="favorites"]) .app {
+  width: min(100%, 760px);
+  max-width: 760px;
+  margin-inline: auto;
+  box-shadow: none;
+  padding: 0 0 100px;
+}
+body .site-header.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  gap: 8px;
+  color: #185342;
+  margin: 10px 10px 18px;
+  border-radius: 18px;
+}
+.guide-header::before, .guide-header::after { display: none; }
+.guide-brand, .guide-link, .guide-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #185342;
+}
+.guide-brand { font-size: 16px; color: var(--local-ink); }
+.guide-brand svg { color: #327946; }
+.guide-main { padding: 6px 18px 24px; }
+.guide-kicker { color: #347443; font-size: 12px; letter-spacing: .1em; font-weight: 800; }
+.guide-main h1 { margin: 6px 0 12px; font-size: clamp(23px, 6vw, 32px); letter-spacing: .02em; }
+.guide-intro, .guide-panel p:not(.guide-kicker), .guide-panel ul {
+  color: #4e5b52;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 10px 0;
+}
+.guide-panel { padding: 20px; margin: 18px 0 0; }
+.guide-panel h2 { font-size: clamp(17px, 4.5vw, 22px); line-height: 1.5; margin: 5px 0 10px; }
+.guide-panel ul { padding-inline-start: 20px; }
+.guide-panel .guide-action {
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #246c40;
+  color: white;
+  justify-content: center;
+  width: 100%;
+}
+.town-route::before {
+  content: "";
+  display: block;
+  margin: -20px -20px 18px;
+  border-radius: 20px 20px 0 0;
+  height: clamp(125px, 38vw, 245px);
+  background: #cde5ea url("nakatsu-castle-hero.jpg") center 31% / cover;
+}
+.guide-list { margin: 5px 0 8px; list-style: none; padding: 0; counter-reset: route; }
+.guide-list li { border-bottom: 1px solid #e4ebe5; counter-increment: route; }
+.guide-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #1b382b;
+  min-height: 54px;
+  padding: 8px 0;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+}
+.guide-list a:hover, .guide-brand:hover, .guide-link:hover { text-decoration: underline; }
+.guide-list:not(.rank-list) a::before, .rank-list span {
+  color: #226539;
+  background: #e7f4e6;
+  font-size: 12px;
+  min-width: 40px;
+  text-align: center;
+  padding: 5px 4px;
+  border-radius: 8px;
+}
+.guide-list:not(.rank-list) a::before { content: counter(route, decimal-leading-zero); }
+.guide-list a::after { content: "›"; margin-left: auto; font-size: 20px; color: #427b52; }
+.rank-list strong { margin-left: auto; color: #26603d; white-space: nowrap; }
+.rank-list a::after { margin-left: 0; }
+.guide-chips, .guide-footer { display: flex; gap: 8px; flex-wrap: wrap; }
+.guide-chips a { padding: 11px 14px; border-radius: 14px; background: #edf5ed; text-decoration: none; color: #185342; font-size: 14px; }
+.guide-footer { justify-content: center; }
+.guide-footer a { color: #fff; padding: 10px 4px; font-size: 13px; }
+.guide-footer ~ p { color: #eff7ef !important; }
+body[data-page="favorites"] .hero-search { margin: 12px; padding: 18px; }
+body[data-page="favorites"] .hero-search-title { margin-bottom: 6px; }
+body[data-page="favorites"] .hero-search .search-help { margin-bottom: 12px; }
+body[data-page="favorites"] #resetBtn { margin-top: 10px; min-height: 42px; }
+body[data-page="favorites"] .no-result-upgrade a { color: #185342; padding: 12px; }
+body[data-page="favorites"] .no-result-upgrade { padding-inline: 10px; }
+@media (max-width: 380px) {
+  body .site-header.guide-header { padding: 8px; }
+  .guide-brand { font-size: 14px; gap: 2px; }
+  .guide-header .guide-link { font-size: 12px; }
+  .guide-main { padding-inline: 12px; }
+  .guide-list a { font-size: 13px; gap: 6px; }
+}
+
+/* 小さい画面での件数と本文の読みやすさ */
+body::before { opacity: .035; }
+body[data-page="home"] #homeCategoryRail .nk-category-card small {
+  color: #465846 !important;
+  font-size: 11px !important;
+}
+body[data-page="home"] #homeCategoryRail .nk-category-card strong {
+  font-size: 12px !important;
+  white-space: normal !important;
+  line-height: 1.35;
+}
+body[data-page="favorites"] :is(.hero-search, .card, .p2-chain-group) { background: white !important; }
+body[data-page="favorites"] #searchBtn { background: #246c40 !important; }
+body[data-page="favorites"] #noResult { padding: 6px; margin: 10px; }
+body[data-page="favorites"] .hero-search-title { font-size: 22px !important; }
+#keywordInput { scroll-margin-top: 96px; }

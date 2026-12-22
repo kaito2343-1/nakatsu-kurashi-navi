@@ -62,6 +62,8 @@
     for (const row of rows) {
       if (row?.is_published !== true || !text(row.name) || row.id == null || row.id === "") continue;
       const item = convert(row);
+      // 初期登録時の名前だけの行は、所在地・連絡先等が揃うまで案内しない。
+      if (!item.address && !item.phone && !item.officialUrl && !item.mapUrl) continue;
       if (byPlace.has(key(item)) || ids.has(item.id)) continue;
       byPlace.set(key(item), item);
       ids.add(item.id);
@@ -73,7 +75,7 @@
   }
 
   function report(message, canRetry) {
-    const target = document.getElementById("resultCount") || document.getElementById("homeCategoryRail");
+    const target = document.getElementById("resultCount") || document.getElementById("homeCategoryRail") || document.getElementById("categoryRanking");
     if (!target) return;
     let status = document.getElementById("dynamicFacilitiesStatus");
     if (!status) {

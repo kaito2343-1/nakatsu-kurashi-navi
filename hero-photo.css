@@ -178,21 +178,23 @@ html body[data-page="home"] .app.home-app .nk-hero-art {
 }
 
 @media (max-width: 620px) {
-  html body[data-page="home"] .app.home-app .nk-hero {
-    min-height: 600px !important;
-    background-position: 58% 20% !important;
-  }
-
+  html body[data-page="home"] .app.home-app .nk-hero,
   html body[data-page="home"] .app.home-app .nk-hero-inner {
-    min-height: 600px !important;
+    min-height: 0 !important;
+    border-radius: 20px;
   }
 
   html body[data-page="home"] .app.home-app .nk-hero-copy {
-    padding: 225px 0 64px !important;
+    padding: clamp(96px, 30vw, 155px) 0 42px !important;
   }
 
   html body[data-page="home"] .app.home-app .nk-hero h1 {
-    font-size: 35px !important;
-    line-height: 1.2 !important;
+    font-size: clamp(24px, 7.5vw, 36px) !important;
+    line-height: 1.26 !important;
+  }
+
+  html body[data-page="home"] .app.home-app .nk-hero-links {
+    font-size: 11px !important;
+    gap: 9px;
   }
 }

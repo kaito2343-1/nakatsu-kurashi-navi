@@ -26,11 +26,13 @@ def verify(browser, origin):
     example = dict(id=67, name="試験用食堂", category="居酒屋", tags=["中津駅"],
                    is_published=True, address="試験用", hours="18:00〜22:00")
     datasets = {
-        "facilities": [example, example, dict(example, id=80, name="掲載前", is_published=False)],
-        "shop_profiles": [dict(facility_id=900067, hours="24時間", notice="試験中",
-                               recommendation="期間限定", updated_at=today)],
-        "shop_photos": [],
-        "shop_status": [dict(facility_id=900067, status="空きあり", updated_at=today)]
+        "facilities": [example, example, dict(example, id=80, name="掲載前", is_published=False),
+                       dict(example, id=81, name="情報不足", address="")],
+        "shop_profiles": [dict(facility_id=900067, facility_name="試験用食堂", hours="24時間", notice="試験中",
+                               recommendation="期間限定", updated_at=today),
+                          dict(facility_id=4, facility_name="名称が異なる施設", hours="誤った営業時間")],
+        "shop_photos": [dict(facility_id=4, photo_url="https://example.invalid/test.jpg")],
+        "shop_status": [dict(facility_id=900067, facility_name="試験用食堂", status="空きあり", updated_at=today)]
     }
 
     def network(route):
@@ -125,6 +127,10 @@ def verify(browser, origin):
     expect(find("#noResult")).to_be_visible()
     go("index.html")
     expect(find("#homeCategoryRail small").first).to_have_text(str(total + 1) + "件")
+    assert page.evaluate("""() => {
+      const place = facilities.find(f => f.id === 4);
+      return place && place.hours !== "誤った営業時間" && !String(place.imageUrl).includes("example.invalid");
+    }""")
     mode = "empty"
     go("shops.html")
     expect(find("#dynamicFacilitiesStatus")).to_be_hidden()
@@ -132,6 +138,25 @@ def verify(browser, origin):
     assert requests and all(method == "GET" and table in datasets for table, method, query in requests)
     assert all(query.get("is_published") == ["eq.true"] for table, method, query in requests if table == "facilities")
     print("Offline, partial failure, retry, unpublished and duplicate records, empty responses")
+    go("rankings.html")
+    ranks = find("#categoryRanking strong").evaluate_all("els=>els.map(el=>parseInt(el.innerText))")
+    assert len(ranks) == len(cats) - 1 and ranks == sorted(ranks, reverse=True)
+    go("tourism.html")
+    links = find('main a[href^="shops.html"]').evaluate_all('els=>els.map(e=>e.getAttribute("href"))')
+    assert len(links) >= 6
+    for link in links:
+        go(link)
+        assert find("#cardList .card").count(), link
+    go("business.html")
+    assert find(".guide-action").get_attribute("href").startswith("https://forms.gle/")
+    print("Name mismatch, ranking, tourism links, listing form")
+    for width in [320, 390, 768, 1280]:
+        page.set_viewport_size({"width": width, "height": 850})
+        for path in ["index.html", "shops.html", "business.html", "favorites.html", "rankings.html", "tourism.html"]:
+            go(path)
+            assert page.evaluate("document.body.scrollWidth <= innerWidth"), (path, width)
+            assert find("#bottomNav a").count() == 4
+    print("Widths 320, 390, 768, 1280 OK")
     assert not errors, errors
     ctx.close()
 
