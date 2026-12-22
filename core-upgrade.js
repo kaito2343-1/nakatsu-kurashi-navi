@@ -137,7 +137,7 @@
 
   function getSafeMapUrl(facility) {
     if (typeof getMapUrl === "function") {
-      return getMapUrl(facility);
+      return getMapUrl(/^https?:\/\//i.test(facility.mapUrl || "") ? facility : { ...facility, mapUrl: "" });
     }
 
     if (facility.mapUrl) return facility.mapUrl;
@@ -159,44 +159,35 @@
       : '<span class="value-unverified">要確認</span>';
   }
 
-  // 既存の「営業中かも」を使わず、普通の表現に変更
-  window.getOpenStatus = function (facility) {
-    if (!facility || !facility.hours) {
-      return { state: "unknown", label: "" };
+  // 中津の曜日・時刻を使う。曖昧な記載や曜日ごとに異なる時間は推測しない。
+  window.getOpenStatus = function (facility, at = Date.now()) {
+    const unknown = { state: "unknown", label: "" };
+    if (window.nakatsuShopUpdates?.status(facility) === "臨時休業") {
+      return { state: "closed", label: "臨時休業" };
     }
-
-    const hours = String(facility.hours);
-
-    if (hours.indexOf("24時間") !== -1) {
-      return { state: "open", label: "24時間" };
+    const hours = String(facility.hours || "").normalize("NFKC").trim();
+    const closed = String(facility.closed || "").normalize("NFKC");
+    const now = new Date(at + 9 * 3600000);
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+    let weekday = now.getUTCDay();
+    const fullDay = /^24時間(営業)?$/.test(hours);
+    let open = fullDay;
+    if (!fullDay) {
+      const match = hours.match(/^(\d{1,2}):([0-5]\d)\s*[-~〜–—]\s*(\d{1,2}):([0-5]\d)$/);
+      if (!match) return unknown;
+      const start = Number(match[1]) * 60 + Number(match[2]);
+      const end = Number(match[3]) * 60 + Number(match[4]);
+      if (start >= 1440 || end > 1440 || start === end) return unknown;
+      if (start > end && minutes < end) weekday = (weekday + 6) % 7;
+      open = start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end;
     }
-
-    const now = new Date();
-    const weekdayKanji = ["日", "月", "火", "水", "木", "金", "土"][now.getDay()];
-
-    if (facility.closed && String(facility.closed).indexOf(weekdayKanji) !== -1) {
-      return { state: "closed", label: "本日定休日" };
-    }
-
-    const match = hours.match(/(\d{1,2}):(\d{2}).*?(\d{1,2}):(\d{2})/);
-    if (!match) {
-      return { state: "unknown", label: "" };
-    }
-
-    const startMinutes = Number(match[1]) * 60 + Number(match[2]);
-    const endMinutes = Number(match[3]) * 60 + Number(match[4]);
-    const nowMinutes = now.getHours() * 60 + now.getMinutes();
-
-    let isOpen;
-    if (endMinutes <= startMinutes) {
-      isOpen = nowMinutes >= startMinutes || nowMinutes < endMinutes;
-    } else {
-      isOpen = nowMinutes >= startMinutes && nowMinutes < endMinutes;
-    }
-
-    return isOpen
-      ? { state: "open", label: "営業中" }
-      : { state: "closed", label: "営業時間外" };
+    const regular = closed.replace(/祝日|定休日|年末年始|月末|臨時休業/g, "");
+    if (/第[1-5]|隔週|[日月火水木金土]曜?日?\s*[~〜-]/.test(regular)) return unknown;
+    const days = regular.split(/[、,・\s/]+/).map(day => day.replace(/^毎週/, "").replace(/曜日?$/, ""));
+    if (days.includes("日月火水木金土"[weekday])) return { state: "closed", label: "定休日" };
+    return open
+      ? { state: "open", label: fullDay ? "24時間" : "営業時間内（目安）" }
+      : { state: "closed", label: "営業時間外（目安）" };
   };
 
   window.getFilteredFacilities = function () {
@@ -243,6 +234,18 @@
       ? '<span class="badge-status ' + (openStatus.state === "open" ? "status-open" : "status-closed") + '">' + safeText(openStatus.label) + '</span>'
       : "";
 
+    const current = window.nakatsuShopUpdates?.status(facility);
+    const liveStatus = current && current !== "臨時休業"
+      ? '<span class="badge-status">' + safeText(current) + "（" +
+        new Date(facility.shopStatus.updated).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }) +
+        "更新）</span>" : "";
+    const messages = [
+      ["店舗のおすすめ", facility.recommendation],
+      ["店舗からのお知らせ", facility.shopNotice]
+    ].filter(([, value]) => value).map(([label, value]) =>
+      '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>"
+    ).join("");
+
     const updatedBadge = '<span class="badge-updated">最終更新：' + safeText(updatedAt) + '</span>';
 
     const tagsHtml = Array.isArray(facility.tags)
@@ -261,7 +264,7 @@
 
     const mapButton = '<a class="map-btn" href="' + safeText(getSafeMapUrl(facility)) + '" target="_blank" rel="noopener">地図で見る</a>';
 
-    const officialButton = facility.officialUrl
+    const officialButton = /^https?:\/\//i.test(facility.officialUrl || "")
       ? '<a class="official-btn" href="' + safeText(facility.officialUrl) + '" target="_blank" rel="noopener">公式情報</a>'
       : "";
 
@@ -289,12 +292,13 @@
 
         '<div class="card-head-status">' +
           verifiedBadge +
-          statusBadge +
+          statusBadge + liveStatus +
           updatedBadge +
         '</div>' +
 
         '<p class="card-desc">' + safeText(facility.description || "施設情報を確認中です。") + '</p>' +
 
+        messages +
         '<dl class="card-info">' +
           '<div class="card-info-row"><dt>営業時間</dt><dd>' + infoValue(facility.hours) + '</dd></div>' +
           '<div class="card-info-row"><dt>定休日</dt><dd>' + infoValue(facility.closed) + '</dd></div>' +
@@ -490,6 +494,11 @@
 
       normalizeAllFacilities();
       setupEvents();
+      window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) return;
+        loadFavorites();
+        window.render();
+      });
       document.addEventListener("nakatsu:app-ready", () => window.render(), { once: true });
     } catch (error) {
       console.error("中津くらしナビ改善パッチでエラー:", error);

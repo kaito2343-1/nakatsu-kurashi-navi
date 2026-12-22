@@ -1,265 +1,124 @@
-/* ============================================================
-   中津くらしナビ：Supabase施設データ読み込み
-   ファイル名：dynamic-facilities-extra.js
-
-   目的：
-   - Supabaseの facilities テーブルから施設データを取得
-   - 既存の facilities 配列に追加
-   - 既存の検索・カテゴリ・カード表示を壊さず再描画
-   - 読み込み失敗時は静的データだけで続行
-   ============================================================ */
-
+// 公開ページは認証セッションを使わず、掲載用フィールドだけを読み取る。
 (function () {
-  const STATUS_ID = "dynamicFacilitiesStatus";
+  "use strict";
 
-  function getConfig() {
-    return window.NAKATSU_SUPABASE_CONFIG || {};
-  }
+  const config = window.NAKATSU_SUPABASE_CONFIG;
+  if (!config?.enabled || !config.url || !config.publicKey || !config.table) return;
+  const columns = [
+    "id", "is_published", "name", "category", "description", "address", "phone",
+    "hours", "closed", "map_url", "official_url", "instagram", "image_url",
+    "tags", "memo", "verified", "updated_at"
+  ];
+  const text = value => typeof value === "string" ? value.trim() : "";
+  const webLink = value => /^https?:\/\//i.test(text(value)) ? text(value) : "";
+  let loading = false;
 
-  function isReady(config) {
-    return Boolean(
-      config &&
-      config.enabled === true &&
-      config.url &&
-      config.publicKey &&
-      config.table
-    );
-  }
-
-  function cleanBaseUrl(url) {
-    return String(url || "").replace(/\/+$/, "");
-  }
-  function isJwtLike(value) {
-    return String(value || "").startsWith("eyJ");
-  }
-
- function getHeaders(config) {
-  return {
-    "apikey": config.publicKey,
-    "Authorization": "Bearer " + config.publicKey,
-    "Accept": "application/json",
-    "Content-Type": "application/json"
-  };
-}
-
-  function buildUrl(config) {
-
-    const base = cleanBaseUrl(config.url);
-    const table = encodeURIComponent(config.table);
-    const params = new URLSearchParams();
-
-    params.set("select", config.selectColumns || "*");
-
-    if (config.onlyPublished !== false) {
-      params.set("is_published", "eq.true");
+  async function read(table, select, filters = {}) {
+    const url = new URL("/rest/v1/" + encodeURIComponent(table), config.url);
+    url.search = new URLSearchParams({ select, ...filters });
+    const headers = { apikey: config.publicKey, Accept: "application/json" };
+    // 旧形式の anon JWT との互換性を維持する。
+    if (config.publicKey.startsWith("eyJ")) headers.Authorization = "Bearer " + config.publicKey;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6500);
+    try {
+      const response = await fetch(url, { headers, signal: controller.signal, credentials: "omit", cache: "no-store" });
+      if (!response.ok) throw new Error(table + " HTTP " + response.status);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error(table + " invalid response");
+      return rows;
+    } finally {
+      clearTimeout(timeout);
     }
-
-    params.set("order", "sort_order.asc.nullslast");
-
-    return base + "/rest/v1/" + table + "?" + params.toString();
   }
 
-  function normalizeTags(tags) {
-    if (Array.isArray(tags)) {
-      return tags.filter(Boolean).map(String);
-    }
-
-    if (typeof tags === "string") {
-      return tags
-        .split(",")
-        .map(function (item) { return item.trim(); })
-        .filter(Boolean);
-    }
-
-    return [];
-  }
-
-  function makeDynamicId(row, config) {
+  // 既存のお気に入りで使う数値 ID を維持する。
+  function dynamicId(id) {
     const base = Number(config.dynamicIdBase || 900000);
-    const rawId = Number(row.id);
-
-    if (Number.isFinite(rawId)) {
-      return base + rawId;
-    }
-
-    const text = String(row.id || row.name || Date.now());
+    if (Number.isSafeInteger(Number(id))) return base + Number(id);
     let hash = 0;
-
-    for (let i = 0; i < text.length; i++) {
-      hash = ((hash << 5) - hash) + text.charCodeAt(i);
-      hash |= 0;
-    }
-
+    for (const c of String(id)) hash = (hash * 31 + c.charCodeAt(0)) | 0;
     return base + Math.abs(hash % 90000);
   }
 
-  function normalizeFacility(row, config) {
-    const name = String(row.name || "").trim();
-
-    if (!name) {
-      return null;
-    }
-
+  function convert(row) {
+    const tags = Array.isArray(row.tags) ? row.tags : text(row.tags).split(",");
     return {
-      id: makeDynamicId(row, config),
-      supabaseId: row.id,
-      dynamicSource: "supabase",
-      name: name,
-      category: String(row.category || "安いご飯").trim(),
-      description: String(row.description || "").trim(),
-      address: String(row.address || "").trim(),
-      phone: String(row.phone || "").trim(),
-      hours: String(row.hours || "").trim(),
-      closed: String(row.closed || "").trim(),
-      mapUrl: String(row.map_url || "").trim(),
-      officialUrl: String(row.official_url || "").trim(),
-      instagram: String(row.instagram || "").trim(),
-      imageUrl: String(row.image_url || "").trim(),
-      sourceMemo: String(row.source_memo || "Supabaseから取得").trim(),
-      tags: normalizeTags(row.tags),
-      memo: String(row.memo || "").trim(),
-      verified: Boolean(row.verified)
+      id: dynamicId(row.id), supabaseId: row.id, dynamicSource: "supabase",
+      name: text(row.name), category: text(row.category) || "その他",
+      description: text(row.description), address: text(row.address), phone: text(row.phone),
+      hours: text(row.hours), closed: text(row.closed), mapUrl: webLink(row.map_url),
+      officialUrl: webLink(row.official_url), imageUrl: webLink(row.image_url),
+      instagram: text(row.instagram), tags: tags.map(text).filter(Boolean),
+      memo: text(row.memo), verified: row.verified === true, updatedAt: text(row.updated_at).slice(0, 10)
     };
   }
 
-  function addStatus(message, type) {
-    let status = document.getElementById(STATUS_ID);
+  function mergeRows(rows) {
+    const key = f => JSON.stringify([f.name.trim(), text(f.address)]);
+    const byPlace = new Map(facilities.map(f => [key(f), f]));
+    const ids = new Set(facilities.map(f => f.id));
+    const added = [];
+    for (const row of rows) {
+      if (row?.is_published !== true || !text(row.name) || row.id == null || row.id === "") continue;
+      const item = convert(row);
+      if (byPlace.has(key(item)) || ids.has(item.id)) continue;
+      byPlace.set(key(item), item);
+      ids.add(item.id);
+      added.push(item);
+    }
+    facilities.push(...added);
+    window.NAKATSU_DYNAMIC_FACILITIES = facilities.filter(f => f.dynamicSource === "supabase");
+    return added.length;
+  }
 
+  function report(message, canRetry) {
+    const target = document.getElementById("resultCount") || document.getElementById("homeCategoryRail");
+    if (!target) return;
+    let status = document.getElementById("dynamicFacilitiesStatus");
     if (!status) {
-      status = document.createElement("p");
-      status.id = STATUS_ID;
-      status.className = "dynamic-facilities-status";
-
-      const resultCount = document.getElementById("resultCount");
-      if (resultCount && resultCount.parentNode) {
-        resultCount.parentNode.insertBefore(status, resultCount.nextSibling);
-      }
+      status = document.createElement("div");
+      status.id = "dynamicFacilitiesStatus";
+      status.setAttribute("role", "status");
+      (target.closest(".shops-results-head") || target).after(status);
     }
-
-    if (!status) return;
-
+    status.hidden = !message;
     status.textContent = message;
-    status.dataset.type = type || "info";
-  }
-
-  function addStatusStyle() {
-    if (document.getElementById("dynamicFacilitiesStyle")) return;
-
-    const style = document.createElement("style");
-    style.id = "dynamicFacilitiesStyle";
-    style.textContent = `
-      .dynamic-facilities-status {
-        margin: 6px 16px 10px;
-        padding: 9px 11px;
-        border-radius: 999px;
-        background: #f8fafc;
-        color: #475569;
-        font-size: 12px;
-        font-weight: 700;
-        text-align: center;
-      }
-
-      .dynamic-facilities-status[data-type="success"] {
-        background: #ecfdf5;
-        color: #047857;
-      }
-
-      .dynamic-facilities-status[data-type="error"] {
-        background: #fff7ed;
-        color: #c2410c;
-      }
-    `;
-    document.head.appendChild(style);
-  }
-
-  function appendFacilities(rows, config) {
-    if (typeof facilities === "undefined" || !Array.isArray(facilities)) {
-      console.warn("facilities配列が見つかりません。");
-      return 0;
+    if (canRetry) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "再読み込み";
+      button.addEventListener("click", refresh);
+      status.append(button);
     }
-
-    const normalized = rows
-      .map(function (row) { return normalizeFacility(row, config); })
-      .filter(Boolean);
-
-    let added = 0;
-
-    normalized.forEach(function (item) {
-      const alreadyExists = facilities.some(function (facility) {
-        return (
-          facility.dynamicSource === "supabase" &&
-          String(facility.supabaseId) === String(item.supabaseId)
-        );
-      });
-
-      if (!alreadyExists) {
-        facilities.push(item);
-        added++;
-      }
-    });
-
-    window.NAKATSU_DYNAMIC_FACILITIES = normalized;
-
-    return added;
   }
 
-  async function loadDynamicFacilities() {
-    const config = getConfig();
-
-    addStatusStyle();
-
-    if (!isReady(config)) {
-      console.info("Supabase設定が未入力のため、静的データのみで表示します。");
-      return;
-    }
-
+  // 取得できた情報は個別に反映し、部分的な失敗で検索を止めない。
+  async function refresh() {
+    if (loading || typeof facilities === "undefined") return;
+    loading = true;
+    report("店舗の更新情報を確認中…", false);
     try {
-      addStatus("追加データを読み込み中...", "info");
-
-      const response = await fetch(buildUrl(config), {
-        method: "GET",
-        headers: getHeaders(config)
-      });
-
-      if (!response.ok) {
-        throw new Error("Supabase読み込み失敗: HTTP " + response.status);
+      const [result, updates] = await Promise.allSettled([
+        read(config.table, columns.join(","), { is_published: "eq.true", order: "sort_order.asc.nullslast,id.asc" }),
+        window.nakatsuShopUpdates.read(read)
+      ]);
+      const added = result.status === "fulfilled" ? mergeRows(result.value) : 0;
+      const changed = updates.status === "fulfilled" && window.nakatsuShopUpdates.apply(facilities, updates.value);
+      if (added || changed) {
+        document.dispatchEvent(new CustomEvent("nakatsu:facilities-updated", { detail: { added } }));
+        window.render();
       }
-
-      const rows = await response.json();
-
-      if (!Array.isArray(rows)) {
-        throw new Error("Supabaseのレスポンス形式が不正です。");
-      }
-
-      const added = appendFacilities(rows, config);
-
-      if (typeof renderCategoryNav === "function") {
-        renderCategoryNav();
-      }
-
-      if (typeof render === "function") {
-        render();
-      }
-
-      document.dispatchEvent(new CustomEvent("nakatsu:facilities-updated", {
-        detail: {
-          added: added,
-          totalDynamic: rows.length
-        }
-      }));
-
-      addStatus("Supabaseから " + added + "件の施設を追加しました", "success");
+      const failures = [result, updates, ...(updates.value || [])].filter(r => r.status === "rejected");
+      failures.forEach(r => console.warn("[公開データ]", r.reason.message));
+      report(failures.length ? "一部の更新情報を取得できませんでした。掲載済みの情報は検索できます。" : "", !!failures.length);
     } catch (error) {
-      console.error(error);
-      addStatus("追加データの読み込みに失敗しました。静的データだけで表示中です。", "error");
+      console.warn("[公開データ]", error.message);
+      report("店舗の更新情報を確認できませんでした。", true);
+    } finally {
+      loading = false;
     }
   }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", function () {
-    setTimeout(loadDynamicFacilities, 200);
-  }, { once: true });
-} else {
-   setTimeout(loadDynamicFacilities, 200);
-   }
+  document.addEventListener("nakatsu:app-ready", refresh, { once: true });
 })();

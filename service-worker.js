@@ -24,7 +24,7 @@ const APP_SHELL = [
   "./design-refresh.css?v=2",
   "./manifest.webmanifest",
   "./app-shell.js?v=14",
-  "./local-app-theme.css?v=2",
+  "./local-app-theme.css?v=3",
   "./local-app-theme.js?v=1",
   "./supabase-auth.js?v=2",
   "./phase4-shop-status.js?v=1",

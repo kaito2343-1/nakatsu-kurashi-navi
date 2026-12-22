@@ -861,3 +861,36 @@ body input:focus-visible {
     text-align: center !important;
   }
 }
+
+/* 掲載情報の取得状態と店舗からの更新 */
+#dynamicFacilitiesStatus:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff6df;
+  color: #684510;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#dynamicFacilitiesStatus button {
+  min-height: 40px;
+  color: #185342;
+  text-decoration: underline;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shop-update {
+  padding: 12px;
+  background: var(--local-green-soft);
+  color: #185342;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.shop-update strong { display: block; }

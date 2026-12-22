@@ -1,0 +1,146 @@
+"""Run with Python + Playwright Chromium. All external requests are isolated."""
+import json
+import os
+from datetime import datetime, timezone
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlsplit, parse_qs
+
+from playwright.sync_api import sync_playwright, expect
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(Path(__file__).resolve().parents[1]), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+def verify(browser, origin):
+    mode = "offline"
+    errors = []
+    requests = []
+    today = datetime.now(timezone.utc).isoformat()
+    example = dict(id=67, name="試験用食堂", category="居酒屋", tags=["中津駅"],
+                   is_published=True, address="試験用", hours="18:00〜22:00")
+    datasets = {
+        "facilities": [example, example, dict(example, id=80, name="掲載前", is_published=False)],
+        "shop_profiles": [dict(facility_id=900067, hours="24時間", notice="試験中",
+                               recommendation="期間限定", updated_at=today)],
+        "shop_photos": [],
+        "shop_status": [dict(facility_id=900067, status="空きあり", updated_at=today)]
+    }
+
+    def network(route):
+        req = route.request
+        if req.url.startswith(origin):
+            return route.continue_()
+        remote = urlsplit(req.url)
+        if not remote.hostname.endswith(".supabase.co") or not remote.path.startswith("/rest/v1/"):
+            return route.abort()
+        table = remote.path.split("/")[-1]
+        requests.append((table, req.method, parse_qs(remote.query)))
+        failed = mode == "offline" or (mode == "partial" and table == "shop_photos")
+        return route.fulfill(status=503 if failed else 200, content_type="application/json",
+                             headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"},
+                             body=json.dumps([] if mode == "empty" else datasets.get(table, [])))
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ja-JP",
+                              timezone_id="Asia/Tokyo", is_mobile=True, has_touch=True)
+    ctx.route("**/*", network)
+    page = ctx.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda res: errors.append(res.url) if res.url.startswith(origin) and res.status >= 400 else None)
+    page.add_init_script('document.addEventListener("nakatsu:app-ready",()=>window.ready=true)')
+    page.set_default_timeout(7000)
+    find = page.locator
+
+    def go(path):
+        page.goto(origin + path)
+        page.wait_for_function("window.ready")
+        if find("#resultCount, #homeCategoryRail").count():
+            page.wait_for_function("""() => {
+              const el = document.getElementById("dynamicFacilitiesStatus");
+              return el && (el.hidden || el.querySelector("button"));
+            }""")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
+
+    go("index.html")
+    cats = find("#homeCategoryRail a").evaluate_all(
+        'els=>els.map(e=>[e.getAttribute("href"),parseInt(e.querySelector("small").textContent)])')
+    assert len(cats) >= 11 and cats[0][1] > 0
+    total = cats[0][1]
+    print("Static listings", total)
+    for path, n in cats:
+        go(path)
+        assert find("#resultCount").inner_text().startswith(str(n) + "件"), path
+        expect(find(".card")).to_have_count(min(24, n))
+        if n > 24:
+            find("#moreResults").click()
+            expect(find(".card")).to_have_count(min(48, n))
+    print("Home/list counts and pagination", len(cats))
+    go("shops.html?q=中津駅%20居酒屋")
+    assert 0 < find(".card").count() < total
+    name = find(".card-title").first.inner_text()
+    find(".fav-btn").first.click()
+    find("#bottomNav [data-nav=fav]").click()
+    expect(find(".card-title")).to_have_text([name])
+    find(".fav-btn").click()
+    expect(find("#noResult")).to_contain_text("お気に入り")
+    find("#bottomNav [data-nav=home]").click()
+    expect(find("#homeKeyword")).to_be_visible()
+    go("shops.html?open=1")
+    expect(find("#openNowToggle")).to_be_checked()
+    find("#resetBtn").click()
+    expect(find("#openNowToggle")).not_to_be_checked()
+    find("#keywordInput").fill("存在しないテスト文字列")
+    expect(find("#noResult")).to_be_visible()
+    find(".no-result-reset").click()
+    expect(find("#noResult")).to_be_hidden()
+    assert page.evaluate("""() => {
+      const at = Date.parse("2026-12-19T16:00:00Z"); // 日曜午前1時、前日営業分
+      const test = (hours, closed) => getOpenStatus({hours, closed}, at).state;
+      return test("18:00〜02:00","日曜") === "open" && test("18:00〜02:00","土曜") === "closed"
+          && test("営業時間確認中","") === "unknown" && test("24時間","祝日") === "open";
+    }""")
+    print("Favorites, navigation, reset, opening hours")
+    go("shops.html?q=試験用")
+    expect(find("#noResult")).to_be_visible()
+    mode = "partial"
+    retry = find("#dynamicFacilitiesStatus button")
+    retry.click()
+    expect(find(".card-title")).to_have_text(["試験用食堂"])
+    expect(find(".card")).to_contain_text("試験中")
+    expect(find(".card")).to_contain_text("空きあり")
+    expect(find(".card")).to_contain_text("24時間")
+    expect(retry).to_be_visible()
+    mode = "online"
+    retry.click()
+    expect(find("#dynamicFacilitiesStatus")).to_be_hidden()
+    expect(find(".card-title")).to_have_text(["試験用食堂"])
+    expect(find("#keywordInput")).to_have_value("試験用")
+    find("#keywordInput").fill("掲載前")
+    expect(find("#noResult")).to_be_visible()
+    go("index.html")
+    expect(find("#homeCategoryRail small").first).to_have_text(str(total + 1) + "件")
+    mode = "empty"
+    go("shops.html")
+    expect(find("#dynamicFacilitiesStatus")).to_be_hidden()
+    assert find("#resultCount").inner_text().startswith(str(total) + "件")
+    assert requests and all(method == "GET" and table in datasets for table, method, query in requests)
+    assert all(query.get("is_published") == ["eq.true"] for table, method, query in requests if table == "facilities")
+    print("Offline, partial failure, retry, unpublished and duplicate records, empty responses")
+    assert not errors, errors
+    ctx.close()
+
+
+if __name__ == "__main__":
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as engine:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with engine.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH")) as browser:
+                verify(browser, f"http://127.0.0.1:{server.server_port}/")
+        finally:
+            server.shutdown()

@@ -51,24 +51,22 @@
   <main>
     <h2 class="section-heading">店舗向け掲載案内</h2>
 
-    <div class="free-listing-banner" role="note">
-      <div class="free-listing-main">
-        <strong>中津市のお店・施設 掲載無料</strong>
-        <span>店舗掲載・情報修正は無料で受付中です。公式サイト・公式SNS・住所など確認できる情報があると掲載しやすいです。</span>
-      </div>
-      <button type="button" class="free-listing-btn" onclick="window.open('https://forms.gle/d6akodKsBw2TDmw68', '_blank')">
-        無料掲載・修正を依頼
-      </button>
-    </div>
-
-    <div class="post-request-wrap">
-      <button type="button" class="post-request-btn" id="postRequestBtn">
-        <span class="post-request-text">
-          <strong>掲載・修正依頼はこちら</strong>
-          <small>お店の追加、営業時間修正、閉店情報など</small>
-        </span>
-      </button>
-    </div>
+    <section class="guide-panel">
+      <h3>無料掲載・修正・閉店のご連絡</h3>
+      <p>お店や施設の追加、営業時間の変更、閉店などをお知らせください。</p>
+      <ul>
+        <li>お店・施設の名前と住所</li>
+        <li>掲載・修正したい内容</li>
+        <li>公式サイトや公式SNSのURL</li>
+      </ul>
+      <a class="guide-action" href="https://forms.gle/d6akodKsBw2TDmw68" target="_blank" rel="noopener noreferrer">依頼フォームを開く ↗</a>
+      <p>Googleフォームが別の画面で開きます。送信後の反映には内容の確認が必要です。</p>
+    </section>
+    <section class="guide-panel">
+      <h3>登録済みの店舗の方へ</h3>
+      <p>承認済みのアカウントでログインすると、営業時間や写真などを編集できます。</p>
+      <a class="guide-link" href="shop-dashboard.html">店舗管理画面へ →</a>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -82,40 +80,10 @@
   </footer>
 </div>
 
-<div class="modal-overlay" id="requestModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h2 class="modal-title" id="modalTitle">掲載依頼・修正依頼について</h2>
-
-    <p class="modal-text">
-      中津市周辺のお店・施設の掲載希望、情報修正は無料で受付中です。
-      <strong>施設名、住所、変更内容、確認できる公式URL</strong>を添えてご連絡ください。
-    </p>
-
-    <ul class="modal-list">
-      <li>施設名</li>
-      <li>住所</li>
-      <li>変更・掲載してほしい内容（営業時間・電話番号など）</li>
-      <li>内容が確認できる公式URL（公式サイト・公式SNSなど）</li>
-    </ul>
-
-    <p class="modal-text modal-text-sub">
-      公式URLで確認できない情報は「⚠️要確認」として掲載する場合があります。
-    </p>
-
-    <a class="modal-form-btn" href="https://forms.gle/d6akodKsBw2TDmw68" target="_blank" rel="noopener">
-      フォームを開く
-    </a>
-
-    <button type="button" class="modal-close-btn" id="modalCloseBtn">閉じる</button>
-  </div>
-</div>
-
-
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app-shell.js?v=14"></script>
-<link rel="stylesheet" href="local-app-theme.css?v=1" data-theme-final>
+<link rel="stylesheet" href="local-app-theme.css?v=3" data-theme-final>
 </body>
 </html>
 
