@@ -2,7 +2,7 @@
    中津くらしナビ service-worker.js
 
    HTMLはネット優先、CSS・JS・画像はキャッシュ優先です。
-   v7で古いphase1/phase3等のキャッシュを破棄します。
+   公開ページの読み込み構成を変更した場合はバージョンを更新します。
    ============================================================ */
 
 const CACHE_VERSION = "v10";
@@ -18,7 +18,6 @@ const APP_SHELL = [
   "./rankings.html",
   "./favorites.html",
   "./business.html",
-  "./shop-dashboard.html",
 
   "./style.css?v=9",
   "./design-refresh.css?v=2",
@@ -28,7 +27,7 @@ const APP_SHELL = [
   "./local-app-theme.js?v=1",
   "./supabase-auth.js?v=2",
   "./phase4-shop-status.js?v=1",
-  "./shop-dashboard.js?v=1",
+  "./shop-dashboard.js?v=5",
 
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -94,6 +93,9 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) {
     return;
   }
+
+  // 管理画面をオフラインの古い版に戻さない。
+  if (/\/(admin|shop-dashboard)\.html$/.test(url.pathname)) return;
 
   /* HTMLページはネット優先 */
   if (request.mode === "navigate") {

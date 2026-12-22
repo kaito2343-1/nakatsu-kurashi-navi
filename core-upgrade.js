@@ -246,10 +246,11 @@
       '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>"
     ).join("");
 
-    const updatedBadge = '<span class="badge-updated">最終更新：' + safeText(updatedAt) + '</span>';
+    const updatedBadge = updatedAt === "要確認" ? "" :
+      '<span class="badge-updated">情報確認：' + safeText(updatedAt) + '</span>';
 
     const tagsHtml = Array.isArray(facility.tags)
-      ? facility.tags.map(function (tag) {
+      ? facility.tags.filter(tag => tag !== "実店舗").map(function (tag) {
           return '<span class="tag">#' + safeText(tag) + '</span>';
         }).join("")
       : "";
@@ -278,7 +279,7 @@
       : "";
 
     return (
-      '<article class="card" data-id="' + safeText(facility.id) + '">' +
+      '<article class="card" id="facility-' + safeText(facility.id) + '" data-id="' + safeText(facility.id) + '">' +
         '<div class="card-top">' +
           iconHtml +
           '<div class="card-top-text">' +
@@ -416,6 +417,16 @@
     state.favoritesOnly = isFavoritesPage;
     if (keywordInput) keywordInput.value = state.keyword;
     if (openNowToggle) openNowToggle.checked = state.openNowOnly;
+
+    // 定番の検索例は他のカテゴリを見ている途中でも単独で機能させる。
+    document.querySelectorAll("[data-quick-search]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.category = "all";
+        state.favoritesOnly = false;
+        state.openNowOnly = false;
+        if (openNowToggle) openNowToggle.checked = false;
+      }, { capture: true });
+    });
 
     if (searchForm) {
       searchForm.addEventListener("submit", function (e) {

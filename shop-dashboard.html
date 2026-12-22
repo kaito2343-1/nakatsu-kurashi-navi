@@ -28,16 +28,16 @@
         <h1>お店の「今」を、<br>すぐに届ける。</h1>
         <p>空き状況・おすすめ・写真・営業時間を、スマホから簡単に更新できます。</p>
         <div class="login-points">
-          <span>✓ 購入店舗専用</span>
+          <span>✓ 承認店舗専用</span>
           <span>✓ スマホ対応</span>
-          <span>✓ 更新内容を即反映</span>
+          <span>✓ 自店舗のみ編集可能</span>
         </div>
       </div>
 
       <div class="login-card">
         <div class="lock-icon">🔐</div>
         <h2>店舗アカウントでログイン</h2>
-        <p>ご契約時に登録したメールアドレスとパスワードを入力してください。</p>
+        <p>登録したメールアドレスとパスワードを入力してください。</p>
         <form id="loginForm">
           <label>メールアドレス
             <input id="loginEmail" type="email" autocomplete="email" required placeholder="shop@example.com">
@@ -48,7 +48,7 @@
           <button id="loginSubmit" class="primary-btn" type="submit">ログインする</button>
           <p id="loginMessage" class="form-message" aria-live="polite"></p>
         </form>
-        <p class="login-note">このページは契約店舗専用です。新規登録は運営側で行います。</p>
+        <p class="login-note">新規登録は運営側で行います。<a href="business.html">掲載・修正のご案内</a></p>
       </div>
     </section>
 
@@ -82,6 +82,6 @@
 <script src="supabase-config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-auth.js?v=2"></script>
-<script src="shop-dashboard.js?v=4"></script>
+<script src="shop-dashboard.js?v=5"></script>
 </body>
 </html>

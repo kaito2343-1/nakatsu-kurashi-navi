@@ -287,7 +287,7 @@
       if ($(".share-btn", card)) return;
 
       var id = card.getAttribute("data-id");
-      if (id) card.id = "facility-" + id;
+
 
       var actions = $(".card-actions", card);
       var titleEl = $(".card-title", card);
@@ -401,6 +401,18 @@
     if (!$("#cardList")) return;
     injectStyles();
     bind();
+    const shared = location.hash.match(/^#facility-(\d+)$/);
+    if (shared) {
+      const reveal = function () {
+        const card = document.getElementById(shared[0].slice(1));
+        if (!card) return;
+        const group = card.closest("details");
+        if (group) group.open = true;
+        card.scrollIntoView({ block: "start" });
+      };
+      reveal();
+      document.addEventListener("nakatsu:facilities-updated", () => requestAnimationFrame(reveal), { once: true });
+    }
 
     enhance();
   }

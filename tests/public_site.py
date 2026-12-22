@@ -157,6 +157,51 @@ def verify(browser, origin):
             assert page.evaluate("document.body.scrollWidth <= innerWidth"), (path, width)
             assert find("#bottomNav a").count() == 4
     print("Widths 320, 390, 768, 1280 OK")
+    go("shops.html?category=病院")
+    find('[data-quick-search="中津駅 居酒屋"]').click()
+    assert find(".card").count() > 0
+    expect(find('#categoryScroll [data-category="all"]')).to_have_attribute("aria-pressed", "true")
+    expect(find(".card").first.locator(".share-btn")).to_be_visible()
+    page.goto(origin + "admin.html")
+    assert not find("input,form,script").count()
+    expect(find('a[href="shop-dashboard.html"]')).to_be_visible()
+    # Keep portal writes in memory and never connect a real account.
+    page.route("https://cdn.jsdelivr.net/npm/@supabase/**", lambda route: route.fulfill(
+        content_type="application/javascript", body="""
+        window.calls = [];
+        const rows = {
+          shop_owners: [{facility_id: 100, approved: true, facility_name: "試験店舗"},
+                        {facility_id: 101, approved: false, facility_name: "申請中"}],
+          shop_profiles: [{facility_id:100, hours:"17:00〜22:00"}],
+          shop_photos: [], shop_status: []
+        };
+        window.supabase = {createClient: () => ({
+          auth: {getSession: async () => ({data:{session:{user:{id:"test",email:"sample@example.invalid"}}}})},
+          from: table => ({
+            select: () => ({
+              eq: async () => ({data:rows[table]}),
+              in: async () => ({data:rows[table]})
+            }),
+            upsert: async data => {calls.push([table, data]);return {}},
+            update: data => ({eq: (key, id) => ({select: () => ({single: async () => {
+              calls.push([table, data, id]);return {data:{facility_id:id}};
+            }})})})
+          })
+        })};
+        """))
+    page.goto(origin + "shop-dashboard.html")
+    expect(find(".shop-card")).to_have_count(2)
+    expect(find(".pending-card button")).to_have_count(0)
+    find(".recommendation").fill("試験")
+    find(".save-profile-btn").click()
+    find(".save-business-btn").click()
+    page.once("dialog", lambda dialog: dialog.accept())
+    find(".remove-photo").click()
+    calls = page.evaluate("window.calls")
+    assert calls[0][1]["recommendation"] == "試験" and "hours" not in calls[0][1]
+    assert calls[1][1]["hours"] == "17:00〜22:00" and "recommendation" not in calls[1][1]
+    assert calls[2][1]["photo_url"] == "" and calls[2][2] == 100
+    print("Quick search, management links and simulated owner edits OK")
     assert not errors, errors
     ctx.close()
 
