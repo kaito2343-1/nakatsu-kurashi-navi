@@ -5,7 +5,7 @@
    公開ページの読み込み構成を変更した場合はバージョンを更新します。
    ============================================================ */
 
-const CACHE_VERSION = "v11";
+const CACHE_VERSION = "v12";
 
 const CACHE_NAME =
   "nakatsu-kurashi-navi-" + CACHE_VERSION;
@@ -22,7 +22,7 @@ const APP_SHELL = [
   "./style.css?v=9",
   "./design-refresh.css?v=2",
   "./manifest.webmanifest",
-  "./app-shell.js?v=15",
+  "./app-shell.js?v=16",
   "./local-app-theme.css?v=3",
   "./local-app-theme.js?v=1",
   "./supabase-auth.js?v=2",

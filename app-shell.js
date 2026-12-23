@@ -8,7 +8,7 @@
   ];
 
   var SCRIPTS = [
-    "catalog.js?v=1",
+    "catalog.js?v=2",
     "supabase-config.js?v=3",
     "shop-profile-public.js?v=4",
     "dynamic-facilities-extra.js?v=6",
