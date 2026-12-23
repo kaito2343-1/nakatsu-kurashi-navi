@@ -1,10 +1,11 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v18";
+const CACHE = PREFIX + "v19";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html"
 ];
 const assets = [
+  "analytics.js?v=1",
   "app-shell.js?v=21", "catalog.js?v=7", "supabase-config.js?v=3",
   "shop-profile-public.js?v=5", "dynamic-facilities-extra.js?v=7", "ui-extra.js?v=2",
   "core-upgrade.js?v=8", "design-refresh.js?v=2", "phase2-features.js?v=5",

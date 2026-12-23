@@ -21,7 +21,7 @@ def generate(root, rows):
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{e(description)}">
 <link rel="stylesheet" href="../directory.css?v=1"><link rel="icon" href="../icons/favicon-32.png">
-<script type="application/ld+json">{data}</script></head>
+<script type="application/ld+json">{data}</script><meta property="og:image" content="{BASE}icons/icon-512.png"><script defer src="../analytics.js?v=1"></script></head>
 <body><header><a href="../">中津くらしナビ</a><a href="../shops.html">施設検索</a></header>
 <main>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
 """,encoding='utf8')
