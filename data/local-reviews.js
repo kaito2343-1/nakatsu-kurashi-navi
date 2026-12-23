@@ -11,6 +11,10 @@
   const museumHours = "9:00〜17:00（最終入館16:30）";
   const cityClosed = "土・日・祝日、12/29〜1/3";
   const mondayClosed = "月曜日（祝日の場合は翌日）、12/29〜1/3";
+  facilities.push(
+    { id:6001, name:"セントラルシネマ三光", category:"雨の日に行ける場所", description:"イオンモール三光敷地内にある映画館。上映時刻・料金は公式サイトで確認。", tags:["屋内","映画館","観光"], hours:"9:00〜22:00（通常）", closed:"上映スケジュールを確認" },
+    { id:6002, name:"道の駅やまくに", category:"観光スポット", description:"山国町中摩にある道の駅。販売所とレストランは営業時間が異なります。", tags:["観光","直売所","駐車場あり"] }
+  );
   const byId = new Map(facilities.map(f => [f.id, f]));
   const aliases = new Map();
   const retired = new Map();
@@ -70,6 +74,12 @@
     if (rule) f.calendar = { rule, hours: f.hours, closed: f.closed };
   }
 
+  reviewDate = "2026/12/24";
+  review(6001, "セントラルシネマ三光", "三光佐知926-2", "0979-53-9415", "9:00〜22:00（通常）", "上映スケジュールを確認", "https://www.mcc-9.jp/sanko/facilities/", "電話は自動音声案内。上映時刻・販売終了は公式サイトで確認。", "cinema");
+  review(6002, "道の駅やまくに", "山国町中摩3485-4", "0979-62-3680", "9:00〜17:00（販売所）", "年中無休", tourism(301), "レストランは11:00〜14:30（L.O.14:00）。", "roadShop");
+  review(20, "イオンモール三光", "三光佐知1032", "", "10:00〜21:00", "", "https://sankoh.aeonmall.jp/", "専門店街の通常時間。2026年12月31日は20:00閉店、2027年1月1日は9:00開店。一部店舗を除く。", "aeonSpecial");
+  review(21, "ゆめタウン中津", "蛭子町3丁目99", "0979-23-6000", "9:30〜21:00", "", "https://www.izumi.jp/tenpo/nakatsu/access", "食品・薬品売場の通常時間。2階直営・専門店（一部除く）は10:00〜20:00。", "retail");
+  reviewDate = "2026/12/23";
   review(15, "中津からあげ もり山 万田本店", "大字万田566-5", "0979-24-2222",
     "11:00〜20:00", "不定休", "https://morikara.net/shop/mada/");
   review(16, "中津からあげ ぶんごや 本店", "豊後町853", "0979-22-8104",

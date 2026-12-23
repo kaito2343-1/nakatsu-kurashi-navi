@@ -41,6 +41,16 @@
     }
 
     switch (rule) {
+      case "cinema":
+        if (date === 20261231) return during(480, 1200);
+        if (date >= 20270101 && date <= 20270107) return during(480, 1350);
+        return newYear ? unknown : null;
+      case "aeonSpecial":
+        if (date === 20261231) return during(600, 1200);
+        if (date === 20270101) return during(540, 1260);
+        return newYear ? unknown : null;
+      case "roadShop":
+        return newYear ? unknown : between(540, 1020) ? open("販売所の営業時間内（目安）") : outside;
       case "retail":
         return newYear ? unknown : null;
       case "yamada":

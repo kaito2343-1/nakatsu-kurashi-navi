@@ -49,7 +49,8 @@
   function paint(f) {
     const details = info(f);
     const { phoneOnly, hours, closed, phone, address, tel, map, liveText, status, notes } = details;
-    const image = details.photo || (f.id === 22 ? "nakatsu-castle-hero.webp" : "");
+    const credited = !details.photo && window.nakatsuPhoto?.(f);
+    const image = details.photo || credited?.src || (f.id === 22 ? "nakatsu-castle-hero.webp" : "");
     const links = outbound(f.officialUrl, "公式情報") + outbound(getInstagramUrl(f), "Instagram");
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
@@ -70,7 +71,7 @@
           '<h2 id="placeTitle">' + esc(f.name) + '</h2>' +
           '<div class="sheet-status"><span class="place-state is-' + status.state + '">' + esc(title) + '</span>' +
             (liveText ? '<span>' + esc(liveText) + '</span>' : "") + '</div></div>' +
-        '<div class="sheet-inner">' + notes +
+        '<div class="sheet-inner">' + (credited ? window.nakatsuPhotoCredit(credited) : '') + notes +
           '<dl class="sheet-facts">' +
             fact("clock", phoneOnly ? "受付時間" : "営業時間", hours || "要確認") +
             (closed ? fact("calendar", phoneOnly ? "休み" : "定休日", closed) : "") +

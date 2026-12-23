@@ -1,0 +1,12 @@
+# 第8回追加写真の出典
+
+2026年12月24日、各ファイルページの撮影者・ライセンスと対象を確認。店舗・施設の推薦や個別許諾を示すものではない。元画像を縮小・WebP変換し、メタデータを除去。表示時にトリミングする場合がある。各 WebP は元画像と同じライセンス（PDはPD）で提供。
+
+| ファイル | 撮影者・日付 | 出典・ライセンス |
+|---|---|---|
+| photos/youme.webp | Muyo・2014年6月15日 | [ゆめタウン中津](https://commons.wikimedia.org/wiki/File:Youmetown_Nakatsu.jpg) / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| photos/aeon.webp | Y-Orishikide・2016年1月3日 | [イオンモール三光](https://commons.wikimedia.org/wiki/File:AEON_MALL_SANKOH.jpg) / [Public domain（撮影者が権利を放棄）](https://creativecommons.org/publicdomain/mark/1.0/) |
+| photos/cinema.webp | おっふ照橋さん・2020年3月3日 | [セントラルシネマ三光](https://commons.wikimedia.org/wiki/File:Central_Cinema_Sankou%EF%BC%88%E5%AE%8C%E6%88%90%EF%BC%89.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| photos/road.webp | Sanjo・2024年6月2日 | [道の駅やまくに](https://commons.wikimedia.org/wiki/File:Michinoeki_Yamakuni_Oita_2024.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| photos/karaage.webp | Mti・2013年8月31日 | [中津からあげ（紹介店舗を特定した写真ではありません）](https://commons.wikimedia.org/wiki/File:Nakatsu_Karaage.JPG) / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| photos/station.webp | そらみみ・2017年4月30日 | [JR中津駅北口](https://commons.wikimedia.org/wiki/File:Nakatsu_Station_20170430-3.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |

@@ -15,7 +15,7 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     page.clock.set_fixed_time("2026-12-24T01:00:00Z")
     page.goto(origin)
     el=page.locator
-    expect(el("#homeCategoryRail small").first).to_have_text("390件")
+    expect(el("#homeCategoryRail small").first).to_have_text("392件")
     assert el(".stories img").evaluate_all("imgs=>imgs.every(i=>i.naturalWidth>0)")
     for w in [390,320,768,1280]:
         page.set_viewport_size({"width":w,"height":844})

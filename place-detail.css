@@ -189,3 +189,5 @@ html.place-modal, html.place-modal body { overflow: hidden !important; overscrol
   position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
   margin: 0; padding: 0; overflow: hidden; white-space: nowrap;
 }
+
+.sheet-inner .photo-credit{font-size:11px;color:#536862;line-height:1.55;margin:0 0 10px;overflow-wrap:anywhere}.sheet-inner .photo-credit a{color:inherit;text-decoration:underline}

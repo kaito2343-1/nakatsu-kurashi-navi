@@ -8,7 +8,7 @@
   ];
 
   var SCRIPTS = [
-    "catalog.js?v=6",
+    "catalog.js?v=7",
     "supabase-config.js?v=3",
     "shop-profile-public.js?v=5",
     "dynamic-facilities-extra.js?v=7",
@@ -27,8 +27,8 @@
   // 公開ページは読み取り専用。店舗ログイン用の SDK は店舗ポータルでのみ使う。
   const page = document.body.dataset.page;
   if (["home", "shops", "favorites"].includes(page)) {
-    STYLES.push("place-detail.css?v=1");
-    SCRIPTS.push("place-detail.js?v=1");
+    STYLES.push("place-detail.css?v=2");
+    SCRIPTS.push("photo-catalog.js?v=1", "place-detail.js?v=2");
   }
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");
   if (page === "tourism" || page === "business") {

@@ -23,7 +23,7 @@ def offline(browser, origin):
     for path, selector in [
         ("shops.html?q=まくどなるど", "#resultCount"),
         ("shops.html?q=道の駅なかつ&place=2084#facility-2084", "#placeTitle"),
-        ("tourism.html", "main"), ("business.html", "main"),
+        ("articles.html", ".feature"), ("tourism.html", "main"), ("business.html", "main"),
         ("rankings.html", "#categoryRanking strong"), ("favorites.html", "#noResult"),
         ("index.html", "#homeCategoryRail a")
     ]:
