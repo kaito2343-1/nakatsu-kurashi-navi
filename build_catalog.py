@@ -51,12 +51,15 @@ if __name__ == "__main__":
         const console = {log() {}, warn: (...args) => process.stderr.write(args.join(' ') + '\\n')};
     """
     program = preamble + (ROOT / "catalog.js").read_text(encoding="utf8") + """
-        process.stdout.write(JSON.stringify(facilities.map(f => [f.id, f.name])));
+        process.stdout.write(JSON.stringify(facilities));
     """
-    pairs = json.loads(subprocess.run(["node", "-"], input=program, text=True, check=True,
+    rows = json.loads(subprocess.run(["node", "-"], input=program, text=True, check=True,
                                       stdout=subprocess.PIPE).stdout)
+    pairs = [(f["id"], f["name"]) for f in rows]
     names = dict(pairs)
     if len(names) != len(pairs) or not all(names.values()):
         raise ValueError("Check duplicate IDs and missing names in catalog")
     output = json.dumps(names, ensure_ascii=False, indent=2)
     (ROOT / "catalog-names.json").write_text(output + "\n", encoding="utf8")
+    from build_places import generate
+    generate(ROOT, rows)

@@ -1,0 +1,33 @@
+import json, os, re
+from pathlib import Path
+from threading import Thread
+from xml.etree import ElementTree
+from playwright.sync_api import sync_playwright, expect
+from public_site import Handler, Server
+root = Path(__file__).resolve().parents[1]
+urls = [n.text for n in ElementTree.parse(root/'sitemap.xml').findall('.//{*}loc')]
+assert len(urls)==len(set(urls))==81
+names = json.loads((root/'catalog-names.json').read_text())
+for file in (root/'places').glob('[0-9]*.html'):
+    html=file.read_text()
+    obj=json.loads(re.search(r'application/ld\+json">(.*?)</script>',html)[1])
+    assert obj['name']==names[file.stem] and obj['url'] in urls
+    assert f'rel="canonical" href="{obj["url"]}"' in html
+    assert f'place={file.stem}"' in html
+with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as p:
+    Thread(target=server.serve_forever,daemon=True).start()
+    base=f'http://127.0.0.1:{server.server_port}/'
+    b=p.chromium.launch(executable_path=os.getenv('BROWSER_PATH'))
+    page=b.new_page(service_workers='block')
+    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+    page.goto(base)
+    page.locator('a[href="places/"]').click()
+    expect(page.locator('li a')).to_have_count(len(names))
+    page.locator('a[href="6002.html"]').click()
+    for w in (320,390,768,1280):
+        page.set_viewport_size({'width':w,'height':800})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('.primary').click()
+    expect(page.locator('#placeTitle')).to_have_text(names['6002'])
+    print('Directory, sitemap, structured data, 4 widths and detail OK')
+    b.close()

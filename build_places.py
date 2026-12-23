@@ -1,0 +1,65 @@
+"""Build public pages from reviewed static listings only."""
+from html import escape as e
+import json
+from urllib.parse import quote
+
+BASE = 'https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
+
+def generate(root, rows):
+    folder = root / 'places'
+    folder.mkdir(exist_ok=True)
+    urls = ['', 'shops.html','articles.html','tourism.html','business.html','places/']
+    links = []
+    def page(path, title, description, body, schema):
+        url = BASE + path
+        title = e(title) + '｜中津くらしナビ'
+        data = json.dumps(schema, ensure_ascii=False).replace('<', r'\u003c')
+        dest = root / (path if path.endswith('.html') else path+'index.html')
+        dest.write_text(f"""<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{e(description)}">
+<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{e(description)}">
+<link rel="stylesheet" href="../directory.css?v=1"><link rel="icon" href="../icons/favicon-32.png">
+<script type="application/ld+json">{data}</script></head>
+<body><header><a href="../">中津くらしナビ</a><a href="../shops.html">施設検索</a></header>
+<main>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
+""",encoding='utf8')
+    for f in sorted(rows,key=lambda x:x['name']):
+        i = f['id']
+        name = e(f['name'])
+        detail = f'../shops.html?place={i}'
+        link = f'{i}.html' if f.get('reviewed') else detail
+        links.append(f'<li><a href="{link}">{name}</a></li>')
+        if not f.get('reviewed'):
+            continue
+        path = 'places/'+link
+        urls.append(path)
+        addr = f['address']
+        schema = dict(name=f['name'],url=BASE+path,address=addr)
+        schema.update({'@context':'https://schema.org','@type':'Place'})
+        desc = f'{f["name"]}（{addr}）'
+        facts = ''
+        for key,label in [('address','住所'),('hours','通常時間'),('closed','休み'),('phone','電話')]:
+            value = f.get(key,'')
+            if not value or '確認中' in value or '要確認' in value: continue
+            display = e(value)
+            if key=='phone' and value.replace('-','').isdigit():
+                display = f'<a href="tel:{value}">{display}</a>'
+                schema['telephone']=value
+            if key=='hours': desc += 'の通常時間は'+value+'。'
+            facts += f'<dt>{label}</dt><dd>{display}</dd>'
+        official = f['officialUrl']
+        assert official.startswith(('https://','http://'))
+        maps = 'https://www.google.com/maps/search/?api=1&amp;query='+quote(f['name']+' '+addr)
+        note = e(f.get('memo',''))
+        body = f"""<a href="./">お店・施設一覧へ</a>
+<h1>{name}</h1><dl>{facts}</dl>
+<p>{note}</p><nav><a href="{maps}">地図を見る</a><a href="{e(official)}">公式情報を見る</a></nav>
+<p class="note">{e(f['updatedAt'])} 確認。臨時休業や特別営業時間は公式情報をご確認ください。</p>
+<a class="primary" href="{detail}">ナビで詳細を見る・お気に入りに追加 →</a>"""
+        page(path,f'{f["name"]}の所在地・利用案内',desc+'地図と公式情報を掲載。',body,schema)
+    for old in folder.glob('*.html'):
+        if old.stem.isdigit() and 'places/'+old.name not in urls: old.unlink()
+    page('places/','中津市のお店・施設一覧','中津市のお店・施設を名前から探す。',f'<h1>中津のお店・施設</h1><p>掲載一覧 {len(links)}件</p><a class="primary" href="../shops.html">キーワード・営業中で探す →</a><ul>'+'\n'.join(links)+'</ul>',{'@context':'https://schema.org','@type':'CollectionPage','name':'中津のお店・施設','url':BASE+'places/'})
+    (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{path}</loc></url>\n' for path in urls)+'</urlset>\n')
