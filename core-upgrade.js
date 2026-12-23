@@ -426,11 +426,13 @@
     const modalCloseBtn = document.getElementById("modalCloseBtn");
 
     const params = new URLSearchParams(location.search);
-    const initial = getPresetByKey(params.get("category"));
+    // 戻る操作で復元。検索語は共有URLや通信ログには追加しない。
+    const saved = history.state?.naviList;
+    const initial = getPresetByKey(saved?.category ?? params.get("category"));
     state.category = initial && !isFavoritesPage ? initial.key : "all";
-    state.keyword = (keywordInput?.value || params.get("q") || "").trim();
-    state.openNowOnly = !isFavoritesPage && params.get("open") === "1";
-    state.favoritesOnly = isFavoritesPage;
+    state.keyword = (saved?.keyword ?? params.get("q") ?? "").trim();
+    state.openNowOnly = !isFavoritesPage && (saved?.openNowOnly ?? (params.get("open") === "1"));
+    state.favoritesOnly = isFavoritesPage || saved?.favoritesOnly === true;
     if (keywordInput) keywordInput.value = state.keyword;
     if (openNowToggle) openNowToggle.checked = state.openNowOnly;
 
@@ -526,6 +528,11 @@
 
       normalizeAllFacilities();
       setupEvents();
+      window.addEventListener("storage", event => {
+        if (event.key && event.key !== FAVORITES_KEY) return;
+        loadFavorites();
+        window.render();
+      });
       window.addEventListener("pageshow", function (event) {
         if (!event.persisted) return;
         loadFavorites();

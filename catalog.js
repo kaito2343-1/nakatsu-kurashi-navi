@@ -637,8 +637,10 @@ function loadFavorites() {
 function saveFavorites() {
   try {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
+    return true;
   } catch (e) {
     console.warn("お気に入りの保存に失敗しました", e);
+    return false;
   }
 }
 
@@ -677,7 +679,12 @@ function toggleFavorite(id, btnElement) {
     state.favorites.splice(index, 1);
     added = false;
   }
-  saveFavorites();
+  if (!saveFavorites()) {
+    if (added) state.favorites.pop();
+    else state.favorites.splice(index, 0, id);
+    showToast("お気に入りを保存できません。ブラウザの保存設定をご確認ください。");
+    return;
+  }
 
   if (btnElement) {
     btnElement.classList.add("pop");

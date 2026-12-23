@@ -1016,13 +1016,4 @@ body[data-page="favorites"] #searchBtn { background: #246c40 !important; }
 body[data-page="favorites"] #noResult { padding: 6px; margin: 10px; }
 body[data-page="favorites"] .hero-search-title { font-size: 22px !important; }
 #keywordInput { scroll-margin-top: 96px; }
-
-/* 長い一覧では画面外のカードの描画を遅らせ、実測した高さを再利用する。 */
-@supports (content-visibility: auto) {
-  @media screen and (max-width: 700px) {
-    body[data-page="shops"] #cardList > article.card {
-      content-visibility: auto;
-      contain-intrinsic-block-size: auto 560px;
-    }
-  }
-}
+#cardList article.card { scroll-margin-top: 88px; }

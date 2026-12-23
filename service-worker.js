@@ -1,169 +1,63 @@
-/* ============================================================
-   中津くらしナビ service-worker.js
-
-   HTMLはネット優先、CSS・JS・画像はキャッシュ優先です。
-   公開ページの読み込み構成を変更した場合はバージョンを更新します。
-   ============================================================ */
-
-const CACHE_VERSION = "v13";
-
-const CACHE_NAME =
-  "nakatsu-kurashi-navi-" + CACHE_VERSION;
-
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./shops.html",
-  "./tourism.html",
-  "./rankings.html",
-  "./favorites.html",
-  "./business.html",
-
-  "./style.css?v=9",
-  "./design-refresh.css?v=2",
-  "./manifest.webmanifest",
-  "./app-shell.js?v=17",
-  "./local-app-theme.css?v=4",
-  "./local-app-theme.js?v=1",
-  "./supabase-auth.js?v=2",
-  "./phase4-shop-status.js?v=1",
-  "./shop-dashboard.js?v=5",
-
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+// 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
+const PREFIX = "nakatsu-kurashi-navi-";
+const CACHE = PREFIX + "v14";
+const pages = [
+  "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html"
 ];
+const assets = [
+  "app-shell.js?v=18", "catalog.js?v=4", "supabase-config.js?v=3",
+  "shop-profile-public.js?v=4", "dynamic-facilities-extra.js?v=6", "ui-extra.js?v=2",
+  "core-upgrade.js?v=6", "design-refresh.js?v=2", "phase2-features.js?v=3",
+  "local-app-theme.js?v=1", "search-ux-upgrade.js?v=2", "ranking.js?v=2",
+  "style.css?v=9", "design-refresh.css?v=2", "local-app-theme.css?v=5",
+  "hero-photo.css?v=4", "nakatsu-castle-hero.webp", "manifest.webmanifest",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
+];
+const absolute = path => new URL(path, self.registration.scope).href;
+const pageUrls = new Set(pages.map(absolute));
+const assetUrls = new Set(assets.map(absolute));
 
-/* インストール */
-self.addEventListener("install", function (event) {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(function (cache) {
-      return Promise.all(
-        APP_SHELL.map(function (url) {
-          return cache.add(url).catch(function (error) {
-            console.warn(
-              "[service-worker] キャッシュ失敗:",
-              url,
-              error
-            );
-          });
-        })
-      );
-    })
-  );
-
-  self.skipWaiting();
+self.addEventListener("install", event => {
+  // 一部だけの新版に切り替えない。
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll([...pages, ...assets].map(path =>
+      new Request(absolute(path), { cache: "reload" })));
+    await self.skipWaiting();
+  })());
 });
 
-/* 古いキャッシュを削除 */
-self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys
-          .filter(function (key) {
-            return (
-              key.indexOf(
-                "nakatsu-kurashi-navi-"
-              ) === 0 &&
-              key !== CACHE_NAME
-            );
-          })
-          .map(function (key) {
-            return caches.delete(key);
-          })
-      );
-    })
-  );
-
-  if (self.registration.navigationPreload) {
-    event.waitUntil(self.registration.navigationPreload.enable().catch(() => {}));
-  }
-  event.waitUntil(self.clients.claim());
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(PREFIX) && key !== CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-/* 通信処理 */
-self.addEventListener("fetch", function (event) {
+self.addEventListener("fetch", event => {
   const request = event.request;
-
-  if (request.method !== "GET") {
-    return;
-  }
-
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
-
-  /* 外部サイトのファイルは通常通信 */
-  if (url.origin !== self.location.origin) {
+  if (assetUrls.has(url.href)) {
+    event.respondWith(caches.match(request, { cacheName: CACHE }).then(hit => hit || fetch(request)));
     return;
   }
-
-  // 管理画面をオフラインの古い版に戻さない。
-  if (/\/(admin|shop-dashboard)\.html$/.test(url.pathname)) return;
-
-  /* HTMLページはネット優先 */
-  if (request.mode === "navigate") {
-    event.respondWith(
-      Promise.resolve(event.preloadResponse)
-        .catch(() => undefined)
-        .then(response => response || fetch(request))
-        .then(function (response) {
-          const copy = response.clone();
-
-          caches
-            .open(CACHE_NAME)
-            .then(function (cache) {
-              cache.put(request, copy);
-            });
-
-          return response;
-        })
-        .catch(function () {
-          return caches
-            .match(request)
-            .then(function (cached) {
-              return (
-                cached ||
-                caches.match("./index.html") ||
-                caches.match("./")
-              );
-            });
-        })
-    );
-
-    return;
-  }
-
-  /* CSS・JS・画像はキャッシュ優先 */
-  event.respondWith(
-    caches.match(request).then(function (cached) {
-      if (cached) {
-        return cached;
-      }
-
-      return fetch(request)
-        .then(function (response) {
-          if (
-            response &&
-            response.status === 200 &&
-            response.type === "basic"
-          ) {
-            const copy = response.clone();
-
-            caches
-              .open(CACHE_NAME)
-              .then(function (cache) {
-                cache.put(request, copy);
-              });
-          }
-
-          return response;
-        })
-        .catch(function () {
-          return new Response("", {
-            status: 408,
-            statusText: "Offline"
-          });
-        });
-    })
-  );
+  if (request.mode !== "navigate") return;
+  url.search = "";
+  url.hash = "";
+  const key = url.href === self.registration.scope ? absolute("index.html") : url.href;
+  if (!pageUrls.has(key)) return;
+  event.respondWith((async () => {
+    let response;
+    try {
+      response = await fetch(request);
+      if (response.status < 500) return response;
+    } catch { /* 通信断でも同じ画面の検索条件を維持する */ }
+    return (await caches.match(key, { cacheName: CACHE })) || response ||
+      new Response("接続を確認して再読み込みしてください。", {
+        status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+  })());
 });

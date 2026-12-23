@@ -190,21 +190,43 @@
   const pageSize = 24;
   let limit = pageSize;
   let previousFilters = "";
+  let restored = history.state?.naviList;
+  let lastSaved = "";
+  function rememberList() {
+    const { category, keyword, openNowOnly, favoritesOnly } = state;
+    const naviList = { category, keyword, openNowOnly, favoritesOnly, limit };
+    const signature = JSON.stringify(naviList);
+    if (lastSaved === signature) return;
+    try {
+      history.replaceState({ ...history.state, naviList }, "");
+      lastSaved = signature;
+    } catch { /* 履歴の保存が制限されている場合も検索を続行する */ }
+  }
 
+  let pendingCards;
+  let lastKeyword;
   function chainAwareRender() {
     var cardListEl = document.getElementById("cardList");
     var noResultEl = document.getElementById("noResult");
     var resultCountEl = document.getElementById("resultCount");
     if (!cardListEl) return;
 
+    clearTimeout(pendingCards);
+    cardListEl.removeAttribute("aria-busy");
+    const typing = lastKeyword !== undefined && lastKeyword !== state.keyword &&
+      document.activeElement?.id === "keywordInput" && window.innerWidth <= 700;
+    lastKeyword = state.keyword;
     window.renderCategoryNav();
     window.renderFavOnlyButton();
 
     const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, p2]);
     if (previousFilters !== filters) {
-      limit = pageSize;
+      limit = Number.isSafeInteger(restored?.limit) && restored.limit >= pageSize
+        ? restored.limit : pageSize;
+      restored = null;
       previousFilters = filters;
     }
+    rememberList();
     const all = getFilteredFacilities();
     const filtered = all.slice(0, limit);
     if (resultCountEl) {
@@ -291,17 +313,28 @@
     });
 
     const expanded = new Set($all("details[open] .p2-chain-name", cardListEl).map(el => el.textContent));
-    cardListEl.innerHTML = htmlParts.join("");
-    $all(".p2-chain-name", cardListEl).forEach(el => {
-      if (expanded.has(el.textContent)) el.closest("details").open = true;
-    });
-
-    /* お気に入りボタンの結線（元の render と同じ） */
-    $all(".fav-btn", cardListEl).forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        toggleFavorite(Number(btn.dataset.id), btn);
+    // 入力中は先頭をすぐ表示。続きは入力が止まってから一度だけ追加する。
+    const batch = typing && htmlParts.length > 4 ? 4 : htmlParts.length;
+    cardListEl.innerHTML = htmlParts.slice(0, batch).join("");
+    function restoreGroups() {
+      $all(".p2-chain-name", cardListEl).forEach(el => {
+        if (expanded.has(el.textContent)) el.closest("details").open = true;
       });
-    });
+    }
+    restoreGroups();
+    if (batch < htmlParts.length) {
+      more.hidden = true;
+      cardListEl.setAttribute("aria-busy", "true");
+      pendingCards = setTimeout(() => {
+        const firstNew = cardListEl.children.length;
+        cardListEl.insertAdjacentHTML("beforeend", htmlParts.slice(batch).join(""));
+        for (const item of Array.from(cardListEl.children).slice(firstNew)) {
+          if (expanded.has(item.querySelector(".p2-chain-name")?.textContent)) item.open = true;
+        }
+        cardListEl.removeAttribute("aria-busy");
+        more.hidden = !remaining;
+      }, 100);
+    }
   }
 
   /* =========================================================
@@ -441,6 +474,10 @@
 
     addStyle();
     attachPaymentSamples();
+    document.getElementById("cardList")?.addEventListener("click", event => {
+      const button = event.target.closest(".fav-btn");
+      if (button) toggleFavorite(Number(button.dataset.id), button);
+    });
     extendCardHtml();
     hookFilter();
     buildFilterUi();

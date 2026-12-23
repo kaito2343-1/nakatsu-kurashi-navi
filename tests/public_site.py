@@ -50,7 +50,7 @@ def verify(browser, origin):
                              body=json.dumps([] if mode == "empty" else datasets.get(table, [])))
 
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ja-JP",
-                              timezone_id="Asia/Tokyo", is_mobile=True, has_touch=True)
+                              timezone_id="Asia/Tokyo", is_mobile=browser.browser_type.name != "firefox", has_touch=True, service_workers="block")
     ctx.route("**/*", network)
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -217,7 +217,9 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as engine:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            with engine.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH")) as browser:
+            name = os.getenv("ENGINE", "chromium")
+            path = os.getenv("CHROMIUM_PATH") if name == "chromium" else None
+            with getattr(engine, name).launch(executable_path=path) as browser:
                 verify(browser, f"http://127.0.0.1:{server.server_port}/")
         finally:
             server.shutdown()

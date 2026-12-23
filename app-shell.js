@@ -4,21 +4,21 @@
   var STYLES = [
     "style.css?v=9",
     "design-refresh.css?v=2",
-    "local-app-theme.css?v=4"
+    "local-app-theme.css?v=5"
   ];
 
   var SCRIPTS = [
-    "catalog.js?v=3",
+    "catalog.js?v=4",
     "supabase-config.js?v=3",
     "shop-profile-public.js?v=4",
     "dynamic-facilities-extra.js?v=6",
 
     "ui-extra.js?v=2",
 
-    "core-upgrade.js?v=5",
+    "core-upgrade.js?v=6",
 
     "design-refresh.js?v=2",
-    "phase2-features.js?v=2",
+    "phase2-features.js?v=3",
 
     "local-app-theme.js?v=1",
     "search-ux-upgrade.js?v=2"
@@ -75,6 +75,14 @@
     loadScripts(SCRIPTS).then(function () {
       document.dispatchEvent(new CustomEvent("nakatsu:app-ready"));
     });
+  }
+
+  // 公開ページだけをオフライン用に準備する。登録に失敗しても通常の検索は使える。
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register(BASE + "service-worker.js")
+        .catch(error => console.warn("オフライン準備失敗", error));
+    }, { once: true });
   }
 
   loadStyles();
