@@ -10,6 +10,11 @@ from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright, expect
 
 
+class Server(ThreadingHTTPServer):
+    # Browser preloads and concurrent tabs can exceed Python's default listen backlog.
+    request_queue_size = 128
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(Path(__file__).resolve().parents[1]), **kwargs)
@@ -214,7 +219,7 @@ def verify(browser, origin):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as engine:
+    with Server(("127.0.0.1", 0), Handler) as server, sync_playwright() as engine:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             name = os.getenv("ENGINE", "chromium")

@@ -1,9 +1,8 @@
 """Offline and history regression tests. No production API calls or account changes."""
 import os
 from threading import Thread
-from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
-from public_site import Handler
+from public_site import Handler, Server
 
 
 def offline(browser, origin):
@@ -23,6 +22,7 @@ def offline(browser, origin):
     ctx.set_offline(True)
     for path, selector in [
         ("shops.html?q=まくどなるど", "#resultCount"),
+        ("shops.html?q=道の駅なかつ&place=2084#facility-2084", "#placeTitle"),
         ("tourism.html", "main"), ("business.html", "main"),
         ("rankings.html", "#categoryRanking strong"), ("favorites.html", "#noResult"),
         ("index.html", "#homeCategoryRail a")
@@ -30,7 +30,10 @@ def offline(browser, origin):
         response = page.goto(origin + path)
         assert response.ok and response.from_service_worker, path
         expect(page.locator(selector).first).to_be_visible()
-        if path.startswith("shops"):
+        if "place=" in path:
+            expect(page.locator("#placeTitle")).to_have_text("道の駅なかつ")
+            expect(page.locator("#placeSheet")).to_contain_text("0979-64-8365")
+        elif path.startswith("shops"):
             expect(page.locator("#resultCount")).to_contain_text("2件")
             expect(page.locator("#dynamicFacilitiesStatus button")).to_be_visible()
             page.locator("#keywordInput").fill("村上医家")
@@ -89,6 +92,9 @@ def journeys(browser, origin):
     assert shared.startswith(origin+"shops.html?") and "#facility-" in shared
     page.goto(shared)
     expect(loc("#"+shared.split("#")[1])).to_be_visible()
+    expect(loc("#placeTitle")).to_have_text("中津市歴史博物館")
+    loc('#placeSheet [data-act="close"]').click()
+    expect(loc("#placeSheet")).to_be_hidden()
     tab = ctx.new_page()
     tab.goto(origin+"favorites.html")
     expect(tab.locator("#noResult")).to_be_visible()
@@ -106,7 +112,7 @@ def journeys(browser, origin):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as p:
+    with Server(("127.0.0.1", 0), Handler) as server, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         base = f"http://127.0.0.1:{server.server_port}/"
         browser = getattr(p, os.getenv("ENGINE", "chromium")).launch(executable_path=os.getenv("BROWSER_PATH"))

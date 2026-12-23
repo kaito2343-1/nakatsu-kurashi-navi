@@ -30,6 +30,8 @@
     const isHoliday = holiday(day);
     const next = new Date(day.getTime() + 86400000);
     const winter = key >= 1229 || key <= 103;
+    const newYear = key === 1231 || key <= 103;
+    const week = Math.ceil(day.getUTCDate() / 7);
     const between = (from, to) => from <= minutes && minutes < to;
     const during = (from, to) => between(from, to) ? open() : outside;
     function shiftedDay(off) {
@@ -39,6 +41,66 @@
     }
 
     switch (rule) {
+      case "retail":
+        return newYear ? unknown : null;
+      case "yamada":
+        if (date === 20261231) return during(600, 1140);
+        if (date === 20270101) return closed("年始休業");
+        if (date === 20270102) return null;
+        return newYear ? unknown : null;
+      case "avail":
+        if (date === 20261231) return during(600, 1080);
+        if (date === 20270101) return during(660, 1080);
+        return newYear ? unknown : null;
+      case "geo":
+        if (date === 20261231) return during(540, 1380);
+        return newYear && (date < 20261231 || date > 20270103) ? unknown : null;
+      case "mochikichi":
+        if (!newYear) return null;
+        if (date < 20261231 || date > 20270103) return unknown;
+        return key === 101 || key === 102 ? closed("年始休業") : during(570, 1020);
+      case "autobacs":
+        if (winter || (isHoliday === undefined && weekday !== 0 && between(1140,1170))) return unknown;
+        return during(600, weekday === 0 || isHoliday ? 1140 : 1170);
+      case "culture":
+        if (winter || (weekday === 3 && week === 2)) return publicClosed;
+        return during(540, 1320);
+      case "roadside":
+        if (newYear) return unknown;
+        return between(540, key >= 1101 || key < 301 ? 1080 : 1140)
+          ? open("直売所の営業時間内（目安）") : closed("直売所の営業時間外");
+      case "souvenir":
+        if (key <= 103) return closed("年始休業");
+        return between(540, 1020) ? open("土産店の営業時間内（目安）") : closed("土産店の営業時間外");
+      case "cycle": {
+        // 水曜から祝日が続く場合、次の平日まで休館日を繰り延べる。
+        if (winter) return publicClosed;
+        if (isHoliday === undefined) return unknown;
+        if ((key >= 1201 || key < 301) && weekday === 2) return isHoliday ? unknown : publicClosed;
+        if (!isHoliday && !weekend) {
+          const first = (weekday + 4) % 7;
+          let off = true;
+          for (let i = first; i > 0; i--) {
+            const d = new Date(day.getTime() - i * 86400000);
+            if (![0,6].includes(d.getUTCDay()) && !holiday(d)) off = false;
+          }
+          if (off) return publicClosed;
+        }
+        return during(510, 1020);
+      }
+      case "momiji": {
+        if (date > 20270331) return closed("閉館");
+        if (key === 1231 || key === 101) return publicClosed;
+        const off = shiftedDay(3);
+        if (off === null) return unknown;
+        if (date !== 20270331 && off) return publicClosed;
+        if (between(1080, 1110)) return final;
+        return during(660, 1080);
+      }
+      case "yamakuni":
+        if (weekday === 2 && (week === 1 || week === 3)) return publicClosed;
+        if (between(1230, 1260)) return final;
+        return between(630,1230) ? open("温泉の受付時間内（目安）") : outside;
       case "municipal":
         if (winter || weekend || isHoliday) return closed("閉庁日");
         if (isHoliday === undefined) return unknown;

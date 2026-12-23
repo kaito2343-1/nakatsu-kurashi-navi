@@ -1,0 +1,191 @@
+/* 店舗一覧と詳細。ページごとの従来のスタイルに左右されないよう、対象を限定。 */
+#cardList .place-card, #placeSheet {
+  --pine: #10594e;
+  --ink: #173a36;
+  --sub: #536b68;
+  --line: #e3e9e3;
+  --mint: #e8f5ee;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#cardList .place-card svg, #placeSheet svg { flex: none; display: block; }
+#cardList .place-card a:focus-visible, #cardList .place-card button:focus-visible,
+#placeSheet :is(button,a):focus-visible { outline: 3px solid #cf8418; outline-offset: 2px; }
+#cardList .place-card {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  padding: 19px !important; border: 1px solid var(--line) !important;
+  border-radius: 20px !important; box-shadow: 0 3px 14px #15353109 !important;
+  transform: none !important;
+}
+#cardList .place-card::before { display: none; }
+#cardList .place-top { display: flex; align-items: flex-start; gap: 8px; }
+#cardList .place-heading { min-width: 0; flex: 1; }
+#cardList .place-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#cardList .place-card .card-category {
+  margin: 0; font-size: 12px !important; color: var(--pine) !important;
+  background: transparent !important; padding: 0 !important; letter-spacing: .02em; font-weight: 750;
+}
+#cardList .place-card .card-title {
+  font-size: 18px !important; line-height: 1.5 !important; margin: 7px 0 0;
+  color: var(--ink) !important; letter-spacing: .005em; text-wrap: pretty;
+}
+#cardList .place-card .card-title a { color: inherit; text-decoration: none; }
+#cardList .place-card .card-title a:hover { color: var(--pine); text-decoration: underline; }
+#cardList .place-card .fav-btn, #placeSheet .sheet-bar button {
+  position: static !important; margin: 0; padding: 0 !important; flex: 0 0 44px;
+  width: 44px !important; height: 44px !important; display: grid; place-items: center;
+  border: 1px solid var(--line) !important; background: white !important;
+  border-radius: 50% !important; box-shadow: none !important; color: var(--sub) !important;
+}
+#cardList .place-card .fav-btn[aria-pressed="true"], #placeSheet [data-act="favorite"][aria-pressed="true"] {
+  color: #895204 !important; background: #fff5d8 !important; border-color: #f8db85 !important;
+}
+#cardList .place-card .fav-btn[aria-pressed="true"] svg, #placeSheet [aria-pressed="true"] svg { fill: #ffc451; }
+#cardList .place-preview { display: grid; gap: 6px; padding: 0; margin: 0; }
+#cardList .place-preview div { display: flex; align-items: flex-start; gap: 8px; color: var(--sub); }
+#cardList .place-preview dt { margin-top: 2px; }
+#cardList .place-preview svg { width: 16px; height: 16px; }
+#cardList .place-preview dd { margin: 0; font-size: 13px; line-height: 1.6; }
+#cardList .place-live { color: var(--pine); font-size: 13px; }
+#cardList .place-card .card-desc, #cardList .place-card .p2-badge-row { margin: 0; }
+#cardList .place-card .card-actions {
+  display: flex !important; flex-flow: row nowrap !important; align-items: center; gap: 8px !important;
+  padding-top: 3px; margin-top: auto !important;
+}
+#cardList .place-card .card-actions :is(a,button), #placeSheet .sheet-actions a {
+  width: auto; min-width: 0; min-height: 44px !important; display: inline-flex !important;
+  align-items: center; justify-content: center; gap: 5px; font: inherit;
+  font-weight: 750; font-size: 14px !important; padding: 8px 12px !important;
+  background: #fff !important; color: var(--pine) !important; border: 1px solid #c9dcd5 !important;
+  box-shadow: none !important; border-radius: 12px !important; cursor: pointer; text-decoration: none;
+}
+#cardList .place-card .card-actions .place-open, #placeSheet .sheet-actions a:first-child {
+  color: white !important; background: var(--pine) !important; flex: 1; border-color: var(--pine) !important;
+}
+#cardList .place-card .card-actions .share-btn { flex: 0 0 44px; padding: 0 !important; }
+#cardList .place-card .card-actions svg { width: 18px; height: 18px; }
+#cardList .place-card .card-actions :is(a,button):hover, #placeSheet :is(a,button):hover { filter: brightness(.94); }
+.place-state {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 11px; line-height: 1.5;
+  padding: 3px 9px; font-weight: 700; color: #596763; border-radius: 20px; background: #f2f4f2;
+}
+.place-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.place-state.is-open { background: #e2f6eb; color: #116342; }
+.place-state.is-closed { background: #fdf0e8; color: #935127; }
+
+html.place-modal, html.place-modal body { overflow: hidden !important; overscroll-behavior: none; }
+#placeSheet {
+  position: fixed; inset: 0; width: min(552px, 94vw); height: fit-content; max-width: 100%;
+  max-height: min(90vh, 820px); max-height: min(90dvh, 820px); margin: auto; padding: 0;
+  border-radius: 26px; border: none; background: #f9f9f5; box-shadow: 0 26px 85px #071d1940;
+  font: inherit; text-align: left; overflow: hidden; color-scheme: light;
+}
+#placeSheet[open] { display: flex; flex-direction: column; }
+#placeSheet::backdrop { background: rgb(7 29 25 / 52%); }
+#placeSheet button { font: inherit; cursor: pointer; touch-action: manipulation; }
+#placeSheet .sheet-bar {
+  display: flex; align-items: center; gap: 7px; flex: none; padding: 12px 18px 8px;
+  background: #114f46; color: #e4f5eb;
+}
+#placeSheet .sheet-bar > span {
+  flex: 1; padding-left: 6px; font-size: 13px; letter-spacing: .06em; font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#placeSheet .sheet-bar button {
+  border-color: #ffffff40 !important; background: #ffffff0e !important; color: white !important;
+}
+#placeSheet .sheet-bar [data-act="close"] { background: white !important; color: var(--pine) !important; }
+#placeSheet .sheet-body { overflow: auto; flex: 1 1 auto; overscroll-behavior: contain; min-height: 0; }
+#placeSheet .sheet-hero {
+  position: relative; isolation: isolate; overflow: hidden; padding: 9px 24px 24px;
+  color: white; background: linear-gradient(#114f46, #0c453f);
+}
+#placeSheet .sheet-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='262' height='116' fill='none' viewBox='0 0 262 116'%3E%3Ccircle cx='180' cy='57' r='31' fill='%23ffdf94' fill-opacity='.22'/%3E%3Cpath d='M0 117Q54 56 82 76T154 68T215 55L262 25V117' fill='%23aacabc' fill-opacity='.10'/%3E%3Cpath d='M64 116L113 90Q142 72 178 86T239 71L262 61V116' fill='%237cc59b' fill-opacity='.20'/%3E%3Cpath d='M103 116Q145 105 177 98T232 91L262 81V116' fill='%237cc59b' fill-opacity='.27'/%3E%3C/svg%3E") no-repeat right bottom;
+}
+#placeSheet .sheet-hero img { position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%; z-index: -2; }
+#placeSheet .sheet-hero:has(img) { padding-top: 78px; }
+#placeSheet .sheet-hero:has(img)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(#114f46, #092b2a22 23%, #092621df 83%);
+}
+#placeSheet h2 { margin: 0; color: white; font-size: clamp(21px,5.7vw,27px); line-height: 1.42; font-weight: 800; text-wrap: pretty; }
+#placeSheet .sheet-status { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 12px; }
+#placeSheet .place-state { font-size: 12px; padding: 5px 11px; }
+#placeSheet .sheet-inner { padding: 18px 22px 24px; }
+#placeSheet .sheet-facts {
+  margin: 0; background: white; border: 1px solid var(--line); border-radius: 17px; padding: 0 16px;
+}
+#placeSheet .sheet-facts > div { display: grid; grid-template-columns: 90px 1fr; gap: 9px; padding: 14px 0; align-items: baseline; }
+#placeSheet .sheet-facts > div + div { border-top: 1px solid var(--line); }
+#placeSheet dt { display: flex; align-items: center; gap: 7px; color: var(--sub); font-size: 13px; font-weight: 600; }
+#placeSheet dt svg { width: 17px; height: 17px; color: var(--pine); }
+#placeSheet dd { margin: 0; font-size: 15px; line-height: 1.65; font-weight: 650; font-variant-numeric: tabular-nums; }
+#placeSheet [data-act="copy"] {
+  display: flex; gap: 5px; align-items: center; padding: 3px 8px; min-height: 40px; margin: 2px 0 -8px -7px;
+  color: var(--pine); border: none; background: transparent; font-size: 13px; font-weight: 700;
+}
+#placeSheet :is(.sheet-links a,[data-act="copy"]) svg { width: 16px; height: 16px; }
+#placeSheet .sheet-note, #placeSheet .shop-update {
+  border-radius: 12px; background: #fff3d9; color: #654918; padding: 12px 14px;
+  line-height: 1.75; font-size: 14px; margin: 13px 0 0;
+}
+#placeSheet .shop-update { color: var(--pine); background: var(--mint); margin: 0 0 12px; }
+#placeSheet .shop-update strong { display: block; }
+#placeSheet .sheet-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 9px; }
+#placeSheet .sheet-links a, #placeSheet .sheet-source a {
+  color: var(--pine); font-size: 14px; font-weight: 750; display: inline-flex; align-items: center;
+  gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px;
+}
+#placeSheet .sheet-description { margin: 11px 0; font-size: 14px; color: var(--ink); line-height: 1.85; }
+#placeSheet .sheet-tags { margin: 12px 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+#placeSheet .sheet-tags li { background: #eaf0e9; font-size: 12px; border-radius: 8px; padding: 5px 9px; color: #37534a; }
+#placeSheet .sheet-source { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; line-height: 1.8; }
+#placeSheet .sheet-source p { margin: 0; }
+#placeSheet .sheet-source a { font-size: 12px; font-weight: 550; }
+#placeSheet .sheet-actions {
+  flex: none; display: flex; gap: 10px; padding: 13px 20px calc(13px + env(safe-area-inset-bottom, 0px));
+  background: white; border-top: 1px solid var(--line);
+}
+#placeSheet .sheet-actions:empty, #placeSheet .sheet-feedback:empty { display: none; }
+#placeSheet .sheet-actions a { flex: 1; min-height: 50px !important; font-size: 15px !important; }
+#placeSheet .sheet-feedback {
+  position: absolute; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); align-self: center;
+  background: #183932; color: white; border-radius: 15px; padding: 10px 15px; font-size: 13px;
+  pointer-events: none; box-shadow: 0 3px 12px #1633291a;
+}
+@media (max-width: 600px) {
+  #placeSheet { margin: auto 0 0; border-radius: 24px 24px 0 0; width: 100%; max-height: 93vh; max-height: 93dvh; }
+  #placeSheet .sheet-inner { padding: 14px 16px 18px; }
+  #placeSheet .sheet-hero { padding: 9px 20px 19px; }
+  #placeSheet .sheet-bar { padding: 12px 14px 7px; }
+  #placeSheet .sheet-actions { padding-inline: 16px; }
+  #cardList .place-card { padding: 16px !important; }
+  #cardList .place-card .card-title { font-size: 17px !important; }
+}
+@media (max-width: 365px) {
+  #cardList .place-card .card-actions :is(a,button), #placeSheet .sheet-actions a { font-size: 13px !important; padding-inline: 6px !important; }
+  #placeSheet .sheet-facts { padding-inline: 11px; }
+  #placeSheet .sheet-facts > div { grid-template-columns: 82px 1fr; gap: 3px; }
+  #placeSheet dd { font-size: 14px; text-wrap: balance; }
+  #cardList .place-card .card-actions .place-open svg { display: none; }
+  #cardList .place-card .card-actions { gap: 5px !important; }
+  #cardList .p2-chain-body .place-card { padding-inline: 10px !important; }
+  #cardList .p2-chain-body .card-actions .map-btn svg { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #placeSheet[open] { animation: sheetIn .16s ease-out; }
+  @keyframes sheetIn { from { opacity: .5; transform: translateY(15px); } }
+}
+#cardList .p2-chain-summary { color: var(--local-green-deep, #164e44); }
+#cardList .p2-chain-count { background: #e6f4ed; color: #165743; }
+#cardList .p2-chain-hint { font-size: 12px; color: #506660; }
+#cardList .p2-chain-summary::after { content: ""; width: 8px; height: 8px; border: solid #306c5f; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 5px 4px; }
+#cardList details[open] .p2-chain-summary::after { margin: 4px 5px 0 auto; transform: rotate(225deg); }
+#cardList .p2-family-badge { color: #425b53; background: #eef3ee; border-radius: 7px; }
+/* 検索結果を表示済みなら、更新中の案内で一覧を押し下げない。失敗時の再試行は常に表示。 */
+#dynamicFacilitiesStatus[data-loading]:not(:has(~ #noResult:not([hidden]))) {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
+  margin: 0; padding: 0; overflow: hidden; white-space: nowrap;
+}

@@ -12,7 +12,6 @@
 
    ★データの正直さについて★
    - 支払い方法は、対応が確認できた施設にだけ表示します。
-   - サンプルとして、全国共通対応が公知のコンビニ等にのみ初期データを付与。
    - 未確認の店舗に勝手に「PayPay対応」等を表示することはありません。
 
    読み込み位置：phase1-features.js の後
@@ -48,29 +47,6 @@
     return raw.map(String).filter(Boolean);
   }
 
-  /* サンプル初期データ：
-     全国チェーン共通で決済対応が公知の施設にのみ付与（店舗独自の例外はあり得るため、
-     画面には「来店前にご確認を」の注意を常に添える） */
-  var PAYMENT_SAMPLES = [
-    { match: "セブン-イレブン",   pay: ["現金", "クレジットカード", "PayPay", "QR決済", "交通系IC", "電子マネー"] },
-    { match: "セブンイレブン",     pay: ["現金", "クレジットカード", "PayPay", "QR決済", "交通系IC", "電子マネー"] },
-    { match: "ファミリーマート",   pay: ["現金", "クレジットカード", "PayPay", "QR決済", "交通系IC", "電子マネー"] },
-    { match: "ローソン",           pay: ["現金", "クレジットカード", "PayPay", "QR決済", "交通系IC", "電子マネー"] },
-    { match: "マクドナルド",       pay: ["現金", "クレジットカード", "PayPay", "QR決済", "交通系IC", "電子マネー"] }
-  ];
-
-  function attachPaymentSamples() {
-    facilities.forEach(function (f) {
-      if (getPayments(f).length) return; // 既にデータがある施設には触らない
-      PAYMENT_SAMPLES.forEach(function (s) {
-        if (String(f.name || "").indexOf(s.match) === 0) {
-          f.paymentMethods = s.pay.slice();
-          f.paymentNote = "全国チェーン共通の対応（店舗により例外の場合あり）";
-        }
-      });
-    });
-  }
-
   /* =========================================================
      2. ファミリータグの定義
         既存の tags から自動変換（新しい事実は追加しない）
@@ -99,11 +75,6 @@
       if (hit) result.push(def.key);
     });
     return result;
-  }
-
-  function familyIcon(key) {
-    var def = FAMILY_DEFS.find(function (d) { return d.key === key; });
-    return def ? def.icon : "✅";
   }
 
   /* =========================================================
@@ -166,9 +137,8 @@
       if (fams.length) {
         extraRows +=
           '<div class="p2-badge-row" aria-label="ファミリー向け情報">' +
-          '<span class="p2-badge-row-label">ファミリー</span>' +
           fams.map(function (t) {
-            return '<span class="p2-family-badge">' + familyIcon(t) + " " + escapeHtml(t) + "</span>";
+            return '<span class="p2-family-badge">' + escapeHtml(t) + "</span>";
           }).join("") +
           "</div>";
       }
@@ -319,58 +289,47 @@
     if (noResultEl) noResultEl.hidden = true;
 
     /* --- チェーンごとにまとめる（2店舗以上のみ。並び順は最初に出てきた位置を維持） --- */
-    var chainCount = {};
-    filtered.forEach(function (f) {
-      var chain = getChainName(f);
-      if (chain) chainCount[chain] = (chainCount[chain] || 0) + 1;
-    });
-
-    var renderedChains = {};
-    var htmlParts = [];
-
-    filtered.forEach(function (f) {
-      var chain = getChainName(f);
-
-      if (chain && chainCount[chain] >= 2) {
-        if (renderedChains[chain]) return; // 既にグループとして出力済み
-        renderedChains[chain] = true;
-
-        var members = filtered.filter(function (m) { return getChainName(m) === chain; });
-        htmlParts.push(
-          '<details class="p2-chain-group">' +
-            '<summary class="p2-chain-summary">' +
-              '<span class="p2-chain-icon">🏪</span>' +
-              '<span class="p2-chain-name">' + escapeHtml(chain) + "</span>" +
-              '<span class="p2-chain-count">' + members.length + "店舗</span>" +
-              '<span class="p2-chain-hint">タップで各店舗を表示</span>' +
-            "</summary>" +
-            '<div class="p2-chain-body">' +
-              members.map(createCardHtml).join("") +
-            "</div>" +
-          "</details>"
-        );
-        return;
+    const groups = new Map();
+    const items = [];
+    for (const place of filtered) {
+      const chain = getChainName(place);
+      if (!chain) {
+        items.push({place});
+        continue;
       }
-
-      htmlParts.push(createCardHtml(f));
-    });
+      if (!groups.has(chain)) {
+        const group = {place, chain, members: []};
+        groups.set(chain, group);
+        items.push(group);
+      }
+      groups.get(chain).members.push(place);
+    }
+    function itemHtml({place, chain, members}) {
+      if (!members || members.length < 2) return createCardHtml(place);
+      return '<details class="p2-chain-group">' +
+        '<summary class="p2-chain-summary">' +
+          '<span class="p2-chain-name">' + escapeHtml(chain) + '</span>' +
+          '<span class="p2-chain-count">' + members.length + '店舗</span>' +
+          '<span class="p2-chain-hint">店舗を表示</span>' +
+        '</summary><div class="p2-chain-body">' + members.map(createCardHtml).join("") + '</div></details>';
+    }
 
     const expanded = new Set($all("details[open] .p2-chain-name", cardListEl).map(el => el.textContent));
     // 入力中は先頭をすぐ表示。続きは入力が止まってから一度だけ追加する。
-    const batch = typing && htmlParts.length > 4 ? 4 : htmlParts.length;
-    cardListEl.innerHTML = htmlParts.slice(0, batch).join("");
+    const batch = typing ? Math.min(3, items.length) : items.length;
+    cardListEl.innerHTML = items.slice(0, batch).map(itemHtml).join("");
     function restoreGroups() {
       $all(".p2-chain-name", cardListEl).forEach(el => {
         if (expanded.has(el.textContent)) el.closest("details").open = true;
       });
     }
     restoreGroups();
-    if (batch < htmlParts.length) {
+    if (batch < items.length) {
       more.hidden = true;
       cardListEl.setAttribute("aria-busy", "true");
       pendingCards = setTimeout(() => {
         const firstNew = cardListEl.children.length;
-        cardListEl.insertAdjacentHTML("beforeend", htmlParts.slice(batch).join(""));
+        cardListEl.insertAdjacentHTML("beforeend", items.slice(batch).map(itemHtml).join(""));
         for (const item of Array.from(cardListEl.children).slice(firstNew)) {
           if (expanded.has(item.querySelector(".p2-chain-name")?.textContent)) item.open = true;
         }
@@ -516,7 +475,6 @@
     }
 
     addStyle();
-    attachPaymentSamples();
     document.getElementById("cardList")?.addEventListener("click", event => {
       const button = event.target.closest(".fav-btn");
       if (button) toggleFavorite(Number(button.dataset.id), button);
@@ -532,9 +490,6 @@
       /* phase1 が定義した距離バッジ関数があれば適用される（renderのwrap経由ではなく直接） */
       document.dispatchEvent(new CustomEvent("nakatsu:rendered"));
     };
-
-    document.addEventListener("nakatsu:facilities-updated", attachPaymentSamples);
-
   }
 
   init();

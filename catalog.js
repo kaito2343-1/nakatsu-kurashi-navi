@@ -6832,7 +6832,7 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
 
 ;
 // data/local-reviews.js
-// 2026-12-23 照合。元データのIDと名称が両方一致した場合だけ案内を更新する。
+// 2026-12-23、24 照合。元データのIDと名称が両方一致した場合だけ案内を更新する。
 // 店舗の承認や店舗アカウントの紐付けは変更しない。
 (function () {
   "use strict";
@@ -6885,6 +6885,7 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
   };
 
   // ID、照合名、所在地、電話、通常時間、定休日、参照先、補足、個別の営業日ルール
+  let reviewDate = "2026/12/23";
   function review(id, name, address, phone, hours, closed, url, note = "", rule = "") {
     const f = get(id, name);
     if (!f) return;
@@ -6894,7 +6895,7 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
     if (hours) f.hours = hours;
     if (closed) f.closed = closed;
     f.officialUrl = url;
-    f.updatedAt = "2026/12/23";
+    f.updatedAt = reviewDate;
     f.memo = note;
     const source = url.startsWith("https://nakatsuyaba.com/") ? "中津耶馬渓観光協会" :
       url.startsWith("https://www.city-nakatsu.jp/") ? "中津市" : "公式サイト";
@@ -6994,6 +6995,54 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
     museumHours, mondayClosed, city("2011100115882"), "", "museumMonday");
   review(4087, "薦神社", "大字大貞209", "0979-32-2440", "", "", tourism(201),
     "大貞八幡宮（こもじんじゃ）。参拝や授与所の時間は直接ご確認ください。");
+
+  reviewDate = "2026/12/24";
+  // 休業・特別営業の裏取りができていない年末年始は、通常時間だけで営業中としない。
+  const retail = (id, name, address, phone, hours, url, note = "") =>
+    review(id, name, address, phone, hours, "", url, note, "retail");
+  retail(2031, "スーパーセンタートライアル 中津店", "大字下池永字熊本153-1", "0979-26-1188", "24時間",
+    "https://www.trial-net.co.jp/shops/135/", "サービスカウンターは9:00〜24:00、医薬品売場は9:00〜22:00。");
+  retail(2034, "サンリブ 中津", "豊田町9-10", "0979-24-2280", "9:30〜20:00", "https://www.sunlive.co.jp/shop/サンリブ中津/");
+  retail(2036, "マルショク 東中津店", "大字上如水1314-1", "0979-27-6533", "9:00〜22:00", "https://www.sunlive.co.jp/shop/マルショク東中津店/");
+  retail(2037, "ホームプラザナフコ 中津店", "大新田183-1", "0979-85-0800", "8:00〜20:00", "https://www.nafco.life/shop_list/0200/");
+  retail(2038, "グッデイ 中津店", "中殿町3丁目3-15", "0979-24-4230", "9:00〜19:00", "https://shop.gooday.co.jp/detail/47/");
+  review(2039, "ヤマダデンキ テックランド中津店", "大字大新田字4番通174番地1", "0979-85-0717", "10:00〜20:00", "",
+    "https://www.yamada-denki.jp/store/contents/?d=969", "2026年12月31日は19:00閉店、2027年1月1日は休業。", "yamada");
+  retail(2045, "しまむら 中津店", "大字蛎瀬847", "0979-26-1084", "10:00〜19:00", "https://www.shimamura.gr.jp/shop/map_detail_2159.html");
+  review(2046, "アベイル 中津店", "大字蛎瀬848-1", "0979-33-7323", "10:00〜19:00", "",
+    "https://www.shimamura.gr.jp/shop/map_detail_7925.html", "2026年12月31日は10:00〜18:00、2027年1月1日は11:00〜18:00。", "avail");
+  review(2058, "オートバックス 中津店", "大字一ツ松字持田552-1", "0979-26-0500", "10:00〜19:30（日・祝は19:00まで）", "",
+    "https://shop.autobacs.com/ja/retail/shops/510742", "年末年始の営業日は店舗カレンダーをご確認ください。", "autobacs");
+  const cosmos = code => "https://www.cosmospc.co.jp/shop/kyushu/oita/" + code + ".html";
+  review(3031, "ディスカウントドラッグコスモス 中津中央店", "中殿町3丁目1-3", "0979-25-2677", "10:00〜21:00", "1/1", cosmos(43441), "", "newYear");
+  review(3032, "ディスカウントドラッグコスモス 中津北店", "蛎瀬854-2", "0979-26-1970", "10:00〜21:00", "1/1", cosmos(40914), "", "newYear");
+  review(3033, "ディスカウントドラッグコスモス 鶴居店", "永添400-1", "0979-53-7744", "10:00〜21:00", "1/1", cosmos(18449), "", "newYear");
+  retail(3035, "ドラッグストアモリ 中津下池永店", "下池永480番地", "0979-23-4578", "9:00〜24:00", "https://www.doramori.co.jp/store/1403.html/");
+  retail(3036, "ドラッグストアモリ 中津北店", "大字蛎瀬832-1", "0979-64-8182", "9:00〜24:00", "https://www.doramori.co.jp/store/1647.html/");
+  review(3067, "ゲオ 中津店", "大字下池永114番地", "0979-26-0815", "9:00〜24:00", "年中無休",
+    "https://geo-online.co.jp/store/02938/", "通常の買取受付は23:30まで。2026年12月31日は23:00閉店。", "geo");
+  review(3070, "オフハウス 大分中津店", "下池永73-4", "0979-85-0812", "10:00〜20:00", "年中無休",
+    "https://www.hardoff.co.jp/shop/detail/?p=203208", "", "retail");
+  retail(4022, "シャトレーゼ 中津店", "大字牛神84番2", "0979-22-9911", "9:00〜20:00", "https://www.chateraise.co.jp/ec/shop/o670400");
+  review(5022, "もち吉 中津店", "中央町1-39-1", "0979-23-7311", "9:30〜18:30", "",
+    "https://www.mochikichi.co.jp/shop/detail/65", "年末年始は12月31日と1月3日が17:00閉店、1月1日・2日は休業。", "mochikichi");
+  retail(5047, "コメリハード＆グリーン 耶馬溪店", "本耶馬渓町樋田357", "0979-26-9701", "9:00〜19:00",
+    "https://www.komeri.com/shop/storeSearch/storeDetail.aspx?id=1776", "祝日は時間が変わる場合があります。");
+
+  review(2083, "中津文化会館", "豊田町14-38", "0979-24-1155", "9:00〜22:00", "第2水曜日、12/29〜1/3",
+    "https://nakatsu-bunkakaikan.net/ご利用ガイド/", "", "culture");
+  review(2084, "道の駅なかつ", "大字加来814番地", "0979-64-8365", "直売所 9:00〜19:00（11月〜2月は18:00まで）", "",
+    "https://michinoeki-nakatsu.com/", "掲載電話は直売所です。情報休憩室は0979-64-8830。", "roadside");
+  review(2085, "八面山金色温泉", "三光田口金色584-1", "0979-26-8065", "10:00〜22:00", "火曜日",
+    tourism(126), "貸切露天風呂の最終受付は21:00です。");
+  review(4076, "耶馬溪サイクリングターミナル", "耶馬溪町大字柿坂353", "0979-54-2700", "8:30〜17:00", "水曜日（祝日は次の平日）、12〜2月は火・水曜、12/29〜1/3",
+    tourism(185), "レンタサイクルや宿泊の予約は施設へ直接お電話ください。", "cycle");
+  review(4077, "耶馬トピア", "本耶馬渓町曽木2193-1", "0979-52-3030", "土産店 9:00〜17:00", "1/1〜1/3",
+    tourism(210), "食事は11:00〜14:00。木曜日は食券での食事の提供がありません。", "souvenir");
+  review(4078, "深耶馬溪温泉館 もみじの湯", "耶馬溪町大字深耶馬2941番地", "0979-55-2770", "11:00〜18:30（最終受付18:00）",
+    "水曜日（祝日は翌日）、12/31・1/1", city("2020072200014"), "2027年3月31日（水）が最終営業日の予定です。", "momiji");
+  review(4079, "やすらぎの郷やまくに", "山国町大字藤野木12-1", "0979-62-2186", "温泉 10:30〜21:00（最終受付20:30）",
+    "第1・第3火曜日", tourism(202), "守実温泉（もりざねおんせん）。食事の時間は温泉と異なります。", "yamakuni");
 })();
 
 ;
@@ -7030,6 +7079,8 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
     const isHoliday = holiday(day);
     const next = new Date(day.getTime() + 86400000);
     const winter = key >= 1229 || key <= 103;
+    const newYear = key === 1231 || key <= 103;
+    const week = Math.ceil(day.getUTCDate() / 7);
     const between = (from, to) => from <= minutes && minutes < to;
     const during = (from, to) => between(from, to) ? open() : outside;
     function shiftedDay(off) {
@@ -7039,6 +7090,66 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
     }
 
     switch (rule) {
+      case "retail":
+        return newYear ? unknown : null;
+      case "yamada":
+        if (date === 20261231) return during(600, 1140);
+        if (date === 20270101) return closed("年始休業");
+        if (date === 20270102) return null;
+        return newYear ? unknown : null;
+      case "avail":
+        if (date === 20261231) return during(600, 1080);
+        if (date === 20270101) return during(660, 1080);
+        return newYear ? unknown : null;
+      case "geo":
+        if (date === 20261231) return during(540, 1380);
+        return newYear && (date < 20261231 || date > 20270103) ? unknown : null;
+      case "mochikichi":
+        if (!newYear) return null;
+        if (date < 20261231 || date > 20270103) return unknown;
+        return key === 101 || key === 102 ? closed("年始休業") : during(570, 1020);
+      case "autobacs":
+        if (winter || (isHoliday === undefined && weekday !== 0 && between(1140,1170))) return unknown;
+        return during(600, weekday === 0 || isHoliday ? 1140 : 1170);
+      case "culture":
+        if (winter || (weekday === 3 && week === 2)) return publicClosed;
+        return during(540, 1320);
+      case "roadside":
+        if (newYear) return unknown;
+        return between(540, key >= 1101 || key < 301 ? 1080 : 1140)
+          ? open("直売所の営業時間内（目安）") : closed("直売所の営業時間外");
+      case "souvenir":
+        if (key <= 103) return closed("年始休業");
+        return between(540, 1020) ? open("土産店の営業時間内（目安）") : closed("土産店の営業時間外");
+      case "cycle": {
+        // 水曜から祝日が続く場合、次の平日まで休館日を繰り延べる。
+        if (winter) return publicClosed;
+        if (isHoliday === undefined) return unknown;
+        if ((key >= 1201 || key < 301) && weekday === 2) return isHoliday ? unknown : publicClosed;
+        if (!isHoliday && !weekend) {
+          const first = (weekday + 4) % 7;
+          let off = true;
+          for (let i = first; i > 0; i--) {
+            const d = new Date(day.getTime() - i * 86400000);
+            if (![0,6].includes(d.getUTCDay()) && !holiday(d)) off = false;
+          }
+          if (off) return publicClosed;
+        }
+        return during(510, 1020);
+      }
+      case "momiji": {
+        if (date > 20270331) return closed("閉館");
+        if (key === 1231 || key === 101) return publicClosed;
+        const off = shiftedDay(3);
+        if (off === null) return unknown;
+        if (date !== 20270331 && off) return publicClosed;
+        if (between(1080, 1110)) return final;
+        return during(660, 1080);
+      }
+      case "yamakuni":
+        if (weekday === 2 && (week === 1 || week === 3)) return publicClosed;
+        if (between(1230, 1260)) return final;
+        return between(630,1230) ? open("温泉の受付時間内（目安）") : outside;
       case "municipal":
         if (winter || weekend || isHoliday) return closed("閉庁日");
         if (isHoliday === undefined) return unknown;

@@ -85,6 +85,7 @@
       (target.closest(".shops-results-head") || target).after(status);
     }
     status.hidden = !message;
+    status.toggleAttribute("data-loading", !!message && !canRetry);
     status.textContent = message;
     if (canRetry) {
       const button = document.createElement("button");
@@ -95,22 +96,34 @@
     }
   }
 
-  // 取得できた情報は個別に反映し、部分的な失敗で検索を止めない。
+  // 公開施設は写真等の応答を待たずに検索可能にする。店舗発信の情報は照合後にまとめて表示。
   async function refresh() {
     if (loading || typeof facilities === "undefined") return;
     loading = true;
     report("店舗の更新情報を確認中…", false);
+    let pending = 0;
+    let frame;
+    function publish() {
+      const added = pending;
+      pending = 0;
+      document.dispatchEvent(new CustomEvent("nakatsu:facilities-updated", { detail: { added } }));
+      window.render();
+    }
     try {
+      const listings = read(config.table, columns.join(","), {
+        is_published: "eq.true", order: "sort_order.asc.nullslast,id.asc"
+      }).then(rows => {
+        pending = mergeRows(rows);
+        if (pending) frame = requestAnimationFrame(publish);
+      });
       const [result, updates] = await Promise.allSettled([
-        read(config.table, columns.join(","), { is_published: "eq.true", order: "sort_order.asc.nullslast,id.asc" }),
+        listings,
         window.nakatsuShopUpdates.read(read)
       ]);
-      const added = result.status === "fulfilled" ? mergeRows(result.value) : 0;
+      // 同じフレーム内で揃ったら再描画を一度にまとめる。
+      if (frame !== undefined) cancelAnimationFrame(frame);
       const changed = updates.status === "fulfilled" && window.nakatsuShopUpdates.apply(facilities, updates.value);
-      if (added || changed) {
-        document.dispatchEvent(new CustomEvent("nakatsu:facilities-updated", { detail: { added } }));
-        window.render();
-      }
+      if (pending || changed) publish();
       const failures = [result, updates, ...(updates.value || [])].filter(r => r.status === "rejected");
       failures.forEach(r => console.warn("[公開データ]", r.reason.message));
       report(failures.length ? "一部の更新情報を取得できませんでした。掲載済みの情報は検索できます。" : "", !!failures.length);

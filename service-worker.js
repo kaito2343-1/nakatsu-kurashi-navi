@@ -1,16 +1,17 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v15";
+const CACHE = PREFIX + "v16";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html"
 ];
 const assets = [
-  "app-shell.js?v=19", "catalog.js?v=5", "supabase-config.js?v=3",
-  "shop-profile-public.js?v=5", "dynamic-facilities-extra.js?v=6", "ui-extra.js?v=2",
-  "core-upgrade.js?v=7", "design-refresh.js?v=2", "phase2-features.js?v=4",
-  "local-app-theme.js?v=1", "search-ux-upgrade.js?v=3", "ranking.js?v=2",
+  "app-shell.js?v=20", "catalog.js?v=6", "supabase-config.js?v=3",
+  "shop-profile-public.js?v=5", "dynamic-facilities-extra.js?v=7", "ui-extra.js?v=2",
+  "core-upgrade.js?v=8", "design-refresh.js?v=2", "phase2-features.js?v=5",
+  "local-app-theme.js?v=1", "search-ux-upgrade.js?v=4", "ranking.js?v=2",
+  "place-detail.js?v=1", "place-detail.css?v=1",
   "style.css?v=9", "design-refresh.css?v=2", "local-app-theme.css?v=6",
-  "hero-photo.css?v=4", "nakatsu-castle-hero.webp", "manifest.webmanifest",
+  "hero-photo.css?v=4", "nakatsu-castle-hero.webp", "manifest.webmanifest", "icons/favicon-32.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;

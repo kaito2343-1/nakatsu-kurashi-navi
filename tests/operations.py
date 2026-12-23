@@ -2,13 +2,12 @@
 import json
 import os
 import re
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-from public_site import Handler
+from public_site import Handler, Server
 
 ROOT = Path(__file__).resolve().parents[1]
 # Tests run in a non-Japanese browser timezone to ensure times use Japan's calendar.
@@ -43,6 +42,32 @@ CASES = [
     (3001, "2027-01-03T11:00", "closed"), (3001, "2027-01-04T10:00", "open"),
     (4001, "2026-12-23T22:30", "closed"), (4003, "2026-12-23T23:29", "open"),
     (2007, "2026-12-24T02:59", "open"), (2007, "2026-12-24T03:00", "closed"),
+    (2031, "2026-12-24T03:00", "open"), (2031, "2027-01-01T12:00", "unknown"),
+    (2034, "2026-12-24T09:29", "closed"), (2034, "2026-12-24T09:30", "open"),
+    (2039, "2026-12-31T18:59", "open"), (2039, "2026-12-31T19:00", "closed"),
+    (2039, "2027-01-01T11:00", "closed"), (2039, "2027-01-02T11:00", "open"),
+    (2046, "2026-12-31T18:00", "closed"), (2046, "2027-01-01T10:59", "closed"),
+    (2046, "2027-01-01T11:00", "open"), (2046, "2027-01-01T18:00", "closed"),
+    (2058, "2027-01-09T19:15", "open"), (2058, "2027-01-10T19:15", "closed"),
+    (2058, "2027-01-11T19:15", "closed"), (2058, "2028-01-10T19:15", "unknown"),
+    (2083, "2027-01-13T11:00", "closed"), (2083, "2027-01-20T11:00", "open"),
+    (2084, "2027-02-28T17:59", "open"), (2084, "2027-02-28T18:00", "closed"),
+    (2084, "2027-03-01T18:59", "open"), (2084, "2027-03-01T19:00", "closed"),
+    (2084, "2027-10-31T18:30", "open"), (2084, "2027-11-01T18:30", "closed"),
+    (2085, "2027-01-05T11:00", "closed"), (2085, "2027-01-06T11:00", "open"),
+    (3031, "2027-01-01T11:00", "closed"), (3035, "2027-01-04T23:59", "open"),
+    (3035, "2027-01-05T00:00", "closed"), (3067, "2026-12-31T23:00", "closed"),
+    (3067, "2027-01-01T23:30", "open"), (3067, "2027-12-31T23:30", "unknown"),
+    (4076, "2026-12-29T14:00", "closed"), (4076, "2027-02-02T12:00", "closed"),
+    (4076, "2027-03-02T12:00", "open"), (4076, "2027-03-03T12:00", "closed"),
+    (4076, "2027-05-05T12:00", "open"), (4076, "2027-05-06T12:00", "closed"),
+    (4077, "2027-01-03T10:00", "closed"), (4077, "2027-01-04T10:00", "open"),
+    (4078, "2027-03-24T13:00", "closed"), (4078, "2027-03-31T17:59", "open"),
+    (4078, "2027-03-31T18:00", "closed"), (4078, "2027-04-01T11:00", "closed"),
+    (4079, "2027-01-05T11:30", "closed"), (4079, "2027-01-12T11:30", "open"),
+    (4079, "2027-01-19T11:30", "closed"), (4079, "2027-01-26T20:29", "open"),
+    (4079, "2027-01-26T20:30", "closed"), (5022, "2027-01-02T12:30", "closed"),
+    (5022, "2027-01-03T16:59", "open"), (5022, "2027-01-03T17:00", "closed"),
 ]
 
 
@@ -179,7 +204,7 @@ def check_portal(page, base):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1",0), Handler) as server, sync_playwright() as engine:
+    with Server(("127.0.0.1",0), Handler) as server, sync_playwright() as engine:
         Thread(target=server.serve_forever, daemon=True).start()
         origin = f"http://127.0.0.1:{server.server_port}/"
         name = os.getenv("ENGINE","chromium")

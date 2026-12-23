@@ -3,13 +3,12 @@ import asyncio
 import json
 import os
 from collections import Counter
-from http.server import ThreadingHTTPServer
 from threading import Thread
 from urllib.parse import urlsplit
 
 from playwright.async_api import async_playwright
 
-from public_site import Handler
+from public_site import Handler, Server
 
 CLIENTS = 12
 N = 1000
@@ -17,10 +16,6 @@ ITERATIONS = 20
 DATA = json.dumps([{"id": i, "name": f"動作検証店{i:04d}", "category": "定食", "is_published": True,
                     "hours": "10:00〜22:00", "address": f"架空町{i:04d}番地"} for i in range(N)],
                   ensure_ascii=False)
-
-
-class Server(ThreadingHTTPServer):
-    request_queue_size = 128
 
 
 async def exercise(origin):

@@ -223,7 +223,7 @@
       acceptNode: function (node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         var parent = node.parentElement;
-        if (!parent || parent.closest("mark,script,style,button,a")) return NodeFilter.FILTER_REJECT;
+        if (!parent || parent.closest("mark,script,style,button,a:not([data-place])")) return NodeFilter.FILTER_REJECT;
         pattern.lastIndex = 0;
         return pattern.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
       }
@@ -266,60 +266,9 @@
     if (!tokens.length) return;
 
     $all("#cardList .card").forEach(function (card) {
-      $all(".card-title,.card-desc,.card-category,.tag,.card-info dd", card).forEach(function (el) {
+      $all(".card-title,.card-desc,.card-category,.tag,.place-preview dd", card).forEach(function (el) {
         highlight(el, tokens);
       });
-    });
-  }
-
-  function copyUrl(url) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).catch(function () {
-        window.prompt("このリンクをコピーしてください", url);
-      });
-    } else {
-      window.prompt("このリンクをコピーしてください", url);
-    }
-  }
-
-  function addShareButtons() {
-    $all("#cardList .card").forEach(function (card) {
-      if ($(".share-btn", card)) return;
-
-      var id = card.getAttribute("data-id");
-
-
-      var actions = $(".card-actions", card);
-      var titleEl = $(".card-title", card);
-      if (!actions || !titleEl) return;
-
-      var title = titleEl.textContent.trim();
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "share-btn";
-      button.textContent = "↗ 共有";
-
-      button.addEventListener("click", function () {
-        var url = new URL("shops.html", window.location.href);
-        url.searchParams.set("q", title);
-        if (id) url.hash = "facility-" + id;
-
-        var data = {
-          title: title + "｜中津くらしナビ",
-          text: title + "を中津くらしナビで見る",
-          url: url.toString()
-        };
-
-        if (navigator.share) {
-          navigator.share(data).catch(function (error) {
-            if (!error || error.name !== "AbortError") copyUrl(data.url);
-          });
-        } else {
-          copyUrl(data.url);
-        }
-      });
-
-      actions.appendChild(button);
     });
   }
 
@@ -341,7 +290,6 @@
       scheduled = false;
       renderSummary();
       enhanceNoResult();
-      addShareButtons();
       applyHighlights();
     }, 25);
   }

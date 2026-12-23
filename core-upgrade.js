@@ -42,16 +42,19 @@
       .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
   }
 
-  const searchIndex = new WeakMap();
+  // 検索対象は掲載情報の更新時だけ変わる。キー入力ごとの全件結合を避ける。
+  let searchIndex = new WeakMap();
+  const wordPresets = new Map(CATEGORY_PRESETS.flatMap(p =>
+    [[normalizeText(p.key), p], [normalizeText(p.label), p]]));
   function facilityText(facility) {
+    const cached = searchIndex.get(facility);
+    if (cached !== undefined) return cached;
     const source = [
       facility.name, facility.category, facility.description, facility.address,
       facility.memo, (facility.tags || []).join(" "), (facility.aliases || []).join(" ")
     ].join(" ");
-    const cached = searchIndex.get(facility);
-    if (cached && cached.source === source) return cached.text;
     const text = normalizeText(source);
-    searchIndex.set(facility, { source, text });
+    searchIndex.set(facility, text);
     return text;
   }
 
@@ -73,11 +76,10 @@
 
   function matchesWords(facility, terms) {
     if (!terms.length) return true;
-    const text = facilityText(facility);
-    return terms.every(({ word, preset }) => {
-      if (preset) return matchesPreset(facility, preset);
-      return text.includes(word);
-    });
+    for (const {word, preset} of terms) {
+      if (preset ? !matchesPreset(facility, preset) : !facilityText(facility).includes(word)) return false;
+    }
+    return true;
   }
 
   function isFacilityVerified(facility) {
@@ -142,29 +144,56 @@
     }
   }
 
-  function getSafeMapUrl(facility) {
-    if (typeof getMapUrl === "function") {
-      return getMapUrl(/^https?:\/\//i.test(facility.mapUrl || "") ? facility : { ...facility, mapUrl: "" });
-    }
-
-    if (facility.mapUrl) return facility.mapUrl;
-
-    const query = (facility.name + " " + (facility.address || "大分県中津市")).trim();
-    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  const icons = {
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+    pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>',
+    call: '<path d="M7 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-3-2 2a16 16 0 0 1-6-6l2-2Z"/>',
+    share: '<path d="M12 15V2m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/>',
+    star: '<path d="m12 2 3.1 6.4 7.1 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-1Z"/>',
+    close: '<path d="m6 6 12 12M6 18 18 6"/>',
+    arrow: '<path d="m9 5 7 7-7 7"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/>',
+    external: '<path d="M10 5H4v15h15v-6M13 4h7v7m0-7-9 9"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/>'
+  };
+  function icon(key) {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[key] + '</svg>';
   }
-
-  function getSafeInstagramUrl(facility) {
-    if (typeof getInstagramUrl === "function") {
-      return getInstagramUrl(facility);
-    }
-    return facility.instagram || facility.instagramUrl || "";
+  function detailUrl(f) {
+    const url = new URL("shops.html", location.href);
+    url.searchParams.set("q", f.name);
+    url.searchParams.set("place", f.id);
+    url.hash = "facility-" + f.id;
+    return url.href;
   }
-
-  function infoValue(value) {
-    return value
-      ? safeText(value)
-      : '<span class="value-unverified">要確認</span>';
+  function known(value) {
+    const label = String(value || "").trim();
+    return !label || /確認中|^要確認$|^未確認$|^不明$|^[-ー]$/.test(label) ? "" : label;
   }
+  function placeInfo(f) {
+    const address = /^(大分県)?中津市(周辺|内(\s*複数店舗)?)?$/.test(f.address) ? "" : known(f.address);
+    const phone = known(f.phone);
+    const number = phone.normalize("NFKC").replace(/[\s()ー-]/g, "");
+    const tel = /^(?:\+?\d{3,15}|#\d{3,5})$/.test(number) ? "tel:" + number.replace("#", "%23") : "";
+    const phoneOnly = !address && /ホットライン|専用電話|ダイヤル/.test(f.name);
+    const map = phoneOnly ? "" : getMapUrl({
+      name: f.name, address: address || "大分県中津市",
+      mapUrl: /^https?:\/\//i.test(f.mapUrl || "") ? f.mapUrl : ""
+    });
+    const status = window.getOpenStatus(f);
+    const live = window.nakatsuShopUpdates?.status(f);
+    const liveText = live && live !== "臨時休業" ? live + "（" +
+      new Date(f.shopStatus.updated).toLocaleTimeString("ja-JP", {
+        timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit"
+      }) + "更新）" : "";
+    const notes = [["店舗のおすすめ", f.recommendation], ["店舗からのお知らせ", f.shopNotice]]
+      .filter(([, value]) => value)
+      .map(([label, value]) => '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>").join("");
+    return { address, phone, tel, map, phoneOnly, status, liveText, notes,
+      hours: known(f.hours), closed: known(f.closed), photo: getFacilityImageUrl(f),
+      verified: isFacilityVerified(f), url: detailUrl(f) };
+  }
+  window.nakatsuPlace = { icon, info: placeInfo, escape: safeText, url: detailUrl };
 
   // 中津の曜日・時刻を使う。曖昧な記載や曜日ごとに異なる時間は推測しない。
   window.getOpenStatus = function (facility, at = Date.now()) {
@@ -212,10 +241,9 @@
 
     const preset = getPresetByKey(state.category);
     const terms = normalizeText(state.keyword).split(/\s+/).filter(Boolean)
-      .map(word => ({ word, preset: CATEGORY_PRESETS.find(p => normalizeText(p.key) === word || normalizeText(p.label) === word) }));
+      .map(word => ({ word, preset: wordPresets.get(word) }));
 
     return facilities.filter(function (facility) {
-      normalizeFacility(facility);
       if (state.favoritesOnly && !state.favorites.includes(facility.id)) return false;
       if (!matchesPreset(facility, preset) || !matchesWords(facility, terms)) return false;
 
@@ -228,123 +256,43 @@
     });
   };
 
-  window.createCardHtml = function (facility) {
-    normalizeFacility(facility);
-
-    const isFavorite = state.favorites.indexOf(facility.id) !== -1;
-    const verified = isFacilityVerified(facility);
-    const openStatus = window.getOpenStatus(facility);
-    const updatedAt = getUpdatedAt(facility);
-
-    const imageUrl = typeof getFacilityImageUrl === "function" ? getFacilityImageUrl(facility) : "";
-    const icon = verified || facility.reviewed ? "✅" : "⚠️";
-
-    const iconHtml = imageUrl
-      ? '<div class="card-icon card-photo"><img src="' + safeText(imageUrl) + '" alt="' + safeText(facility.name + "の写真") + '" loading="lazy" decoding="async"></div>'
-      : '<div class="card-icon" aria-hidden="true">' + icon + '</div>';
-
-    const verifiedBadge = facility.ownerHours
-      ? '<span class="badge-verified is-verified">店舗が営業情報を更新</span>'
-      : facility.reviewed
-      ? '<span class="badge-verified is-verified">' + (facility.hours && !facility.hours.includes("確認中") ? "通常時間を確認" : "所在地を確認") + '</span>'
-      : verified
-      ? '<span class="badge-verified is-verified">✅ 確認済み</span>'
-      : '<span class="badge-verified is-unverified">⚠️ 要確認</span>';
-
-    const statusBadge = openStatus.label
-      ? '<span class="badge-status ' + (openStatus.state === "open" ? "status-open" : openStatus.state === "closed" ? "status-closed" : "status-unknown") + '">' + safeText(openStatus.label) + '</span>'
-      : "";
-
-    const current = window.nakatsuShopUpdates?.status(facility);
-    const liveStatus = current && current !== "臨時休業"
-      ? '<span class="badge-status">' + safeText(current) + "（" +
-        new Date(facility.shopStatus.updated).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }) +
-        "更新）</span>" : "";
-    const messages = [
-      ["店舗のおすすめ", facility.recommendation],
-      ["店舗からのお知らせ", facility.shopNotice]
-    ].filter(([, value]) => value).map(([label, value]) =>
-      '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>"
-    ).join("");
-
-    const updatedBadge = facility.ownerHours || updatedAt === "要確認" ? "" :
-      '<span class="badge-updated">情報確認：' + safeText(updatedAt) + '</span>';
-
-    const tagsHtml = Array.isArray(facility.tags)
-      ? facility.tags.filter(tag => tag !== "実店舗").map(function (tag) {
-          return '<span class="tag">#' + safeText(tag) + '</span>';
-        }).join("")
-      : "";
-
-    const sourceHtml = facility.sourceMemo && !facility.ownerHours
-      ? '<p class="card-source">情報メモ：' + safeText(facility.sourceMemo) + '</p>'
-      : "";
-
-    const memoHtml = facility.memo && !facility.ownerHours
-      ? '<p class="card-memo">' + safeText(facility.memo) + '</p>'
-      : "";
-
-    const mapButton = '<a class="map-btn" href="' + safeText(getSafeMapUrl(facility)) + '" target="_blank" rel="noopener">地図で見る</a>';
-
-    const officialButton = /^https?:\/\//i.test(facility.officialUrl || "")
-      ? '<a class="official-btn" href="' + safeText(facility.officialUrl) + '" target="_blank" rel="noopener">公式情報</a>'
-      : "";
-
-    const instaUrl = getSafeInstagramUrl(facility);
-    const instaButton = instaUrl
-      ? '<a class="insta-btn" href="' + safeText(instaUrl) + '" target="_blank" rel="noopener noreferrer">Instagram</a>'
-      : "";
-
-    const telButton = facility.phone
-      ? '<a class="tel-btn" href="tel:' + encodeURIComponent(facility.phone) + '">電話する</a>'
-      : "";
-
-    return (
-      '<article class="card" id="facility-' + safeText(facility.id) + '" data-id="' + safeText(facility.id) + '">' +
-        '<div class="card-top">' +
-          iconHtml +
-          '<div class="card-top-text">' +
-            '<span class="card-category">' + safeText(facility.category || "カテゴリ未設定") + '</span>' +
-            '<h3 class="card-title">' + safeText(facility.name) + '</h3>' +
-          '</div>' +
-          '<button class="fav-btn" data-id="' + safeText(facility.id) + '" aria-label="お気に入りに追加・解除" aria-pressed="' + isFavorite + '">' +
-            (isFavorite ? "★" : "☆") +
-          '</button>' +
-        '</div>' +
-
-        '<div class="card-head-status">' +
-          verifiedBadge +
-          statusBadge + liveStatus +
-          updatedBadge +
-        '</div>' +
-
-        '<p class="card-desc">' + safeText(facility.description || "施設情報を確認中です。") + '</p>' +
-
-        messages +
-        '<dl class="card-info">' +
-          '<div class="card-info-row"><dt>営業時間</dt><dd>' + infoValue(facility.hours) + '</dd></div>' +
-          '<div class="card-info-row"><dt>定休日</dt><dd>' + infoValue(facility.closed) + '</dd></div>' +
-          '<div class="card-info-row"><dt>住所</dt><dd>' + infoValue(facility.address) + '</dd></div>' +
-          '<div class="card-info-row"><dt>電話</dt><dd>' + infoValue(facility.phone) + '</dd></div>' +
-        '</dl>' +
-
-        sourceHtml +
-        '<div class="tag-list">' + tagsHtml + '</div>' +
-        memoHtml +
-
-        '<div class="card-actions">' +
-          mapButton +
-          officialButton +
-          instaButton +
-          telButton +
-        '</div>' +
-      '</article>'
-    );
+  window.createCardHtml = function (f) {
+    const info = placeInfo(f);
+    const { status, hours, address, phone, map } = info;
+    const favorite = state.favorites.includes(f.id);
+    const name = safeText(f.name);
+    const link = 'data-place="' + safeText(f.id) + '" aria-haspopup="dialog" href="' + safeText(info.url) + '"';
+    function row(kind, label, value) {
+      return value ? '<div><dt aria-label="' + label + '">' + icon(kind) + '</dt><dd>' + safeText(value) + '</dd></div>' : "";
+    }
+    const preview = row("clock", "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
+      row("call", "電話", phone);
+    const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
+    return '<article class="card place-card" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
+      '<div class="place-top"><div class="place-heading">' +
+        '<div class="place-labels"><span class="card-category">' + safeText(f.category || "その他") + '</span>' +
+        '<span class="place-state is-' + status.state + '">' + safeText(stateText) + '</span></div>' +
+        '<h3 class="card-title"><a ' + link + '>' + name + '</a></h3></div>' +
+        '<button class="fav-btn" type="button" data-id="' + safeText(f.id) + '" aria-label="' + name +
+          'をお気に入りに追加・解除" aria-pressed="' + favorite + '">' + icon("star") + '</button></div>' +
+      (info.liveText ? '<strong class="place-live">' + safeText(info.liveText) + '</strong>' : "") +
+      (preview ? '<dl class="place-preview">' + preview + '</dl>' :
+        '<p class="card-desc">' + safeText(f.description || "詳しい情報は確認中です。") + '</p>') +
+      info.notes +
+      '<div class="card-actions">' +
+        '<a class="place-open" ' + link + '>詳細を見る' + icon("arrow") + '</a>' +
+        (map ? '<a class="map-btn" href="' + safeText(map) + '" target="_blank" rel="noopener noreferrer">' + icon("pin") + (address ? '地図' : '地図検索') + '</a>' :
+          info.tel ? '<a class="tel-btn" href="' + info.tel + '">' + icon("call") + '電話</a>' : "") +
+        '<button type="button" class="share-btn" aria-label="' + name + 'を共有">' + icon("share") + '</button>' +
+      '</div></article>';
   };
 
   let navCounts;
   let navSize = -1;
-  document.addEventListener("nakatsu:facilities-updated", () => { navSize = -1; });
+  document.addEventListener("nakatsu:facilities-updated", () => {
+    searchIndex = new WeakMap();
+    navSize = -1;
+  });
   window.renderCategoryNav = function () {
     const nav = document.getElementById("categoryScroll");
     if (!nav || typeof facilities === "undefined") return;
