@@ -51,6 +51,14 @@
         return newYear ? unknown : null;
       case "roadShop":
         return newYear ? unknown : between(540, 1020) ? open("販売所の営業時間内（目安）") : outside;
+      case "komeda":
+        if (date === 20261231) return during(420,1080);
+        if (date >= 20270101 && date <= 20270103) return during(420,1380);
+        return newYear ? unknown : null;
+      case "sushiro":
+        if (newYear || (!weekend && isHoliday === undefined)) return unknown;
+        if (between(1350,1380)) return final;
+        return during(weekend || isHoliday ? 630 : 660,1350);
       case "retail":
         return newYear ? unknown : null;
       case "yamada":

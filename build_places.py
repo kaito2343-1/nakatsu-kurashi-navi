@@ -9,6 +9,7 @@ def generate(root, rows):
     folder = root / 'places'
     folder.mkdir(exist_ok=True)
     urls = ['', 'shops.html','articles.html','tourism.html','business.html','places/']
+    photos = json.loads((root/'photo-catalog.js').read_text().split('Object.freeze(',1)[1].split(');',1)[0])
     links = []
     def page(path, title, description, body, schema):
         url = BASE + path
@@ -20,7 +21,7 @@ def generate(root, rows):
 <title>{title}</title><meta name="description" content="{e(description)}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{e(description)}">
-<link rel="stylesheet" href="../directory.css?v=1"><link rel="icon" href="../icons/favicon-32.png">
+<link rel="stylesheet" href="../directory.css?v=2"><link rel="icon" href="../icons/favicon-32.png">
 <script type="application/ld+json">{data}</script><meta property="og:image" content="{BASE}icons/icon-512.png"><script defer src="../analytics.js?v=1"></script></head>
 <body><header><a href="../">中津くらしナビ</a><a href="../shops.html">施設検索</a></header>
 <main>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
@@ -52,9 +53,14 @@ def generate(root, rows):
         official = f['officialUrl']
         assert official.startswith(('https://','http://'))
         maps = 'https://www.google.com/maps/search/?api=1&amp;query='+quote(f['name']+' '+addr)
+        photo = photos.get(str(i))
+        figure = ''
+        if photo and photo['name']==f['name']:
+            schema['image']=BASE+photo['src']
+            figure = f"""<figure><img src="../{e(photo['src'])}" alt="{name}の外観"><figcaption>{e(photo['date'])}撮影・<a href="{e(photo['source'])}">{e(photo['author'])}</a> / <a href="{e(photo['licenseUrl'])}">{e(photo['license'])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>"""
         note = e(f.get('memo',''))
         body = f"""<a href="./">お店・施設一覧へ</a>
-<h1>{name}</h1><dl>{facts}</dl>
+<h1>{name}</h1>{figure}<dl>{facts}</dl>
 <p>{note}</p><nav><a href="{maps}">地図を見る</a><a href="{e(official)}">公式情報を見る</a></nav>
 <p class="note">{e(f['updatedAt'])} 確認。臨時休業や特別営業時間は公式情報をご確認ください。</p>
 <a class="primary" href="{detail}">ナビで詳細を見る・お気に入りに追加 →</a>"""

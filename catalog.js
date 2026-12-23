@@ -7053,6 +7053,13 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
     "水曜日（祝日は翌日）、12/31・1/1", city("2020072200014"), "2027年3月31日（水）が最終営業日の予定です。", "momiji");
   review(4079, "やすらぎの郷やまくに", "山国町大字藤野木12-1", "0979-62-2186", "温泉 10:30〜21:00（最終受付20:30）",
     "第1・第3火曜日", tourism(202), "守実温泉（もりざねおんせん）。食事の時間は温泉と異なります。", "yamakuni");
+
+  const joy = code => "https://www.joyfull.co.jp/shop/" + code;
+  review(2003,"ジョイフル 中津店","上如水1840-2","0979-32-7775","8:00〜翌1:00","店舗に確認",joy(448),"深夜1時閉店。北中津店・南中津店とは営業時間が異なります。","retail");
+  review(2004,"ジョイフル 北中津店","蛭子町2丁目42番地","0979-26-0787","24時間","店舗に確認",joy(263),"","retail");
+  review(2005,"ジョイフル 南中津店","大字相原字上人塚2925-7","0979-26-1255","24時間","店舗に確認",joy(144),"","retail");
+  review(601,"コメダ珈琲店 大分中津店","金谷森ノ丁2229番地1","0979-77-5431","7:00〜23:00","なし","https://www.komeda.co.jp/shop/detail.html?id=735","2026年12月31日は18時閉店。駐車場・電源・無料Wi-Fiあり。","komeda");
+  review(4002,"スシロー 大分中津店","大字下池永119-1","0979-85-0577","平日 11:00〜23:00／土日祝 10:30〜23:00","店舗に確認","https://www.akindo-sushiro.co.jp/shop/detail.php?id=245","ラストオーダーは閉店30分前。","sushiro");
 })();
 
 ;
@@ -7110,6 +7117,14 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
         return newYear ? unknown : null;
       case "roadShop":
         return newYear ? unknown : between(540, 1020) ? open("販売所の営業時間内（目安）") : outside;
+      case "komeda":
+        if (date === 20261231) return during(420,1080);
+        if (date >= 20270101 && date <= 20270103) return during(420,1380);
+        return newYear ? unknown : null;
+      case "sushiro":
+        if (newYear || (!weekend && isHoliday === undefined)) return unknown;
+        if (between(1350,1380)) return final;
+        return during(weekend || isHoliday ? 630 : 660,1350);
       case "retail":
         return newYear ? unknown : null;
       case "yamada":

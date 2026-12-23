@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 from public_site import Handler, Server
 root = Path(__file__).resolve().parents[1]
 urls = [n.text for n in ElementTree.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==81
+assert len(urls)==len(set(urls))==83
 names = json.loads((root/'catalog-names.json').read_text())
 for file in (root/'places').glob('[0-9]*.html'):
     html=file.read_text()
@@ -27,6 +27,8 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as p:
     for w in (320,390,768,1280):
         page.set_viewport_size({'width':w,'height':800})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    expect(page.locator('figure img')).to_have_attribute('src','../photos/road.webp')
+    page.wait_for_function("document.querySelector('figure img').naturalWidth>0")
     page.locator('.primary').click()
     expect(page.locator('#placeTitle')).to_have_text(names['6002'])
     print('Directory, sitemap, structured data, 4 widths and detail OK')
