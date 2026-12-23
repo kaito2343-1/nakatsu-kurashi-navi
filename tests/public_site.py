@@ -97,6 +97,12 @@ def verify(browser, origin):
     expect(find("#openNowToggle")).to_be_checked()
     find("#resetBtn").click()
     expect(find("#openNowToggle")).not_to_be_checked()
+    for term in ["まくどなるど", "ﾏｸﾄﾞﾅﾙﾄﾞ", "マクドナルド"]:
+        find("#keywordInput").fill(term)
+        expect(find("#cardList")).to_contain_text("中殿町3-31-23")
+        expect(find("#cardList")).to_contain_text("三光佐知1032")
+    find("#keywordInput").fill("じょいふる 北中津")
+    expect(find("#cardList")).to_contain_text("0979-26-0787")
     find("#keywordInput").fill("存在しないテスト文字列")
     expect(find("#noResult")).to_be_visible()
     find(".no-result-reset").click()
@@ -105,6 +111,7 @@ def verify(browser, origin):
       const at = Date.parse("2026-12-19T16:00:00Z"); // 日曜午前1時、前日営業分
       const test = (hours, closed) => getOpenStatus({hours, closed}, at).state;
       return test("18:00〜02:00","日曜") === "open" && test("18:00〜02:00","土曜") === "closed"
+          && test("4:00〜翌3:00","") === "open" && test("8:00〜翌1:00","") === "closed"
           && test("営業時間確認中","") === "unknown" && test("24時間","祝日") === "open";
     }""")
     print("Favorites, navigation, reset, opening hours")

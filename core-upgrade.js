@@ -38,14 +38,21 @@
 
   function normalizeText(value) {
     return String(value || "").normalize("NFKC").toLowerCase()
-      .replace(/溪/g, "渓").replace(/澤/g, "沢").replace(/唐揚げ?/g, "からあげ");
+      .replace(/溪/g, "渓").replace(/澤/g, "沢").replace(/唐揚げ?/g, "からあげ")
+      .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
   }
 
+  const searchIndex = new WeakMap();
   function facilityText(facility) {
-    return normalizeText([
+    const source = [
       facility.name, facility.category, facility.description, facility.address,
       facility.memo, (facility.tags || []).join(" ")
-    ].join(" "));
+    ].join(" ");
+    const cached = searchIndex.get(facility);
+    if (cached && cached.source === source) return cached.text;
+    const text = normalizeText(source);
+    searchIndex.set(facility, { source, text });
+    return text;
   }
 
   function matchesPreset(facility, preset) {
@@ -173,10 +180,12 @@
     const fullDay = /^24時間(営業)?$/.test(hours);
     let open = fullDay;
     if (!fullDay) {
-      const match = hours.match(/^(\d{1,2}):([0-5]\d)\s*[-~〜–—]\s*(\d{1,2}):([0-5]\d)$/);
+      const range = hours.replace(/([〜~–—-])翌/, "$1");
+      const match = range.match(/^(\d{1,2}):([0-5]\d)\s*[-~〜–—]\s*(\d{1,2}):([0-5]\d)$/);
       if (!match) return unknown;
       const start = Number(match[1]) * 60 + Number(match[2]);
       const end = Number(match[3]) * 60 + Number(match[4]);
+      if (hours.includes("翌") && start <= end) return unknown;
       if (start >= 1440 || end > 1440 || start === end) return unknown;
       if (start > end && minutes < end) weekday = (weekday + 6) % 7;
       open = start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end;
@@ -195,7 +204,7 @@
 
     const preset = getPresetByKey(state.category);
     const terms = normalizeText(state.keyword).split(/\s+/).filter(Boolean)
-      .map(word => ({ word, preset: getPresetByKey(word) }));
+      .map(word => ({ word, preset: CATEGORY_PRESETS.find(p => normalizeText(p.key) === word || normalizeText(p.label) === word) }));
 
     return facilities.filter(function (facility) {
       normalizeFacility(facility);
@@ -223,7 +232,7 @@
     const icon = verified ? "✅" : "⚠️";
 
     const iconHtml = imageUrl
-      ? '<div class="card-icon card-photo"><img src="' + safeText(imageUrl) + '" alt="' + safeText(facility.name + "の写真") + '" loading="lazy"></div>'
+      ? '<div class="card-icon card-photo"><img src="' + safeText(imageUrl) + '" alt="' + safeText(facility.name + "の写真") + '" loading="lazy" decoding="async"></div>'
       : '<div class="card-icon" aria-hidden="true">' + icon + '</div>';
 
     const verifiedBadge = verified

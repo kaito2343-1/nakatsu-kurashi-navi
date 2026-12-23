@@ -26,6 +26,7 @@ SOURCES = [
     "instagram-extra-001.js",
     "instagram-extra-002.js",
     "museum-hours.js",
+    "restaurant-hours.js",
 ]
 
 if __name__ == "__main__":

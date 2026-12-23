@@ -5,7 +5,7 @@
    公開ページの読み込み構成を変更した場合はバージョンを更新します。
    ============================================================ */
 
-const CACHE_VERSION = "v12";
+const CACHE_VERSION = "v13";
 
 const CACHE_NAME =
   "nakatsu-kurashi-navi-" + CACHE_VERSION;
@@ -22,8 +22,8 @@ const APP_SHELL = [
   "./style.css?v=9",
   "./design-refresh.css?v=2",
   "./manifest.webmanifest",
-  "./app-shell.js?v=16",
-  "./local-app-theme.css?v=3",
+  "./app-shell.js?v=17",
+  "./local-app-theme.css?v=4",
   "./local-app-theme.js?v=1",
   "./supabase-auth.js?v=2",
   "./phase4-shop-status.js?v=1",
@@ -76,7 +76,10 @@ self.addEventListener("activate", function (event) {
     })
   );
 
-  self.clients.claim();
+  if (self.registration.navigationPreload) {
+    event.waitUntil(self.registration.navigationPreload.enable().catch(() => {}));
+  }
+  event.waitUntil(self.clients.claim());
 });
 
 /* 通信処理 */
@@ -100,7 +103,9 @@ self.addEventListener("fetch", function (event) {
   /* HTMLページはネット優先 */
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      Promise.resolve(event.preloadResponse)
+        .catch(() => undefined)
+        .then(response => response || fetch(request))
         .then(function (response) {
           const copy = response.clone();
 

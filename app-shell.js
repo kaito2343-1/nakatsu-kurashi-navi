@@ -4,18 +4,18 @@
   var STYLES = [
     "style.css?v=9",
     "design-refresh.css?v=2",
-    "local-app-theme.css?v=3"
+    "local-app-theme.css?v=4"
   ];
 
   var SCRIPTS = [
-    "catalog.js?v=2",
+    "catalog.js?v=3",
     "supabase-config.js?v=3",
     "shop-profile-public.js?v=4",
     "dynamic-facilities-extra.js?v=6",
 
     "ui-extra.js?v=2",
 
-    "core-upgrade.js?v=4",
+    "core-upgrade.js?v=5",
 
     "design-refresh.js?v=2",
     "phase2-features.js?v=2",
