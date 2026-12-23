@@ -1,44 +1,90 @@
-// Set only after the site owner verifies the destination property.
+// Google Analytics: only the verified public property, only after opt-in.
 (() => {
-  const id = "";
-  if (!/^G-[A-Z0-9]{6,20}$/.test(id) || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+  const id = "G-15CY42G819";
+  const scope = "/nakatsu-kurashi-navi/";
+  const origin = "https://kaito2343-1.github.io";
+  if (!/^G-[A-Z0-9]{6,20}$/.test(id) || location.origin !== origin ||
+      !location.pathname.startsWith(scope)) return;
+  const route = location.pathname.slice(scope.length);
+  if (!/^(?:|(?:index|shops|tourism|rankings|favorites|business|articles)\.html|places\/(?:index\.html|\d+\.html)?)$/.test(route)) return;
   const key = "nakatsu:analytics:v1";
-  let choice;
-  try { choice = localStorage.getItem(key); } catch { return; }
+  const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1";
+  let choice = null, canStore = true;
+  try { choice = localStorage.getItem(key); } catch { canStore = false; }
+
   const panel = document.createElement("details");
   panel.style.cssText = "margin:16px auto 124px;max-width:640px;padding:14px;background:white;color:#153c32;font:14px/1.8 system-ui";
-  panel.innerHTML = '<summary style="cursor:pointer">アクセス解析の設定</summary><p>サイト改善のため、同意するとGoogle Analyticsに閲覧ページと操作の種類を送信します。Cookieを使用します。設定はいつでも変更できます。<a href="https://policies.google.com/privacy?hl=ja">Googleのプライバシーポリシー</a></p><button type="button">同意する</button> <button type="button">同意しない</button>';
-  panel.open = !choice;
+  panel.innerHTML = '<summary style="cursor:pointer">アクセス解析の設定・プライバシーポリシー</summary><p>中津くらしナビのアクセス解析に関するプライバシーポリシー：当サイトは利用状況の把握と改善のため、同意した方に限り Google Analytics 4 を使用します。Google に閲覧ページ（検索語や URL のクエリ・ハッシュを除く）、外部参照元のサイト、操作の種類（電話・地図リンクのクリック）、閲覧・利用状況、ブラウザ・端末等に関する情報が送信されます。氏名・問い合わせ内容・フォーム入力・電話番号・地図リンクの詳細は計測イベントに含めません。Cookie 等の識別子を利用しますが、広告用のデータ収集・パーソナライズは無効に設定しています。</p><p>Google によるデータの取り扱いについては <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> と <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a> をご覧ください。アクセス解析への同意は任意で、ここからいつでも変更・撤回できます。拒否しても通常のサイト閲覧に影響はありません。</p><button type="button">同意する</button> <button type="button">同意しない</button>';
+  panel.open = !choice || optedOut || !canStore;
   document.body.append(panel);
-  panel.querySelectorAll("button").forEach((btn,i) => {
+  const stop = () => { window["ga-disable-" + id] = true; };
+  const clearAnalyticsCookies = () => {
+    try {
+      for (const pair of document.cookie.split(";")) {
+        const name = pair.trim().split("=")[0];
+        if (/^nakatsu_ga(?:_|$)/.test(name)) {
+          document.cookie = name + "=; Max-Age=0; Path=" + scope + "; Secure; SameSite=Lax";
+        }
+      }
+    } catch { /* cookie access may be restricted; tracking still disabled */ }
+  };
+  if (optedOut || !canStore) {
+    stop();
+    clearAnalyticsCookies();
+    const note = document.createElement("p");
+    note.textContent = optedOut ? "ブラウザーのプライバシー設定により計測は無効です。" : "同意の保存が利用できないため計測は無効です。";
+    panel.append(note);
+    panel.querySelectorAll("button").forEach(btn => { btn.disabled = true; });
+    return;
+  }
+  panel.querySelectorAll("button").forEach((btn, i) => {
     const value = i ? "no" : "yes";
     btn.disabled = choice === value;
     btn.onclick = () => {
-      try { localStorage.setItem(key,value); } catch { return; }
-      window["ga-disable-"+id] = true;
+      try { localStorage.setItem(key, value); } catch { return; }
+      stop();
+      if (value === "no") clearAnalyticsCookies();
       location.reload();
     };
   });
-  if (choice !== "yes") return;
-  window.addEventListener("storage",e => {
-    if ((!e.key || e.key === key) && e.newValue !== "yes") window["ga-disable-"+id] = true;
+  if (choice !== "yes") { stop(); clearAnalyticsCookies(); return; }
+  window.addEventListener("storage", e => {
+    if ((!e.key || e.key === key) && e.newValue !== "yes") {
+      stop();
+      clearAnalyticsCookies();
+    }
   });
+
+  // External origins only: never send paths, query strings, hashes or credentials from referrers.
+  let referrer = "";
+  try {
+    const url = new URL(document.referrer);
+    if ((url.protocol === "https:" || url.protocol === "http:") && url.origin !== origin) referrer = url.origin;
+  } catch { /* no valid referrer */ }
+  const page = {
+    page_location: origin + location.pathname,
+    page_referrer: referrer,
+    page_title: location.pathname
+  };
   window.dataLayer = window.dataLayer || [];
-  function tag(){ window.dataLayer.push(arguments); }
-  tag("js",new Date());
-  tag("config",id,{page_location:location.origin+location.pathname,page_referrer:"",
-    page_title:location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false,
-    send_page_view:false});
-  tag("event","page_view");
-  document.addEventListener("click",e => {
-    const a = e.target.closest("a");
+  function tag() { window.dataLayer.push(arguments); }
+  tag("consent", "default", {analytics_storage:"granted", ad_storage:"denied",
+    ad_user_data:"denied", ad_personalization:"denied"});
+  tag("js", new Date());
+  tag("set", {...page, cookie_prefix:"nakatsu", cookie_domain:"none", cookie_path:scope,
+    cookie_flags:"SameSite=Lax;Secure", allow_google_signals:false, allow_ad_personalization_signals:false});
+  tag("config", id, {...page, send_page_view:false});
+  tag("event", "page_view", page);
+  document.addEventListener("click", e => {
+    if (window["ga-disable-" + id]) return;
+    const a = e.target.closest?.("a");
     if (!a) return;
-    if (a.protocol === "tel:") tag("event","phone_click");
-    else if (a.hostname==="www.google.com" && a.pathname.startsWith("/maps")) tag("event","map_click");
+    if (a.protocol === "tel:") tag("event", "phone_click");
+    else if (a.hostname === "www.google.com" && a.pathname.startsWith("/maps")) tag("event", "map_click");
   });
-  const script=document.createElement("script");
-  script.async=true;
-  script.referrerPolicy="no-referrer";
-  script.src="https://www.googletagmanager.com/gtag/js?id="+id;
+  const script = document.createElement("script");
+  script.async = true;
+  script.referrerPolicy = "no-referrer";
+  script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
   document.head.append(script);
 })();
