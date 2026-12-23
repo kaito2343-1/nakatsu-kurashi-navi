@@ -321,14 +321,21 @@
     );
   };
 
+  let navCounts;
+  let navSize = -1;
+  document.addEventListener("nakatsu:facilities-updated", () => { navSize = -1; });
   window.renderCategoryNav = function () {
     const nav = document.getElementById("categoryScroll");
     if (!nav || typeof facilities === "undefined") return;
 
-    normalizeAllFacilities();
+    if (navSize !== facilities.length) {
+      normalizeAllFacilities();
+      navCounts = categoryCounts(facilities);
+      navSize = facilities.length;
+    }
     let html = "";
 
-    categoryCounts(facilities).forEach(function (preset) {
+    navCounts.forEach(function (preset) {
       const count = preset.count;
       const active = state.category === preset.key ? "active" : "";
 
@@ -437,10 +444,15 @@
     }
 
     if (keywordInput) {
-      keywordInput.addEventListener("input", function () {
-        state.keyword = keywordInput.value.trim();
+      function applyKeyword(event) {
+        if (event.isComposing) return;
+        const value = keywordInput.value.trim();
+        if (event.type === "input" && event.inputType === "insertCompositionText" && value === state.keyword) return;
+        state.keyword = value;
         window.render();
-      });
+      }
+      keywordInput.addEventListener("input", applyKeyword);
+      keywordInput.addEventListener("compositionend", applyKeyword);
     }
 
     if (openNowToggle) {

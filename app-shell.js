@@ -8,39 +8,14 @@
   ];
 
   var SCRIPTS = [
-    "script.js?v=10",
-
-    "data/izakaya2-extra.js?v=1",
-    "data/ramen-extra.js?v=1",
-    "data/parking-extra.js?v=1",
-    "data/cafe-extra.js?v=1",
-    "data/lunch-extra.js?v=2",
-    "data/yakiniku-sushi-extra.js?v=1",
-    "data/shopping-extra.js?v=1",
-    "data/hotel-extra.js?v=1",
-    "data/beauty-extra.js?v=1",
-    "data/car-extra.js?v=1",
-
-    "bulk-facilities-001.js?v=1",
-    "bulk-facilities-002.js?v=1",
-    "bulk-facilities-003.js?v=1",
-    "bulk-facilities-004.js?v=1",
-
-    "safety-cleanup-extra.js?v=1",
-    "official-url-extra.js?v=1",
-    "official-url-extra-002.js?v=1",
-    "official-url-extra-003.js?v=1",
-    "real-only-extra.js?v=1",
-    "instagram-extra-001.js?v=1",
-    "instagram-extra-002.js?v=1",
-
+    "catalog.js?v=1",
     "supabase-config.js?v=3",
     "shop-profile-public.js?v=4",
     "dynamic-facilities-extra.js?v=6",
 
     "ui-extra.js?v=2",
 
-    "core-upgrade.js?v=3",
+    "core-upgrade.js?v=4",
 
     "design-refresh.js?v=2",
     "phase2-features.js?v=2",
