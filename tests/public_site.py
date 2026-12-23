@@ -177,9 +177,9 @@ def verify(browser, origin):
         content_type="application/javascript", body="""
         window.calls = [];
         const rows = {
-          shop_owners: [{facility_id: 100, approved: true, facility_name: "試験店舗"},
+          shop_owners: [{facility_id: 15, approved: true, facility_name: "中津からあげ もり山 万田本店"},
                         {facility_id: 101, approved: false, facility_name: "申請中"}],
-          shop_profiles: [{facility_id:100, hours:"17:00〜22:00"}],
+          shop_profiles: [{facility_id:15, facility_name:"中津からあげ もり山 万田本店", hours:"17:00〜22:00"}],
           shop_photos: [], shop_status: []
         };
         window.supabase = {createClient: () => ({
@@ -207,7 +207,7 @@ def verify(browser, origin):
     calls = page.evaluate("window.calls")
     assert calls[0][1]["recommendation"] == "試験" and "hours" not in calls[0][1]
     assert calls[1][1]["hours"] == "17:00〜22:00" and "recommendation" not in calls[1][1]
-    assert calls[2][1]["photo_url"] == "" and calls[2][2] == 100
+    assert calls[2][1]["photo_url"] == "" and calls[2][2] == 15
     print("Quick search, management links and simulated owner edits OK")
     assert not errors, errors
     ctx.close()

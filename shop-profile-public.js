@@ -33,6 +33,7 @@
     for (const row of profiles) {
       const place = byId.get(String(row?.facility_id));
       if (!confirmed(place)) continue;
+      if (text(row.hours) || text(row.closed)) place.ownerHours = true;
       if (text(row.hours)) place.hours = text(row.hours);
       if (text(row.closed)) place.closed = text(row.closed);
       place.shopNotice = text(row.notice);
@@ -51,6 +52,7 @@
       if (!confirmed(place)) continue;
       const profile = profiles.find(p => String(p?.facility_id) === String(place.id));
       if (!profile) {
+        if (text(row.custom_hours) || text(row.custom_closed)) place.ownerHours = true;
         if (text(row.custom_hours)) place.hours = text(row.custom_hours);
         if (text(row.custom_closed)) place.closed = text(row.custom_closed);
         if (/^https:\/\//i.test(text(row.photo_url)) && !place.imageUrl) place.imageUrl = text(row.photo_url);

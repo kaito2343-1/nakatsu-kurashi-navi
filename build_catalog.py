@@ -27,6 +27,8 @@ SOURCES = [
     "instagram-extra-002.js",
     "museum-hours.js",
     "restaurant-hours.js",
+    "data/local-reviews.js",
+    "data/opening-rules.js",
 ]
 
 if __name__ == "__main__":
@@ -34,3 +36,27 @@ if __name__ == "__main__":
     for name in SOURCES:
         parts.append("// " + name + "\n" + (ROOT / name).read_text(encoding="utf8"))
     (ROOT / "catalog.js").write_text("\n;\n".join(parts), encoding="utf8")
+
+    # The shop portal only needs a compact public ID/name index.
+    # Build it from the very same catalog, without depending on a running website.
+    import subprocess
+    import json
+    preamble = """
+        const window = {};
+        const document = {
+            getElementById: () => null, createElement: () => ({}),
+            addEventListener() {}, head: { appendChild() {} }, querySelectorAll: () => []
+        };
+        const setTimeout = () => {};
+        const console = {log() {}, warn: (...args) => process.stderr.write(args.join(' ') + '\\n')};
+    """
+    program = preamble + (ROOT / "catalog.js").read_text(encoding="utf8") + """
+        process.stdout.write(JSON.stringify(facilities.map(f => [f.id, f.name])));
+    """
+    pairs = json.loads(subprocess.run(["node", "-"], input=program, text=True, check=True,
+                                      stdout=subprocess.PIPE).stdout)
+    names = dict(pairs)
+    if len(names) != len(pairs) or not all(names.values()):
+        raise ValueError("Check duplicate IDs and missing names in catalog")
+    output = json.dumps(names, ensure_ascii=False, indent=2)
+    (ROOT / "catalog-names.json").write_text(output + "\n", encoding="utf8")

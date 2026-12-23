@@ -1017,3 +1017,23 @@ body[data-page="favorites"] #noResult { padding: 6px; margin: 10px; }
 body[data-page="favorites"] .hero-search-title { font-size: 22px !important; }
 #keywordInput { scroll-margin-top: 96px; }
 #cardList article.card { scroll-margin-top: 88px; }
+#retiredPlaces {
+  background: #fff5dc;
+  color: #583c18;
+  padding: 14px 18px;
+  border-radius: 14px;
+  margin: 14px 0;
+  line-height: 1.7;
+  font-size: 14px;
+}
+#retiredPlaces p { margin: 0; }
+#retiredPlaces a { color: #145442; text-decoration: underline; }
+#retiredPlaces button {
+  display: block;
+  margin-top: 8px;
+  padding: 12px;
+  background: #fff;
+  color: #145442;
+  border: 1px solid #d6c5a4;
+  border-radius: 12px;
+}

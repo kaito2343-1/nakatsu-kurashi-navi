@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shop-dashboard.css?v=2">
+<link rel="stylesheet" href="shop-dashboard.css?v=3">
 </head>
 <body>
 <div class="portal-shell">
@@ -59,9 +59,15 @@
           <h1>店舗管理ポータル</h1>
           <p id="userEmail" class="user-email"></p>
         </div>
-        <div class="connection-pill"><span></span>オンライン</div>
+        <div class="connection-pill"><span></span>ログイン中</div>
       </div>
 
+      <p id="portalMessage" role="alert"></p>
+      <div id="loadError" role="alert" class="state-card" hidden>
+        <strong>店舗情報を読み込めませんでした</strong>
+        <p>登録内容の上書きを防ぐため、読み込みが完了するまで編集できません。</p>
+        <button type="button" id="reloadShops" class="primary-btn">もう一度読み込む</button>
+      </div>
       <div id="portalLoading" class="state-card">管理店舗を読み込んでいます…</div>
       <div id="portalEmpty" class="state-card" hidden>
         <strong>管理店舗がまだ登録されていません</strong>
@@ -77,11 +83,11 @@
   </footer>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status"></div>
 
 <script src="supabase-config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-auth.js?v=2"></script>
-<script src="shop-dashboard.js?v=5"></script>
+<script src="shop-dashboard.js?v=6"></script>
 </body>
 </html>

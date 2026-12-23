@@ -46,7 +46,7 @@
   function facilityText(facility) {
     const source = [
       facility.name, facility.category, facility.description, facility.address,
-      facility.memo, (facility.tags || []).join(" ")
+      facility.memo, (facility.tags || []).join(" "), (facility.aliases || []).join(" ")
     ].join(" ");
     const cached = searchIndex.get(facility);
     if (cached && cached.source === source) return cached.text;
@@ -175,6 +175,8 @@
     const hours = String(facility.hours || "").normalize("NFKC").trim();
     const closed = String(facility.closed || "").normalize("NFKC");
     const now = new Date(at + 9 * 3600000);
+    const specific = window.nakatsuHours?.evaluate(facility, now);
+    if (specific) return specific;
     const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
     let weekday = now.getUTCDay();
     const fullDay = /^24時間(営業)?$/.test(hours);
@@ -189,6 +191,12 @@
       if (start >= 1440 || end > 1440 || start === end) return unknown;
       if (start > end && minutes < end) weekday = (weekday + 6) % 7;
       open = start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end;
+    }
+    if (/祝日/.test(closed)) {
+      const businessDay = weekday === now.getUTCDay() ? now : new Date(now.getTime() - 86400000);
+      const holiday = window.nakatsuHours?.holiday(businessDay);
+      if (holiday === undefined || /祝日.{0,8}(翌|営業|変更|除く)/.test(closed)) return unknown;
+      if (holiday) return { state: "closed", label: "祝日休業" };
     }
     const regular = closed.replace(/祝日|定休日|年末年始|月末|臨時休業/g, "");
     if (/第[1-5]|隔週|[日月火水木金土]曜?日?\s*[~〜-]/.test(regular)) return unknown;
@@ -229,18 +237,22 @@
     const updatedAt = getUpdatedAt(facility);
 
     const imageUrl = typeof getFacilityImageUrl === "function" ? getFacilityImageUrl(facility) : "";
-    const icon = verified ? "✅" : "⚠️";
+    const icon = verified || facility.reviewed ? "✅" : "⚠️";
 
     const iconHtml = imageUrl
       ? '<div class="card-icon card-photo"><img src="' + safeText(imageUrl) + '" alt="' + safeText(facility.name + "の写真") + '" loading="lazy" decoding="async"></div>'
       : '<div class="card-icon" aria-hidden="true">' + icon + '</div>';
 
-    const verifiedBadge = verified
+    const verifiedBadge = facility.ownerHours
+      ? '<span class="badge-verified is-verified">店舗が営業情報を更新</span>'
+      : facility.reviewed
+      ? '<span class="badge-verified is-verified">' + (facility.hours && !facility.hours.includes("確認中") ? "通常時間を確認" : "所在地を確認") + '</span>'
+      : verified
       ? '<span class="badge-verified is-verified">✅ 確認済み</span>'
       : '<span class="badge-verified is-unverified">⚠️ 要確認</span>';
 
     const statusBadge = openStatus.label
-      ? '<span class="badge-status ' + (openStatus.state === "open" ? "status-open" : "status-closed") + '">' + safeText(openStatus.label) + '</span>'
+      ? '<span class="badge-status ' + (openStatus.state === "open" ? "status-open" : openStatus.state === "closed" ? "status-closed" : "status-unknown") + '">' + safeText(openStatus.label) + '</span>'
       : "";
 
     const current = window.nakatsuShopUpdates?.status(facility);
@@ -255,7 +267,7 @@
       '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>"
     ).join("");
 
-    const updatedBadge = updatedAt === "要確認" ? "" :
+    const updatedBadge = facility.ownerHours || updatedAt === "要確認" ? "" :
       '<span class="badge-updated">情報確認：' + safeText(updatedAt) + '</span>';
 
     const tagsHtml = Array.isArray(facility.tags)
@@ -264,11 +276,11 @@
         }).join("")
       : "";
 
-    const sourceHtml = facility.sourceMemo
+    const sourceHtml = facility.sourceMemo && !facility.ownerHours
       ? '<p class="card-source">情報メモ：' + safeText(facility.sourceMemo) + '</p>'
       : "";
 
-    const memoHtml = facility.memo
+    const memoHtml = facility.memo && !facility.ownerHours
       ? '<p class="card-memo">' + safeText(facility.memo) + '</p>'
       : "";
 

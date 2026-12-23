@@ -404,7 +404,8 @@
     const shared = location.hash.match(/^#facility-(\d+)$/);
     if (shared) {
       const reveal = function () {
-        const card = document.getElementById(shared[0].slice(1));
+        const id = window.nakatsuListings?.id(shared[1]) ?? shared[1];
+        const card = document.getElementById("facility-" + id);
         if (!card) return;
         const group = card.closest("details");
         if (group) group.open = true;

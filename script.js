@@ -622,6 +622,9 @@ function loadFavorites() {
   try {
     const saved = localStorage.getItem(FAVORITES_KEY);
     state.favorites = saved ? JSON.parse(saved) : [];
+    if (Array.isArray(state.favorites) && window.nakatsuListings) {
+      state.favorites = window.nakatsuListings.favorites(state.favorites);
+    }
     if (!Array.isArray(state.favorites)) {
       state.favorites = [];
     }
@@ -665,7 +668,7 @@ function showToast(message) {
    6. お気に入りの追加・解除
 --------------------------------------------------------- */
 function toggleFavorite(id, btnElement) {
-  const facility = facilities.find(function (f) { return f.id === id; });
+  const facility = facilities.find(function (f) { return f.id === id; }) || window.nakatsuListings?.retired.get(id);
   const index = state.favorites.indexOf(id);
   let added;
 

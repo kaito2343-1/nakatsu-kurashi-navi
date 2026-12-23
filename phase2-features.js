@@ -203,6 +203,48 @@
     } catch { /* 履歴の保存が制限されている場合も検索を続行する */ }
   }
 
+  // 閉店した店舗は通常件数に含めない。旧リンクとお気に入りには公式案内を残す。
+  function renderRetired(list) {
+    const archived = window.nakatsuListings?.retired;
+    if (!archived) return false;
+    let note = document.getElementById("retiredPlaces");
+    const query = state.keyword.normalize("NFKC").replace(/\s+/g, "");
+    const rows = Array.from(archived.values()).filter(row => {
+      if (state.favoritesOnly && !state.favorites.includes(row.id)) return false;
+      if (query) return row.name.normalize("NFKC").replace(/\s+/g, "").includes(query) && (query.includes("カットコムズ") || state.favoritesOnly);
+      return state.favoritesOnly || location.hash === "#facility-" + row.id;
+    });
+    if (!rows.length) {
+      note?.remove();
+      return false;
+    }
+    if (!note) {
+      note = document.createElement("aside");
+      note.id = "retiredPlaces";
+      note.setAttribute("aria-label", "閉店のお知らせ");
+      list.before(note);
+    }
+    note.replaceChildren();
+    for (const row of rows) {
+      const message = document.createElement("p");
+      message.id = "facility-" + row.id;
+      message.textContent = row.name + "は" + row.date + "に閉店しました。";
+      const link = document.createElement("a");
+      link.href = row.url;
+      link.textContent = "公式のお知らせ";
+      message.append(link);
+      if (state.favorites.includes(row.id)) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "お気に入りから外す";
+        remove.onclick = () => toggleFavorite(row.id, remove);
+        message.append(remove);
+      }
+      note.append(message);
+    }
+    return true;
+  }
+
   let pendingCards;
   let lastKeyword;
   function chainAwareRender() {
@@ -227,6 +269,7 @@
       previousFilters = filters;
     }
     rememberList();
+    const hasRetired = renderRetired(cardListEl);
     const all = getFilteredFacilities();
     const filtered = all.slice(0, limit);
     if (resultCountEl) {
@@ -269,7 +312,7 @@
         noResultEl.textContent = state.openNowOnly
           ? "今の条件では、営業中と判定できる施設が見つかりませんでした。営業時間が未確認（要確認）の施設は対象外です。チェックを外してお試しください。"
           : "条件に合う施設が見つかりませんでした";
-        noResultEl.hidden = false;
+        noResultEl.hidden = hasRetired;
       }
       return;
     }

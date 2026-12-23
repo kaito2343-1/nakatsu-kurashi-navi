@@ -14,6 +14,8 @@
   for (const f of facilities) {
     if (!shops.has(f.name)) continue;
     const [address, hours, phone, officialUrl, note = ""] = shops.get(f.name);
+    f.reviewed = true;
+    f.updatedAt = "2026/12/23";
     f.address = "大分県中津市" + address;
     f.hours = hours;
     if (phone) f.phone = phone;

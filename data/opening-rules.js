@@ -1,0 +1,126 @@
+// 日本時間で表示する。祝日・休日は内閣府の公表分のみ。
+// https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
+(function () {
+  "use strict";
+  const holidays = {
+    2026: new Set([101,112,211,223,320,429,503,504,505,506,720,811,921,922,923,1012,1103,1123]),
+    2027: new Set([101,111,211,223,321,322,429,503,504,505,719,811,920,923,1011,1103,1123])
+  };
+  const keyOf = day => (day.getUTCMonth() + 1) * 100 + day.getUTCDate();
+  function holiday(day) {
+    return holidays[day.getUTCFullYear()]?.has(keyOf(day));
+  }
+  const closed = (label = "定休日") => ({state: "closed", label});
+  const open = (label = "営業時間内（目安）") => ({state: "open", label});
+  const unknown = {state: "unknown", label: "営業日を要確認"};
+  const outside = closed("営業時間外（目安）");
+  const final = closed("本日の受付終了");
+  const publicClosed = closed("休館日");
+
+  function evaluate(place, day) {
+    const schedule = place.calendar;
+    // オーナーが案内を変更した場合は、古い時間帯や休業日を適用しない。
+    if (!schedule || schedule.hours !== place.hours || schedule.closed !== place.closed) return null;
+    const {rule} = schedule;
+    const key = keyOf(day);
+    const date = day.getUTCFullYear() * 10000 + key;
+    const weekday = day.getUTCDay();
+    const weekend = weekday === 6 || weekday === 0;
+    const minutes = day.getUTCHours() * 60 + day.getUTCMinutes();
+    const isHoliday = holiday(day);
+    const next = new Date(day.getTime() + 86400000);
+    const winter = key >= 1229 || key <= 103;
+    const between = (from, to) => from <= minutes && minutes < to;
+    const during = (from, to) => between(from, to) ? open() : outside;
+    function shiftedDay(off) {
+      if (weekday === off) return isHoliday === undefined ? null : !isHoliday;
+      if (weekday === off + 1) return holiday(new Date(day.getTime() - 86400000)) ?? null;
+      return false;
+    }
+
+    switch (rule) {
+      case "municipal":
+        if (winter || weekend || isHoliday) return closed("閉庁日");
+        if (isHoliday === undefined) return unknown;
+        return between(510, 1035) ? open("開庁時間内（目安）") : closed("開庁時間外");
+      case "library": {
+        const inWeek = new Date(day.getTime() + 7 * 86400000);
+        if (winter || key === 104 || key === 401 || weekday === 2 ||
+            (weekday === 5 && day.getUTCMonth() !== inWeek.getUTCMonth())) return publicClosed;
+        if (key >= 1208 && key <= 1218 && !weekend) return unknown;
+        return between(540, 1140) ? open("開館時間内（目安）") : closed("開館時間外");
+      }
+      case "castle":
+      case "fukuzawa":
+      case "museumMonday":
+      case "museumTuesday":
+        if (rule === "fukuzawa" && key === 1231) return publicClosed;
+        if (rule.startsWith("museum")) {
+          if (winter) return publicClosed;
+          const off = shiftedDay(rule === "museumMonday" ? 1 : 2);
+          if (off === null) return unknown;
+          if (off) return publicClosed;
+        }
+        if (between(990, 1020)) return closed("入館受付終了");
+        return between(540, 990) ? open("入館時間内（目安）") : closed("開館時間外");
+      case "shiftMonday": {
+        const off = shiftedDay(1);
+        if (off === null) return unknown;
+        return off ? closed() : during(660, 1140);
+      }
+      case "takeout":
+        if (weekday === 3) return closed();
+        if (between(660, 840)) return open("店内・持ち帰り（目安）");
+        return between(600, 1170) ? open("持ち帰りのみ（目安）") : outside;
+      case "karaichi":
+        if (weekday !== 0 && isHoliday === undefined && between(1140, 1170)) return unknown;
+        return during(660, weekday === 0 || isHoliday ? 1140 : 1170);
+      case "newYear":
+        return key === 101 ? closed() : null;
+      case "last30": {
+        const [from, to] = place.hours.split("〜").map(s => Number(s.split(":")[0]) * 60);
+        return between(to - 30, to) ? final : during(from, to);
+      }
+      case "kitaro": {
+        if (weekday === 1) return closed();
+        const end = weekday === 0 ? 1260 : 1290;
+        if (between(810,840)) return closed("昼の受付終了");
+        if (between(end - 30, end)) return final;
+        return between(660,810) || between(1020,end - 30) ? open() : outside;
+      }
+      case "hinode":
+        if (winter || (key >= 429 && key <= 505) || (key >= 813 && key <= 816)) return unknown;
+        if (weekday === 0) return closed();
+        if (between(720,900) || between(1080,1320)) return open();
+        if (!between(1320,1380)) return outside;
+        if (weekday >= 5 || isHoliday || holiday(next)) return open();
+        return isHoliday === undefined || holiday(next) === undefined ? unknown : outside;
+      case "marugame": {
+        if (date === 20261231) return { ...unknown, label: "大晦日の営業を要確認" };
+        const special = date === 20261224;
+        const end = special ? 930 : 1260;
+        const start = weekday >= 1 && weekday <= 4 ? 630 : 660;
+        if (between(end - 30, end)) return closed(special ? "本日15:00受付終了" : "本日の受付終了");
+        if (special && minutes >= end) return closed("本日15:30閉店");
+        if (day.getUTCDate() === 1 && between(600, start)) return unknown;
+        return during(start, end);
+      }
+      case "dondon":
+        if (key === 101) return closed();
+        if (between(1320,1380)) return final;
+        if (!between(690,1320)) return outside;
+        if (between(855,1020) && !weekend) {
+          if (isHoliday === undefined) return unknown;
+          if (!isHoliday) return closed("夜は17:00から");
+        }
+        return open();
+      case "qb":
+        if (date >= 20270101 && date <= 20270103) return closed("年始休業");
+        if (date === 20261231 && minutes >= 1080) return closed("本日18:00閉店");
+        return null;
+      default:
+        return null;
+    }
+  }
+  window.nakatsuHours = {evaluate, holiday};
+})();

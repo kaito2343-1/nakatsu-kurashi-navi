@@ -4,24 +4,24 @@
   var STYLES = [
     "style.css?v=9",
     "design-refresh.css?v=2",
-    "local-app-theme.css?v=5"
+    "local-app-theme.css?v=6"
   ];
 
   var SCRIPTS = [
-    "catalog.js?v=4",
+    "catalog.js?v=5",
     "supabase-config.js?v=3",
-    "shop-profile-public.js?v=4",
+    "shop-profile-public.js?v=5",
     "dynamic-facilities-extra.js?v=6",
 
     "ui-extra.js?v=2",
 
-    "core-upgrade.js?v=6",
+    "core-upgrade.js?v=7",
 
     "design-refresh.js?v=2",
-    "phase2-features.js?v=3",
+    "phase2-features.js?v=4",
 
     "local-app-theme.js?v=1",
-    "search-ux-upgrade.js?v=2"
+    "search-ux-upgrade.js?v=3"
   ];
 
   // 公開ページは読み取り専用。店舗ログイン用の SDK は店舗ポータルでのみ使う。

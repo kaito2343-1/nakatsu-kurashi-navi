@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link rel="preload" as="script" href="app-shell.js?v=18">
-<link rel="preload" as="script" href="catalog.js?v=4">
+<link rel="preload" as="script" href="app-shell.js?v=19">
+<link rel="preload" as="script" href="catalog.js?v=5">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
-<link rel="preload" as="script" href="shop-profile-public.js?v=4">
+<link rel="preload" as="script" href="shop-profile-public.js?v=5">
 <link rel="preload" as="script" href="dynamic-facilities-extra.js?v=6">
 <link rel="preload" as="script" href="ui-extra.js?v=2">
-<link rel="preload" as="script" href="core-upgrade.js?v=6">
+<link rel="preload" as="script" href="core-upgrade.js?v=7">
 <link rel="preload" as="script" href="design-refresh.js?v=2">
-<link rel="preload" as="script" href="phase2-features.js?v=3">
+<link rel="preload" as="script" href="phase2-features.js?v=4">
 <link rel="preload" as="script" href="local-app-theme.js?v=1">
-<link rel="preload" as="script" href="search-ux-upgrade.js?v=2">
+<link rel="preload" as="script" href="search-ux-upgrade.js?v=3">
 <link rel="preload" as="image" href="nakatsu-castle-hero.webp" type="image/webp">
 <title>中津くらしナビ｜中津市のお店・観光・生活情報</title>
 <meta name="description" content="大分県中津市のお店、グルメ、観光、病院、薬局、駐車場、生活情報を、店名を知らなくても目的や地域から探せる地域ナビ。">
@@ -1974,7 +1974,7 @@ body[data-page="home"] .toast {
     <section class="nk-trust-section">
       <div class="home-shell nk-trust-inner">
         <span aria-hidden="true">✓</span>
-        <p><strong>実在する施設を掲載しています。</strong>営業時間・定休日・料金などは変更される場合があるため、お出かけ前に公式情報をご確認ください。</p>
+        <p><strong>掲載情報には未確認の項目があります。</strong>営業時間・定休日・料金などは変更される場合があるため、お出かけ前に公式情報をご確認ください。</p>
       </div>
     </section>
   </main>
@@ -2004,7 +2004,7 @@ body[data-page="home"] .toast {
 <div class="home-hero-extra" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app-shell.js?v=18"></script>
+<script src="app-shell.js?v=19"></script>
 <script>
 /* ============================================================
    中津くらしナビ home-redesign.js
@@ -2123,7 +2123,8 @@ body[data-page="home"] .toast {
   function getFavoriteIds() {
     try {
       var saved = JSON.parse(localStorage.getItem(FAVORITES_KEY_HOME) || "[]");
-      return Array.isArray(saved) ? saved.map(Number).filter(Number.isFinite) : [];
+      if (!Array.isArray(saved)) return [];
+      return window.nakatsuListings?.favorites(saved) || saved.map(Number).filter(Number.isFinite);
     } catch (error) {
       return [];
     }
@@ -2240,7 +2241,7 @@ body[data-page="home"] .toast {
             '<span>◷ ' + escapeHtml(hours) + "</span>" +
           "</div>" +
           '<div class="nk-place-footer">' +
-            '<span class="nk-place-status' + (item.verified ? "" : " is-unverified") + '">' + (item.verified ? "確認済み" : "要確認") + "</span>" +
+            '<span class="nk-place-status' + (item.verified || item.reviewed ? "" : " is-unverified") + '">' + (item.reviewed ? "掲載元を確認" : item.verified ? "確認済み" : "要確認") + "</span>" +
             '<a class="nk-place-link" href="' + shopsUrl(item.name) + '">詳しく見る →</a>' +
           "</div>" +
         "</div>" +
@@ -2322,6 +2323,6 @@ body[data-page="home"] .toast {
 })();
 
 </script>
-<link rel="stylesheet" href="local-app-theme.css?v=5" data-theme-final>
+<link rel="stylesheet" href="local-app-theme.css?v=6" data-theme-final>
 </body>
 </html>
