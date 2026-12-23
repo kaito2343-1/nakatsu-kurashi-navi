@@ -1711,7 +1711,8 @@ body[data-page="home"] .toast {
 }
 
 </style>
-   <link rel="stylesheet" href="hero-photo.css?v=4">
+   <link rel="stylesheet" href="journal.css?v=1">
+<script defer src="journal.js?v=1"></script>
 </head>
 <body data-page="home">
 <div class="app home-app">
@@ -1769,60 +1770,47 @@ body[data-page="home"] .toast {
   </header>
 
   <main id="homeMain">
-    <section class="nk-hero" aria-labelledby="homeHeroTitle">
-      <div class="home-shell nk-hero-inner">
-        <div class="nk-hero-copy">
-          <p class="nk-eyebrow">NAKATSU LOCAL GUIDE</p>
-          <h1 id="homeHeroTitle">中津の「いいね！」<br>きっと見つかる。</h1>
-          <p class="nk-hero-lead">グルメ、買い物、医療、観光。<br>店名が分からなくても、目的や地域から探せます。</p>
-
-          <form class="nk-hero-search" action="shops.html" method="get" role="search">
-            <label class="visually-hidden" for="homeKeyword">お店・カテゴリ・地域名で検索</label>
-            <span class="nk-search-icon" aria-hidden="true">⌕</span>
-            <input id="homeKeyword" name="q" type="search" placeholder="店名・地域・目的" autocomplete="off">
-            <button type="submit">検索</button>
-          </form>
-
-          <div class="nk-hero-links" aria-label="検索例">
-            <span>例：</span>
-            <a href="shops.html?q=中津駅%20居酒屋">駅周辺の居酒屋</a>
-            <a href="shops.html?q=%E3%81%8B%E3%82%89%E3%81%82%E3%81%92">中津からあげ</a>
-            <a href="shops.html?q=%E7%97%85%E9%99%A2">病院</a>
-          </div>
-        </div>
-
-        <div class="nk-hero-art" aria-hidden="true">
-          <div class="nk-sun"></div>
-          <svg class="nk-castle-art" viewBox="0 0 520 360" role="img">
-            <path class="nk-mountain-back" d="M0 220 75 150l54 38 58-86 74 91 56-50 88 77 57-45 58 45v140H0z"/>
-            <path class="nk-mountain-front" d="M0 255 92 196l77 48 90-61 71 58 76-37 114 51v105H0z"/>
-            <path class="nk-river" d="M0 285c95-25 154 27 245 2 94-26 171-12 275 20v53H0z"/>
-            <g class="nk-castle">
-              <path d="M286 278h170v40H286z"/>
-              <path d="M305 240h132v40H305z"/>
-              <path d="m290 244 80-34 84 34z"/>
-              <path d="M325 205h92v38h-92z"/>
-              <path d="m312 210 58-32 60 32z"/>
-              <path d="M344 171h53v30h-53z"/>
-              <path d="m335 178 35-25 39 25z"/>
-              <path d="M320 255h20v25h-20zm42 0h20v25h-20zm42 0h20v25h-20zM340 218h18v22h-18zm34 0h18v22h-18z"/>
-            </g>
-            <path class="nk-bridge" d="M14 270h238v12H14zM36 282v38m50-38v38m50-38v38m50-38v38m50-38v38"/>
-          </svg>
-
-          <div class="nk-floating-card nk-floating-card-a">
-            <span>🍜</span>
-            <strong>今日のごはん</strong>
-            <small>目的からすぐ検索</small>
-          </div>
-          <div class="nk-floating-card nk-floating-card-b">
-            <span>📍</span>
-            <strong>中津駅周辺</strong>
-            <small>駅周辺のお店を探す</small>
-          </div>
-        </div>
+    <div class="journal">
+      <form action="shops.html" role="search" class="j-search">
+        <input id="homeKeyword" name="q" type="search" placeholder="店名・エリアで検索" aria-label="お店や施設を検索">
+        <button>検索</button>
+      </form>
+      <nav aria-label="地域情報" class="j-nav">
+        <a href="shops.html?open=1">営業中のお店</a><a href="shops.html?category=飲食店">グルメ</a><a href="#events">イベント</a><a href="tourism.html">おでかけ</a><a href="#news">暮らし</a>
+      </nav>
+      <!-- Category illustrations from images.unsplash.com: photo-1562967914-608f82629710 and photo-1442512595331-e89e73853f31 -->
+      <div class="stories">
+        <a class="cover" href="#walk"><img src="nakatsu-castle-hero.webp" alt="中津城" fetchpriority="high">
+          <div><b>おでかけ特集</b><h1>中津城から始まる、<br>城下町さんぽ。</h1><span>歴史をたどる３つの寄り道　→</span></div>
+        </a>
+        <a href="#chicken"><img src="food.webp" alt="揚げ物のイメージ"><div><b>グルメ</b><h2>中津からあげ<br>持ち帰りの３軒</h2></div></a>
+        <a href="shops.html?category=カフェ"><img src="coffee.webp" alt="コーヒーのイメージ"><div><b>カフェ</b><h2>ひと息つこう。<br>中津のカフェ</h2></div></a>
       </div>
-    </section>
+      <small class="credit">グルメ・カフェの写真はイメージです</small>
+      <section id="events" class="j-section">
+        <div class="j-title"><h2>中津のイベント</h2><a href="https://www.city-nakatsu.jp/categories/kijikubun/event/more%40docs_1_image.html">市のイベント情報 ↗</a></div>
+        <div class="j-tools"><label>開催日 <input type="date" id="eventDay"></label><button id="allDates">全日程</button></div>
+        <div id="dates" aria-live="polite"></div>
+        <p>期間中も休館日や天候による変更があります。各リンクから市の案内をご確認ください。</p>
+      </section>
+      <div class="guides">
+        <section id="walk" class="j-section"><h2>城下町さんぽ</h2><p>まずはお城で町を見渡し、博物館で城下町の成り立ちに触れてみませんか。最後は福澤諭吉が少年時代を過ごした旧居へ。３館とも最終入館は16時30分です。</p>
+          <a data-place="22" href="shops.html?q=中津城&place=22">中津城（奥平家歴史資料館）</a>
+          <a data-place="2072" href="shops.html?q=中津市歴史博物館&place=2072">中津市歴史博物館</a>
+          <a data-place="23" href="shops.html?q=福澤諭吉旧居&place=23">福澤諭吉旧居・福澤記念館</a>
+        </section>
+        <section id="chicken" class="j-section"><h2>からあげを持ち帰るなら</h2><p>朝から揚げ物を買える豊後町のぶんごや、昼は店内でも食べられるチキンハウス、夕方に寄れるもり山。店名を押すと営業時間と電話番号が開きます。</p>
+          <a data-place="16" href="shops.html?q=ぶんごや&place=16">ぶんごや 本店</a>
+          <a data-place="709" href="shops.html?q=チキンハウス&place=709">チキンハウス 中津本店</a>
+          <a data-place="15" href="shops.html?q=もり山&place=15">もり山 万田本店</a>
+        </section>
+      </div>
+      <section id="news" class="j-section"><div class="j-title"><h2>暮らしの新着情報</h2><a href="shops.html">施設一覧 →</a></div>
+        <a data-place="2084" href="shops.html?q=道の駅なかつ&place=2084">道の駅なかつ｜直売所の冬季営業時間</a>
+        <a data-place="4076" href="shops.html?q=サイクリングターミナル&place=4076">耶馬溪で自転車を借りる前に。冬の休館日</a>
+        <a data-place="4078" href="shops.html?q=もみじの湯&place=4078">もみじの湯｜2027年3月末の閉館予定</a>
+      </section>
+    </div>
 
     <section class="nk-category-section" aria-labelledby="homeCategoryTitle">
       <div class="home-shell">
