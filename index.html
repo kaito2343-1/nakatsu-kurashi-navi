@@ -20,7 +20,9 @@
 <script defer src="analytics.js?v=2"></script>
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
-<script defer src="journal.js?v=5"></script>
+<link rel="stylesheet" href="today.css?v=1">
+<script defer src="journal.js?v=6"></script>
+<script defer src="today.js?v=1"></script>
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
 <!-- frame -->
@@ -44,6 +46,23 @@
  <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><input id="homeKeyword" name="q" type="search" maxlength="120" placeholder="店名・地域・キーワードで探す" aria-label="お店や施設を検索"><button>検索</button>
  </form>
  <nav class="j-nav" aria-label="よく使う項目"><a href="shops.html?open=1"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></svg><span>営業中</span></a><a href="shops.html?category=飲食店"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-5 2-5 11h5"/></svg><span>グルメ</span></a><a href="#events"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>イベント</span></a><a href="#life"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18ZM9 4q7 0 3 4M8 11v1m8-1v1M9 15q3 3 6 0"/></svg><span>子育て</span></a><a href="shops.html?category=病院"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 12h18M12 3v18M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/></svg><span>病院</span></a><a href="tourism.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M2 19 10 5l5 9 3-5 5 10ZM7 11l3 2 3-2M17 4h1"/></svg><span>観光</span></a></nav>
+</section>
+<section id="today" aria-labelledby="todayName">
+ <div class="t-sky">
+  <svg viewBox="0 0 240 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+   <circle cx="184" cy="47" r="25" fill="#ffd88a"/>
+   <path fill="#bde3df" d="M0 108 78 63 102 72 147 46 218 83 240 62V130H0"/>
+   <path fill="#70b5ac" d="M0 118 82 78 111 89 170 67 211 83 240 73V130H0"/>
+   <path fill="#267774" d="M0 125 110 92 150 105 216 84 240 90V130H0"/>
+   <path fill="#14545a" d="M0 130Q100 105 240 94V130H212a17 17 0 0 0-34 0h-7a15 15 0 0 0-30 0h-8a12 12 0 0 0-24 0Z"/>
+   <path d="M115 38q7-2 10 3 2-7 10-7m-37-6q5-1 8 2 2-5 7-5" stroke="#275865" stroke-width="2" fill="none"/>
+  </svg>
+  <div><h2 id="todayName">今日の中津</h2><time id="tDate"></time></div>
+  <div><strong id="tTemp">中津の気温</strong><small id="tObs"></small></div>
+  <div id="tForecast">大分県北部の予報</div>
+ </div>
+ <div class="t-rain"><span id="tPop">降水確率を確認中</span><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=440000">気象庁 ↗</a></div>
+ <nav aria-label="今日のおすすめ"><a href="#events" id="tEvents">今日の催し</a><a href="shops.html?open=1" id="tOpen">営業中の目安</a><a href="#cityUpdates">地域ニュース</a><a href="#localDesk">暮らしの情報</a></nav>
 </section>
 <div class="lead">
  <div class="stories">
@@ -78,6 +97,32 @@
 <a href="shops.html?q=市役所"><b>市役所・支所に行く</b>窓口の時間と連絡先</a>
 <a href="shops.html?category=薬局"><b>薬局を探す</b>調剤薬局・ドラッグストア</a>
 </div></section>
+<section id="localDesk" class="j-section">
+ <div class="j-title"><h2>今日の暮らし</h2><a href="#changes">開店・閉店へ ↓</a></div>
+ <a id="tAlert" hidden></a>
+ <a id="tPay" hidden href="shops.html?q=なかつpay">なかつpay 電子券は1月3日まで　市の8月リストから25店を見る →</a>
+ <div class="t-links">
+ <a href="https://www.city-nakatsu.jp/doc/2025051900015/">休日当番医</a>
+ <a href="https://www.city-nakatsu.jp/doc/2026011900120/">地区別ごみ収集</a>
+ <a href="https://www.pref.oita.jp/soshiki/18700/dourokisei.html">道路の通行規制</a>
+ <a href="https://www.city-nakatsu.jp/doc/2026083100084/">なかつpay 市の案内</a>
+ <a href="https://www.izumi.jp/tenpo/nakatsu/chirashi">ゆめタウンのチラシ</a>
+ <a href="https://gogo.gs/search?ac=44203">ガソリン価格</a>
+ <a href="https://www.city-nakatsu.jp/doc/2020032700011/">市内の求人</a>
+ <a href="https://www.city-nakatsu.jp/doc/2012042300039/">バスの時刻表</a>
+ </div>
+ <p>リンク先で対象日・地域をご確認ください。ガソリン価格は投稿情報です。</p>
+ <a id="tPlan" href="station.html">中津駅周辺の食事とカフェを見る →</a>
+</section>
+<section id="changes" class="j-section">
+ <div class="j-title"><h2>開店・閉店のお知らせ</h2></div>
+ <div class="t-stores">
+ <a href="shops.html?q=イオンモール三光"><b>店舗一覧</b> 三光エリア<strong>イオンモール三光</strong>フロア・営業時間・電話を調べる →</a>
+ <a href="places/6004.html"><b>開店</b><time datetime="2026-12-03">2026年12月3日</time><strong>アエナ イオンモール三光店</strong>1階のコスメ・食品・雑貨店。営業時間と地図を見る →</a>
+ </div>
+ <p>2026年12月24日確認　<a href="https://www.aena.co.jp/news/detail/8102/">アエナ公式発表 ↗</a>　<a href="https://sankoh.aeonmall.jp/news?tab=renewal">三光の新店・リニューアル ↗</a></p>
+ <div id="storeWire"></div>
+</section>
 <section id="cityUpdates" class="j-section">
 <div class="j-title"><h2>中津市からのお知らせ</h2><a href="https://www.city-nakatsu.jp/">市公式 ↗</a></div>
 <p>日付は市の更新日、イラストは記事のテーマです。開催日・申込期限は各記事でご確認ください。</p>
@@ -108,5 +153,5 @@
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津くらしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=28"></script>
+<script src="app-shell.js?v=29"></script>
 </body></html>

@@ -28,6 +28,6 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(p.locator('#dynamicFacilitiesStatus')).to_have_attribute("data-loading","")
     p.clock.fast_forward(5000)
     expect(p.locator('#dynamicFacilitiesStatus')).to_be_hidden()
-    expect(p.locator('#resultCount')).to_contain_text('8件')
+    expect(p.locator('#resultCount')).to_contain_text('9件')
     print('12 second delayed responses, immediate search and query retention OK')
     b.close()

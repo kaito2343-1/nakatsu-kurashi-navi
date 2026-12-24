@@ -41,6 +41,8 @@
     }
 
     switch (rule) {
+      case "mallCheck": return unknown;
+      case "mallStandard": return winter ? unknown : null;
       case "cinema":
         if (date === 20261231) return during(480, 1200);
         if (date >= 20270101 && date <= 20270107) return during(480, 1350);

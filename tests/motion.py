@@ -31,7 +31,7 @@ with Server(('127.0.0.1',0), Handler) as server,sync_playwright() as pw:
         p.evaluate('()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))')
         checks=home+p.evaluate('effects')
         print(b.browser_type.name,reduced,checks[:15],flush=True)
-        for item in ['nakatsuCastle','nakatsuSun','nakatsuTitle','event','star']:
+        for item in ['townBirds','nakatsuCastle','nakatsuSun','nakatsuTitle','event','star']:
             assert (item in checks)==(reduced=='no-preference'),item
         p.close()
     b.close()

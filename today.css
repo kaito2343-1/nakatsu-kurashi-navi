@@ -1,0 +1,36 @@
+#today{border:1px solid #d3e7e6;border-radius:17px;margin:0 0 22px;overflow:hidden;background:#fff}
+.t-sky{position:relative;isolation:isolate;background:linear-gradient(105deg,#e2f5f6,#fff4d8);padding:14px 18px;color:#103f4e}
+.t-sky svg{position:absolute;right:0;bottom:0;height:100%;width:46%;max-width:280px;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 48%)}
+.t-sky div{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;max-width:78%}
+#today h2{font-size:19px;line-height:1.5}
+#today time,.t-sky small,.t-rain{font-size:13px}
+#tTemp{font:bold 28px/1.4 system-ui}
+#tForecast{font-size:14px;font-weight:650;max-width:62%;line-height:1.5}
+.t-rain,#today nav{display:flex;align-items:center;justify-content:space-between;color:#205c65}
+.t-rain{padding:7px 16px;gap:8px;background:#f1f9f8}
+.t-rain a{white-space:nowrap;text-decoration:underline}
+#today nav{display:grid;grid-template-columns:repeat(4,1fr);padding:5px 0}
+#today nav a{text-align:center;font-weight:700;font-size:15px;padding:12px 2px;border-left:1px solid #daeae7}
+#today nav a:first-child{border:0}
+.t-links,.t-stores{display:grid;gap:10px;grid-template-columns:repeat(4,1fr);margin:12px 0}
+.t-links a,.t-stores a,#tPlan,#tAlert:not([hidden]){display:block;padding:14px;border:1px solid #d6e6e3;border-radius:12px;font-size:15px;font-weight:700;line-height:1.6}
+.t-links a{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.t-links a:after{content:"↗";color:#127264}
+#tAlert:not([hidden]){background:#fff3df;border-color:#ffdeaf;color:#774012;margin-top:10px}
+#tPlan{background:#10564e;color:white;margin-top:14px}
+.t-stores{grid-template-columns:repeat(2,1fr)}
+.t-stores a{font-size:14px;font-weight:500}
+.t-stores b{display:inline-block;padding:2px 9px;border-radius:5px;color:white;background:#087365;margin-right:10px}
+.t-stores a+a b{background:#675447}
+.t-stores strong{display:block;font-size:18px;margin:8px 0}
+#storeWire a{display:block;padding:12px 0;border-bottom:1px solid #dee9e8}
+@media(min-width:800px){#today{display:grid;grid-template-columns:1.3fr 1fr}#today nav{grid-column:2;grid-row:1/3;grid-template-columns:1fr 1fr;align-content:center;gap:12px}#today nav a:first-child{border-left:1px solid #daeae7}}
+@media(max-width:799px){.t-links{grid-template-columns:repeat(2,1fr)}.t-links a{font-size:14px;padding:11px 9px}.t-stores{grid-template-columns:1fr}#today nav{grid-template-columns:repeat(2,1fr);padding:0}#today nav a{font-size:14px;border-bottom:1px solid #e5efed}.t-sky{padding:12px}.t-sky div{gap:4px 9px}.t-sky svg{height:95px}.t-rain{padding:7px 12px}}
+#tPay:not([hidden]){display:block;line-height:1.65;padding:12px 0;color:#075e55;font-weight:700}
+#today.night .t-sky{background:linear-gradient(110deg,#153b52,#285878);color:white}
+.night .t-sky svg circle{fill:#fff5cd}
+.night .t-sky svg path:last-child{stroke:#fff}
+@media(prefers-reduced-motion:no-preference){
+ .t-sky svg path:last-child{animation:townBirds 2.4s ease-out both}
+ @keyframes townBirds{from{opacity:.1;transform:translate(-24px,9px)}to{opacity:1;transform:none}}
+}

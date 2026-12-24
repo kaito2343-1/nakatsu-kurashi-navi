@@ -28,8 +28,16 @@
     if (mode === "date") return [field.value];
     return [shifted(now,Number(mode))];
   }
+  function matches(day,start,end,museum) {
+    if(day<start||day>end)return false;
+    const rule={hours:"",closed:"",calendar:{hours:"",closed:"",rule:"museumMonday"}};
+    return !museum || window.nakatsuHours?.evaluate(rule,new Date(day+"T12:00:00Z"))?.state !== "closed";
+  }
+  document.addEventListener('town:date',draw);
   function draw() {
     const now = today();
+    const count = events.filter(([s,e,,, ,museum])=>matches(now,s,e,museum)).length;
+    document.querySelector('#tEvents').textContent='今日の催し '+count+'件';
     field.min = now;
     if (mode === "date" && (!field.value || field.value < now)) mode="0";
     const selected = days();
@@ -42,12 +50,7 @@
     const rows = [];
     for (const [start,end,title,venue,source,museum] of events) {
       if (now > end) continue;
-      const matching = selected.filter(day => {
-        if (day < start || day > end) return false;
-        if (!museum) return true;
-        const rule = {hours:"",closed:"",calendar:{hours:"",closed:"",rule:"museumMonday"}};
-        return window.nakatsuHours?.evaluate(rule,new Date(day+"T12:00:00Z"))?.state !== "closed";
-      });
+      const matching = selected.filter(day=>matches(day,start,end,museum));
       if (selected.length && !matching.length) continue;
       const link = document.createElement("a");
       link.href = "https://www.city-nakatsu.jp/doc/" + source + "/";
@@ -129,6 +132,19 @@
         if (section.children.length===6) break;
       }
       if (section.children.length>1) sections.append(section);
+    }
+    const wire=document.getElementById("storeWire");
+    wire.replaceChildren();
+    const seen=new Set();
+    for(const row of Object.values(data).flat().filter(valid).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))){
+      if(!/開店|閉店|新規オープン|リニューアルオープン|期間限定ショップ/.test(row.title) ||
+         seen.has(row.id)||Date.now()-Date.parse(row.date)>2592000000)continue;
+      seen.add(row.id);
+      const a=document.createElement('a');
+      a.textContent='市の発表 '+row.date.slice(0,10)+'　'+row.title;
+      a.href='https://www.city-nakatsu.jp/doc/'+row.id+'/';
+      wire.append(a);
+      if(seen.size===3)break;
     }
     if (used.size) root.replaceChildren(sections);
   }

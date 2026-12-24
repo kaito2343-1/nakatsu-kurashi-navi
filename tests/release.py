@@ -14,7 +14,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.set_default_timeout(9000)
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('response',lambda r:errors.append(r.url) if r.url.startswith(base) and r.status>=400 else None)
-    p.route('https://**',lambda r:r.abort())
+    p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     p.add_init_script("""Object.defineProperty(navigator,"geolocation",{value:{
       getCurrentPosition:(ok,fail)=>window.blockGeo?fail({code:1}):ok({coords:{latitude:33.606679,longitude:131.186427,accuracy:12}})}});""")
     el=p.locator
@@ -43,7 +43,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     assert not el('#activeFilterSummary img').count()
     el('#resetBtn').click()
     el('#reviewOnly').check()
-    expect(el('#resultCount')).to_contain_text('84件')
+    expect(el('#resultCount')).to_contain_text('177件')
     el('#nearby').click()
     expect(el('#resultCount')).to_contain_text('39件')
     expect(el('.card-title').first).to_contain_text('中津城')
@@ -55,7 +55,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     el('#moreResults').click()
     expect(el('.card')).to_have_count(39)
     el('#resetBtn').click()
-    expect(el('#resultCount')).to_contain_text('392件')
+    expect(el('#resultCount')).to_contain_text('509件')
     p.evaluate("window.blockGeo=true")
     el('#nearby').click()
     expect(el('#nearNote')).to_contain_text('取得できません')
