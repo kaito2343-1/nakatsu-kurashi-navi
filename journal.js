@@ -2,6 +2,13 @@
   // 中津市観光課の月別案内。開催期間と施設の営業日は区別する。
   const dec = "2026110500030", jan = "2026121400015";
   const events = [
+    ["2026-12-30", "2026-12-30", "漁師さんの朝市", "小祝漁港・朝7時から", "https://www.visit-oita.jp/events/detail/14591"],
+    ["2027-01-01", "2027-01-03", "新春・鉄道おもちゃパーク", "コアやまくに・元日13〜18時、2日11〜18時、3日11〜17時", "https://ayumukunchi.com/coreyamakuni/%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/"],
+    ["2027-01-01", "2027-01-04", "新春初売り", "イオンモール三光", "https://sankoh.aeonmall.jp/event/b4ede749-81f0-4a6b-a92c-fc34f06cd69a"],
+    ["2027-01-23", "2027-01-23", "長谷八十八箇所めぐり歴史探訪トレッキング", "三光支所駐車場・8時半受付、1月15日申込締切", "https://www.city-nakatsu.jp/doc/2026120100060/"],
+    ["2027-02-05", "2027-02-07", "第16回なかつ総合美術展", "中津文化会館・9〜17時、最終日は16時まで", "https://nakatsu-bunkakaikan.net/2026/11/25/%E7%AC%AC16%E5%9B%9E%E3%81%AA%E3%81%8B%E3%81%A4%E7%B7%8F%E5%90%88%E7%BE%8E%E8%A1%93%E5%B1%95/"],
+    ["2027-02-21", "2027-02-21", "国際交流ボードゲーム", "15時半・市内在住または在勤の39歳以下対象。会場・申込は詳細へ", "https://www.city-nakatsu.jp/doc/2026120800014/"],
+    ["2027-02-28", "2027-02-28", "やまひこリバーラインマラソン", "コアやまくに・1月22日申込締切", "https://www.city-nakatsu.jp/doc/2026121700023/"],
     ["2026-12-12", "2027-01-03", "クリスマスイルミネーション", "八面山四季の丘公園・18〜21時", "2026111600098"],
     ["", "2026-12-25", "周防灘に潜む謎を追え！", "周防灘周辺の７市町", dec],
     ["2026-11-21", "2027-01-11", "渡邊雲僲展", "中津市歴史博物館", dec, true],
@@ -10,7 +17,7 @@
     ["2026-11-29", "2027-02-21", "イルミネーション in コアやまくに", "コアやまくに", dec],
     ["2026-11-29", "2027-02-21", "アイススケートリンク", "コアやまくに", dec],
     ["2027-01-23", "2027-03-14", "八面山まるごとミュージアム", "中津市歴史博物館", jan, true]
-  ];
+  ].sort((a,b)=>a[1].localeCompare(b[1]));
   const field = document.querySelector("#eventDay");
   const list = document.querySelector("#dates");
   const today = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
@@ -30,7 +37,7 @@
   }
   function matches(day,start,end,museum) {
     if(day<start||day>end)return false;
-    const rule={hours:"",closed:"",calendar:{hours:"",closed:"",rule:"museumMonday"}};
+    const rule={id:2072,hours:"",closed:"",calendar:{hours:"",closed:"",rule:"museumMonday"}};
     return !museum || window.nakatsuHours?.evaluate(rule,new Date(day+"T12:00:00Z"))?.state !== "closed";
   }
   document.addEventListener('town:date',draw);
@@ -53,7 +60,7 @@
       const matching = selected.filter(day=>matches(day,start,end,museum));
       if (selected.length && !matching.length) continue;
       const link = document.createElement("a");
-      link.href = "https://www.city-nakatsu.jp/doc/" + source + "/";
+      link.href = source.startsWith("https://") ? source : "https://www.city-nakatsu.jp/doc/" + source + "/";
       const time = document.createElement("time");
       time.dateTime = end;
       time.textContent = selected.length > 1 ? matching.map(short).join("・") :

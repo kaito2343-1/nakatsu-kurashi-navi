@@ -32,7 +32,7 @@ for f in rows:
         assert f.get('sourceMemo') and f['officialUrl'].startswith('https://') and re.fullmatch(r'20\d\d/\d\d/\d\d',f['updatedAt'])
     point=f.get('point',{})
     if point:
-        assert point['source']==f['officialUrl'] and 33.35<point['lat']<33.66 and 131<point['lng']<131.28
+        assert point['source'] in [f['officialUrl'],f.get('fieldReview',{}).get('sources',{}).get('point')] and point['source'].startswith('https://') and 33.35<point['lat']<33.66 and 130.98<point['lng']<131.28
     pic=photos.get(str(f['id']),{})
     if pic:assert pic['name']==f['name'] and (root/pic['src']).is_file() and pic['source'] and pic['license']
     if writer:

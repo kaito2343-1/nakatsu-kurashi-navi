@@ -40,7 +40,28 @@
       return false;
     }
 
+    if (date >= 20261228 && date <= 20270104 && [2072,2074,2075].includes(place.id)) return publicClosed;
+    if (date >= 20261229 && date <= 20270103) {
+      if ([6192,6215].includes(place.id) || (place.id === 6185 && key === 101)) return closed("年末年始休業");
+      if (place.id === 6218) return during(key === 101 ? 540 : 600, key === 1231 ? 1200 : 1260);
+      if (place.id === 2061 && newYear) return key === 1231 ? during(480,1020) : during(540,1080);
+      if (rule === "autobacs" && newYear) {
+        if (key === 101 || key === 102) return closed("年始休業");
+        return during(600,key === 1231 ? 1080 : 1170);
+      }
+      if (rule === "sushiro") {
+        const last = key === 1231 ? 1185 : key === 101 ? 1245 : 1350;
+        if (between(last,last + (last === 1350 ? 30 : 15))) return final;
+        return during(key === 101 ? 720 : date <= 20261230 ? 630 : 660,last);
+      }
+    }
     switch (rule) {
+      case "manual20": return unknown;
+      case "routine20": return winter ? unknown : null;
+      case "branch20":
+        if (winter || key === 104 || weekday === 2 ||
+            (weekday === 5 && new Date(day.getTime()+604800000).getUTCMonth() !== day.getUTCMonth())) return publicClosed;
+        return during(600,1080);
       case "mallCheck": return unknown;
       case "mallStandard": return winter ? unknown : null;
       case "cinema":

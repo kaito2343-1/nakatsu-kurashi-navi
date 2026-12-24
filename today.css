@@ -26,7 +26,7 @@
 #storeWire a{display:block;padding:12px 0;border-bottom:1px solid #dee9e8}
 @media(min-width:800px){#today{display:grid;grid-template-columns:1.3fr 1fr}#today nav{grid-column:2;grid-row:1/3;grid-template-columns:1fr 1fr;align-content:center;gap:12px}#today nav a:first-child{border-left:1px solid #daeae7}}
 @media(max-width:799px){.t-links{grid-template-columns:repeat(2,1fr)}.t-links a{font-size:14px;padding:11px 9px}.t-stores{grid-template-columns:1fr}#today nav{grid-template-columns:repeat(2,1fr);padding:0}#today nav a{font-size:14px;border-bottom:1px solid #e5efed}.t-sky{padding:12px}.t-sky div{gap:4px 9px}.t-sky svg{height:95px}.t-rain{padding:7px 12px}}
-#tPay:not([hidden]){display:block;line-height:1.65;padding:12px 0;color:#075e55;font-weight:700}
+#winterInfo:not([hidden]),#tPay:not([hidden]){display:block;line-height:1.65;padding:12px 0;color:#075e55;font-weight:700}
 #today.night .t-sky{background:linear-gradient(110deg,#153b52,#285878);color:white}
 .night .t-sky svg circle{fill:#fff5cd}
 .night .t-sky svg path:last-child{stroke:#fff}

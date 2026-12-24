@@ -54,7 +54,7 @@
     const links = outbound(f.officialUrl, f.directoryLink ? "公式サイト・店舗検索" : "公式情報") + outbound(getInstagramUrl(f), "Instagram");
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
-    const heading = f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo :
+    const heading = f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo : f.fieldReview ? "下記の項目のみ照合。他の情報は要確認です。" :
       details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt) ? "店舗情報の更新日" : "掲載内容は未確認です。最新情報は公式窓口にご確認ください。";
     const date = !f.ownerHours && (f.reviewed || (details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt))) && f.updatedAt && f.updatedAt !== "要確認" ?
       '<time>' + esc(f.updatedAt) + (f.reviewed ? ' 確認' : '') + '</time>' : "";
@@ -62,6 +62,15 @@
     const preset = window.NAKATSU_CATEGORY_PRESETS.slice(2).find(p => window.NAKATSU_MATCHES_PRESET(f,p)) ||
       window.NAKATSU_CATEGORY_PRESETS.find(p => p.key === "飲食店" && window.NAKATSU_MATCHES_PRESET(f,p));
     const more = preset && !phoneOnly ? '<a href="shops.html?category=' + encodeURIComponent(preset.key) + '">' + esc(preset.label) + 'をもっと見る</a>' : "";
+    const labels = {address:"住所", phone:"電話", hours:"時間", closed:"定休日", officialUrl:"施設案内", point:"座標", winter2026:"年末年始"};
+    const nowJst = new Date(Date.now()+32400000).toISOString().slice(0,10);
+    const winter = f.winter2026 && nowJst >= "2026-12-25" && nowJst <= "2027-01-05";
+    const fieldLinks = Object.entries(f.fieldReview?.sources || {})
+      .filter(([key,url]) => labels[key] && key !== "point" && (key !== "winter2026" || winter) && /^https:\/\//.test(url))
+      .map(([key,url]) => '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+labels[key]+'</a>');
+    const evidence = (winter ? '<p><strong>2026年末〜2027年始</strong> '+esc(f.winter2026)+'</p>' : '') +
+      (fieldLinks.length ? '<p>'+esc(f.fieldReview.date)+' 照合元　'+fieldLinks.join(' ・ ')+'</p>' : '') +
+      (f.point?.asOf ? '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' : '');
     const nearby = f.point ? '<p>位置情報は<a href="' + esc(f.point.source) + '" target="_blank" rel="noopener noreferrer">施設案内の地図</a>で確認（' + esc(f.point.checked) + '）</p>' : "";
     const title = status.label || (phoneOnly ? "電話相談" : "営業時間は要確認");
     dialog.innerHTML =
@@ -87,7 +96,7 @@
           (f.description && !/候補|確認中|データ追加/.test(f.description) ?
             '<p class="sheet-description">' + esc(f.description) + '</p>' : "") +
           (tags.length ? '<ul class="sheet-tags">' + tags.slice(0, 5).map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : "") +
-          '<div class="sheet-source">' + date + nearby + more + '<p>' + esc(heading) + '</p>' +
+          '<div class="sheet-source">' + date + evidence + nearby + more + '<p>' + esc(heading) + '</p>' +
             '<a href="business.html">掲載情報の修正を依頼する</a></div>' +
         '</div></div>' +
       '<div class="sheet-feedback" role="status"></div>' +

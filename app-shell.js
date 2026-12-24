@@ -4,14 +4,14 @@
   const page = document.body.dataset.page;
   const listings = ["home","shops","favorites","rankings"].includes(page);
   const SCRIPTS = listings ? [
-    "catalog.js?v=11", "supabase-config.js?v=3", "shop-profile-public.js?v=5",
+    "catalog.js?v=12", "supabase-config.js?v=3", "shop-profile-public.js?v=5",
     "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=2", "core-upgrade.js?v=13"
   ] : [];
   if (page === "shops" || page === "favorites") {
     SCRIPTS.push("phase2-features.js?v=7", "search-ux-upgrade.js?v=6");
     if (page === "shops") SCRIPTS.push("nearby.js?v=2","explore.js?v=1");
   }
-  if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=4");
+  if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=5");
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");
 
   function getBasePath() {
@@ -44,16 +44,16 @@
   }
 
   async function start() {
-    if (SCRIPTS[0] === "catalog.js?v=11" && typeof DecompressionStream === "function") {
+    if (SCRIPTS[0] === "catalog.js?v=12" && typeof DecompressionStream === "function") {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 4500);
       try {
-        const res = await fetch(BASE+"listings.bin?v=3", {signal:ctrl.signal});
+        const res = await fetch(BASE+"listings.bin?v=4", {signal:ctrl.signal});
         if (!res.ok) throw Error("catalog");
         const rows = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
         if (!Array.isArray(rows) || !rows.length) throw Error("empty");
         window.nakatsuReadyRows = rows;
-        await loadScripts(["catalog-runtime.js?v=3"]);
+        await loadScripts(["catalog-runtime.js?v=4"]);
         if (typeof facilities !== "undefined") SCRIPTS.shift();
         delete window.nakatsuReadyRows;
       } catch { /* Use the complete catalog when offline or unsupported. */ }

@@ -66,6 +66,9 @@ def generate(root, rows):
             schema['image']=BASE+photo['src']
             figure = f"""<figure><img src="../{e(photo['src'])}" alt="{name}の外観"><figcaption>{e(photo['date'])}撮影・<a href="{e(photo['source'])}">{e(photo['author'])}</a> / <a href="{e(photo['licenseUrl'])}">{e(photo['license'])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>"""
         note = e(f.get('memo',''))
+        credit = '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' if f.get('point',{}).get('asOf') else ''
+        if f.get('fieldReview') and f.get('point'):
+            credit += '<p><a href="'+e(f['point']['source'])+'">位置情報の出典</a></p>'
         # Broad rain-day fallback labels combine unrelated places. Never recommend across those categories.
         related = [other for other in rows if other.get('reviewed') and other['id'] != i and
                    other['category'] == f['category'] and f['category'] != '雨の日に行ける場所']
@@ -75,7 +78,7 @@ def generate(root, rows):
             more = f'<h2>ほかの{e(f["category"])}</h2><ul>{anchors}</ul>'
         body = f"""<a href="./">お店・施設一覧へ</a>
 <h1>{name}</h1>{figure}<dl>{facts}</dl>
-<p>{note}</p><nav><a href="{maps}">地図を見る</a><a href="{e(official)}">{info}</a></nav>
+<p>{note}</p>{credit}<nav><a href="{maps}">地図を見る</a><a href="{e(official)}">{info}</a></nav>
 <p class="note">{e(f['updatedAt'])} 確認。臨時休業や特別営業時間は公式情報をご確認ください。</p>
 <a class="primary" href="{detail}">ナビで詳細を見る・お気に入りに追加 →</a>{more}"""
         page(path,f'{f["name"]}の所在地・利用案内',desc+'地図と公式情報を掲載。',body,schema)

@@ -150,7 +150,7 @@ def test_details(browser, origin):
     go("shops.html?place=22")
     page.wait_for_function("document.querySelector('.sheet-hero img')?.naturalWidth > 0")
     close()
-    go("shops.html?place=4")
+    go("shops.html?place=12")
     expect(el(".sheet-actions a")).to_have_count(1)
     expect(el('[data-act="copy"]')).to_have_count(0)
     expect(sheet).to_contain_text("要確認")
