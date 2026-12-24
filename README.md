@@ -29,11 +29,11 @@ http://127.0.0.1:8000/ で確認する。開発端末からも外部の公開情
 python -m pip install playwright
 python -m playwright install chromium firefox webkit
 python -B tests/audit.py
-for t in release public_site operations details journal articles analytics directory compact navigation city_news concurrency; do
+for t in slow_updates release public_site operations details journal articles analytics directory compact navigation city_news concurrency; do
   python -B "tests/$t.py" || exit 1
 done
 for engine in firefox webkit; do
-  for t in release public_site details journal navigation operations articles; do
+  for t in slow_updates release public_site details journal navigation operations articles; do
     ENGINE=$engine python -B "tests/$t.py" || exit 1
   done
 done

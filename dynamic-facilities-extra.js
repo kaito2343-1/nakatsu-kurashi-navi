@@ -20,7 +20,8 @@
     // 旧形式の anon JWT との互換性を維持する。
     if (config.publicKey.startsWith("eyJ")) headers.Authorization = "Bearer " + config.publicKey;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6500);
+    // 初回はCORSの事前通信と本体の2往復。基本一覧はこの待ち時間中も利用可能。
+    const timeout = setTimeout(() => controller.abort(), 16000);
     try {
       const response = await fetch(url, { headers, signal: controller.signal, credentials: "omit", cache: "no-store" });
       if (!response.ok) throw new Error(table + " HTTP " + response.status);

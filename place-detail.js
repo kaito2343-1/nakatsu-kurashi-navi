@@ -55,9 +55,9 @@
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
     const heading = f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo :
-      details.verified ? "掲載情報を確認済み" : "お出かけ前に最新情報をご確認ください。";
-    const date = !f.ownerHours && (f.reviewed || details.verified) && f.updatedAt && f.updatedAt !== "要確認" ?
-      '<time>' + esc(f.updatedAt) + ' 確認</time>' : "";
+      details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt) ? "店舗情報の更新日" : "掲載内容は未確認です。最新情報は公式窓口にご確認ください。";
+    const date = !f.ownerHours && (f.reviewed || (details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt))) && f.updatedAt && f.updatedAt !== "要確認" ?
+      '<time>' + esc(f.updatedAt) + (f.reviewed ? ' 確認' : '') + '</time>' : "";
     const officialNote = !f.ownerHours && f.memo && (f.reviewed || !/候補|追加|現地情報|確認してください。$/.test(f.memo));
     const preset = window.NAKATSU_CATEGORY_PRESETS.slice(2).find(p => window.NAKATSU_MATCHES_PRESET(f,p)) ||
       window.NAKATSU_CATEGORY_PRESETS.find(p => p.key === "飲食店" && window.NAKATSU_MATCHES_PRESET(f,p));

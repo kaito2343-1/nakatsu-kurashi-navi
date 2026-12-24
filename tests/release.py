@@ -64,6 +64,9 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(el('#placeTitle')).to_contain_text('本庁舎')
     el('#placeSheet a[href*="category="]').click()
     expect(el('#resultCount')).to_contain_text('生活')
+    p.goto(base+'shops.html?place=3081')
+    expect(el('#placeSheet')).to_contain_text('掲載内容は未確認')
+    expect(el('#placeSheet')).not_to_contain_text('掲載情報を確認済み')
     p.goto(base+'shops.html?place=6003')
     expect(el('#placeTitle')).to_contain_text('珈琲館')
     assert p.evaluate("""() => {
