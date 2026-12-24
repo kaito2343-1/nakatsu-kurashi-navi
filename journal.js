@@ -13,10 +13,22 @@
   const field = document.querySelector("#eventDay");
   const list = document.querySelector("#dates");
   const today = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
+  const picks = document.querySelectorAll(".day-picks button");
+  function pickDay(button) {
+    const date = new Date(today()+"T00:00:00Z");
+    const offset = Number(button.dataset.offset);
+    date.setUTCDate(date.getUTCDate() + (offset === 6 ? 6-date.getUTCDay() : offset));
+    return date.toISOString().slice(0,10);
+  }
+  picks.forEach(button => button.onclick = () => {
+    field.value = pickDay(button);
+    draw();
+  });
   function draw() {
     field.min = today();
     if (field.value && field.value < field.min) field.value = "";
     const day = field.value || field.min;
+    picks.forEach(button => button.setAttribute("aria-pressed", String(field.value === pickDay(button))));
     list.replaceChildren();
     for (const [start,end,title,venue,source,museum] of events) {
       if (day > end || (field.value && day < start)) continue;

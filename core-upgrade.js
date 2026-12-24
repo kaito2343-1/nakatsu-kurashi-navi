@@ -256,6 +256,10 @@
     });
   };
 
+  document.addEventListener("error", event => {
+    if (event.target.matches?.(".listing-photo img")) event.target.closest("figure").hidden = true;
+  }, true);
+
   window.createCardHtml = function (f) {
     const info = placeInfo(f);
     const { status, hours, address, phone, map } = info;
@@ -265,11 +269,16 @@
     function row(kind, label, value) {
       return value ? '<div><dt aria-label="' + label + '">' + icon(kind) + '</dt><dd>' + safeText(value) + '</dd></div>' : "";
     }
+    const credit = !info.photo && window.nakatsuPhoto?.(f);
+    const src = info.photo || credit?.src;
+    const figure = src ? '<figure class="listing-photo"><a ' + link + '><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
+      safeText(src) + '" alt="' + name + '"></a>' +
+      (credit ? '<figcaption><details><summary>写真の出典</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
     const preview = row("clock", "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
       row("call", "電話", phone);
     const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
     return '<article class="card place-card" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
-      '<div class="place-top"><div class="place-heading">' +
+      figure + '<div class="place-top"><div class="place-heading">' +
         '<div class="place-labels"><span class="card-category">' + safeText(f.category || "その他") + '</span>' +
         '<span class="place-state is-' + status.state + '">' + safeText(stateText) + '</span></div>' +
         '<h3 class="card-title"><a ' + link + '>' + name + '</a></h3></div>' +

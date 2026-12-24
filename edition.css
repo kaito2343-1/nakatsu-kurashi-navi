@@ -1,0 +1,48 @@
+/* Shared palette and controls for the town guide */
+body[data-page]{--pine:#07564d;--ink:#133934;--mist:#e5f4ee}
+html body[data-page] .bottom-nav{background:white!important;border:1px solid #dce7e3!important;box-shadow:0 -3px 20px #113d3512!important}
+html body[data-page] .bottom-nav .bottom-nav-btn{color:#405952!important;background:white!important}
+html body[data-page] .bottom-nav .bottom-nav-btn.is-active{color:white!important;background:var(--pine)!important}
+html body[data-page] .bottom-nav-btn :is(.bottom-nav-icon,.bottom-nav-label){color:inherit!important}
+#homeMain .stories h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.04em;line-height:1.45}
+#homeMain .stories b{border-radius:4px;padding:4px 9px;letter-spacing:.08em}
+#homeMain .stories .cover b{background:#ffce60;color:#303721}
+#homeMain .stories .cover span{font-size:14px}
+#homeMain .j-nav a{padding:9px 0}
+#homeMain .j-nav a:first-child{color:var(--pine)}
+#homeMain .rights{font-size:12px;line-height:1.8;color:#455f59}
+#homeMain .rights summary{cursor:pointer;text-align:right;padding:9px 0}
+#homeMain .rights a{text-decoration:underline}
+#homeMain .j-title h2{color:var(--ink);letter-spacing:.035em}
+#homeMain .j-feature strong{line-height:1.6}
+#homeMain .day-picks{display:flex;gap:8px;margin:12px 0}
+#homeMain .day-picks button{border:1px solid #bfd7cf;border-radius:24px;padding:0 16px;min-height:42px;font:inherit;font-size:14px;background:white;color:var(--pine);cursor:pointer}
+#homeMain .day-picks [aria-pressed=true]{background:var(--pine);color:white}
+#homeMain #dates{gap:10px}
+#homeMain #dates a{background:white;border:1px solid #dfeae5;border-radius:14px;padding:12px}
+#homeMain #dates time{background:#fff4e9;border-top:4px solid #da632d;padding:8px 2px;text-align:center;max-width:72px;overflow-wrap:anywhere;border-radius:6px}
+#homeMain #cityFeed time{color:var(--pine);font-variant-numeric:tabular-nums;font-weight:bold}
+html body[data-page=shops]{background:#f4f8f6!important}
+html body[data-page=shops] .shops-intro{display:block!important;min-height:0!important;height:auto!important;background:none!important;box-shadow:none!important;border:none!important;padding:18px 20px!important;margin:0 auto!important}
+html body[data-page=shops] :is(.shops-intro-art,.shops-intro-copy p,.shops-search-heading,.search-help){display:none!important}
+html body[data-page=shops] #shopsTitle{font-size:24px!important;color:var(--ink)!important;margin:0!important}
+html body[data-page=shops] .shops-search-panel{margin-top:0!important;padding:16px!important;background:white!important}
+html body[data-page=shops] #searchForm{border:2px solid var(--pine)!important;box-shadow:none!important;border-radius:30px!important;min-height:50px!important;padding:3px!important}
+html body[data-page=shops] #keywordInput{font-size:16px!important;min-width:0!important;padding:0 8px!important}
+html body[data-page=shops] :is(#searchBtn,#categoryScroll .cat-btn.active){background:var(--pine)!important;border-radius:30px!important;box-shadow:none!important}
+html body[data-page=shops] .category-block-title{margin:12px 0 4px!important;color:var(--pine)!important}
+html body[data-page=shops] .filter-row{margin-top:10px!important}
+html body[data-page] .place-card .listing-photo{margin:0 0 10px}
+.listing-photo img{width:100%;height:clamp(150px,42vw,210px);object-fit:cover;border-radius:12px;display:block}
+.listing-photo summary{cursor:pointer;text-align:right;font-size:12px;padding:6px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #homeMain :is(.stories,.j-feature) img{transition:transform .32s}
+ #homeMain :is(.stories,.j-feature) a:hover img{transform:scale(1.035)}
+}
+html body[data-page=shops] .shops-intro::before,html body[data-page=shops] .shops-intro::after{display:none!important}
+html body[data-page=shops] #shopsTitle{line-height:1.4!important}
+html body[data-page=shops] .shops-intro-copy{position:static!important;transform:none!important}
+html body[data-page=shops] .shops-results-cta{background:var(--pine)!important}
+html body[data-page=shops] #keywordInput::placeholder{font-size:13px}
+#homeMain .stories a:after{background:linear-gradient(0deg,#041e1af2,transparent 84%)}
+#homeMain .stories .cover div{padding-bottom:22px}

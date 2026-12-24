@@ -15,7 +15,7 @@
 
     "ui-extra.js?v=2",
 
-    "core-upgrade.js?v=8",
+    "core-upgrade.js?v=9",
 
     "design-refresh.js?v=2",
     "phase2-features.js?v=5",
@@ -28,7 +28,8 @@
   const page = document.body.dataset.page;
   if (["home", "shops", "favorites"].includes(page)) {
     STYLES.push("place-detail.css?v=2");
-    SCRIPTS.push("photo-catalog.js?v=1", "place-detail.js?v=2");
+    SCRIPTS.splice(SCRIPTS.indexOf("core-upgrade.js?v=9"), 0, "photo-catalog.js?v=1");
+    SCRIPTS.push("place-detail.js?v=2");
   }
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");
   if (page === "tourism" || page === "business") {
