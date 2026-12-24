@@ -1,6 +1,6 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v22";
+const CACHE = PREFIX + "v23";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html"
 ];
@@ -14,7 +14,7 @@ const assets = [
   "photos/aeon.webp", "photos/cinema.webp", "photos/karaage.webp", "photos/road.webp", "photos/station.webp", "photos/youme.webp",
   "place-detail.js?v=2", "place-detail.css?v=2",
   "style.css?v=9", "design-refresh.css?v=2", "local-app-theme.css?v=6",
-  "journal.css?v=2", "journal.js?v=1", "coffee.webp", "food.webp", "nakatsu-castle-hero.webp", "manifest.webmanifest", "icons/favicon-32.png",
+  "city-news.js?v=1", "journal.css?v=3", "journal.js?v=1", "coffee.webp", "food.webp", "nakatsu-castle-hero.webp", "manifest.webmanifest", "icons/favicon-32.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
