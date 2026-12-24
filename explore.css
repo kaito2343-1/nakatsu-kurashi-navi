@@ -1,0 +1,59 @@
+#main [hidden]{display:none!important}
+#main .hero-search{max-width:none}
+#main h1{display:flex;align-items:center;gap:10px}
+#main h1:before{content:"";width:6px;height:1em;background:#df582a;border-radius:3px}
+#main #categoryScroll{gap:9px;padding-bottom:12px;scroll-snap-type:x proximity}
+#main #categoryScroll button{display:flex;align-items:center;gap:5px;padding:5px 11px 5px 5px;border:1px solid #cce1dd;background:white;border-radius:14px;scroll-snap-align:start}
+#main #categoryScroll button:first-child{padding-left:12px}
+#main #categoryScroll .postcard{width:40px;border-radius:10px}
+#main #categoryScroll button.active{background:#10584e;color:white;border-color:transparent}
+#main #categoryScroll .cat-count{font-variant-numeric:tabular-nums}
+#main .view-tools{display:flex;gap:10px;margin:14px 0}
+#main .view-tools button{border:1px solid #8fb7af;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;font-size:15px;scroll-margin-top:78px}
+#main #showMap{background:#e5f5f0;flex:1.35}
+#main #showMap[aria-expanded=true]{background:var(--sea);color:white}
+#rangeWrap{display:flex;align-items:center;gap:12px;font-weight:600;margin-top:8px}
+#main select{min-width:0;min-height:44px;font:inherit;font-size:16px;padding:6px 9px;background:white;color:var(--deep);border:1px solid #91b6b1;border-radius:9px}
+#mapPanel{padding:0 12px 12px;background:#eff6f4;border-radius:18px;overflow:hidden}
+.map-line,#mapChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+#townMap{height:clamp(245px,41svh,410px);border-radius:12px;isolation:isolate;z-index:0;background:#dcebe9}
+#townMap .spot{display:grid;place-items:center;color:white;font:700 16px system-ui;isolation:isolate}
+#townMap .spot:before{position:absolute;content:"";inset:5px;border-radius:50%;background:#006356;border:2px solid white;box-shadow:0 2px 6px #163b4655;z-index:-1}
+#townMap .grouped:before{inset:1px;background:#163f52}
+#townMap .picked:before{background:#bd4318}
+#townMap .leaflet-control-zoom a{width:40px;height:40px;display:grid;place-items:center;font-size:24px}
+#mapChoice{margin:10px 0}
+#mapSelect{flex:1;width:0}
+#main #mapDetail{background:#0b574e;color:white;border-radius:9px;padding:12px 10px}
+#mapPanel p,#tileNote{font-size:13px;line-height:1.6}
+#mapPanel p a{text-decoration:underline}
+#main #cardList .place-card{--tone:#126459;--tint:#e5f5ee;background:linear-gradient(120deg,var(--tint),white 45%);border:1px solid #d8e6e3;position:relative;overflow:hidden}
+#main #cardList .place-card:is([data-art=chicken],[data-art=ramen],[data-art=meal],[data-art=grill],[data-art=bento],[data-art=sushi],[data-art=burger]){--tone:#94401b;--tint:#fff0d9}
+#main #cardList .place-card:is([data-art=branch],[data-art=hall],[data-art=health],[data-art=medicine],[data-art=parking]){--tone:#225584;--tint:#e6f3ff}
+#main #cardList .place-card:is([data-art=bar],[data-art=coffee],[data-art=inn]){--tone:#744067;--tint:#f9edf7}
+#main #cardList .card-category{color:var(--tone)}
+#main #cardList .postcard-row{grid-template-columns:clamp(94px,28vw,124px) minmax(0,1fr);gap:12px}
+#main #cardList .postcard-row dt{color:var(--tone)}
+#main #cardList .postcard-row dd{overflow-wrap:anywhere}
+#main #cardList .listing-photo{margin:-16px -16px 0;position:relative}
+#main #cardList .listing-photo img{border-radius:0}
+#main #cardList .listing-photo figcaption{padding:0 12px}
+#main .mall-photo{position:absolute;left:0;top:12px;background:#103a45ed;color:white;padding:5px 10px;font-size:13px;border-radius:0 6px 6px 0}
+#main #cardList .place-open{background:var(--tone)!important;border-color:var(--tone)!important}
+@media(max-width:365px){#main .view-tools button{font-size:13px;gap:4px}#main #cardList .postcard-row{grid-template-columns:78px minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+ #mapPanel:not([hidden]){animation:mapIn .22s ease-out}
+ @keyframes mapIn{from{opacity:.5;transform:translateY(-6px)}}
+ #main #categoryScroll button,#main .view-tools button{transition:background .2s,color .2s}
+ #main #cardList .listing-photo a[data-place]{display:block;overflow:hidden}
+ #main #cardList .listing-photo img{transition:transform .35s ease}
+ #main #cardList .listing-photo a:hover img{transform:scale(1.04)}
+}
+
+#townMap .leaflet-tooltip{max-width:200px;white-space:normal;font:600 14px/1.5 system-ui}
+#main #cardList .listing-photo:has(.mall-photo){margin:-4px 0 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px;align-items:center}
+#main #cardList .listing-photo:has(.mall-photo) a[data-place]{grid-row:1/3;border-radius:10px;overflow:hidden}
+#main #cardList .listing-photo:has(.mall-photo) img{height:70px}
+#main #cardList .listing-photo:has(.mall-photo) figcaption{padding:0}
+#main #cardList .listing-photo:has(.mall-photo) summary{text-align:left;padding:4px 0}
+#main #cardList .mall-photo{position:static;color:#405d60;background:none;padding:0}

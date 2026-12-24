@@ -231,7 +231,7 @@
     window.renderCategoryNav();
     window.renderFavOnlyButton();
 
-    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, document.getElementById("reviewOnly")?.checked, p2]);
+    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, state.radius, document.getElementById("pictures")?.getAttribute("aria-pressed"), document.getElementById("reviewOnly")?.checked, p2]);
     if (previousFilters !== filters) {
       limit = Number.isSafeInteger(restored?.limit) && restored.limit >= pageSize
         ? restored.limit : pageSize;

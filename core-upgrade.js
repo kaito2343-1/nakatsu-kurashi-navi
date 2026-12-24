@@ -247,7 +247,10 @@
       .map(word => ({ word, preset: wordPresets.get(word) }));
 
     const reviewedOnly = document.getElementById("reviewOnly")?.checked;
+    const photosOnly = document.getElementById("pictures")?.getAttribute("aria-pressed") === "true";
     const results = facilities.filter(function (facility) {
+      if (photosOnly && !getFacilityImageUrl(facility) && !photoForCard(facility)) return false;
+      if (state.distances && state.radius && state.distances.get(facility.id) > state.radius) return false;
       if (state.distances && !state.distances.has(facility.id)) return false;
       if (reviewedOnly && !facility.reviewed) return false;
       if (state.favoritesOnly && !state.favorites.includes(facility.id)) return false;
@@ -277,6 +280,16 @@
     if (event.target.matches?.(".listing-photo img")) event.target.closest("figure").hidden = true;
   }, true);
 
+  function photoForCard(f) {
+    const exact = window.nakatsuPhoto?.(f);
+    if (exact) return exact;
+    // Use only catalog-confirmed tenants, never infer tenancy from a name or search hit.
+    if (f.dynamicSource || !f.reviewed || !/^https:\/\/(www\.izumi\.jp\/tenpo\/nakatsu\/shop\/|sankoh\.aeonmall\.jp\/shop\/|www\.aena\.co\.jp\/)/.test(f.officialUrl)) return null;
+    const mall = f.address.includes("ゆめタウン中津 ") ? 21 : f.address.includes("イオンモール三光 ") ? 20 : null;
+    const building = mall && facilities.find(item => item.id === mall);
+    const photo = building && window.nakatsuPhoto?.(building);
+    return photo ? {...photo, building:building.name} : null;
+  }
   window.createCardHtml = function (f) {
     const info = placeInfo(f);
     const { status, hours, address, phone, map } = info;
@@ -286,7 +299,7 @@
     function row(kind, label, value) {
       return value ? '<div><dt aria-label="' + label + '">' + icon(kind) + '</dt><dd>' + safeText(value) + '</dd></div>' : "";
     }
-    const credit = !info.photo && window.nakatsuPhoto?.(f);
+    const credit = !info.photo && photoForCard(f);
     const src = info.photo || credit?.src;
     const art = src ? "" : ([
       [/ドラッグ|薬局|薬店/,"medicine"],
@@ -319,14 +332,15 @@
     ].find(([re])=>re.test(f.name+" "+f.category))?.[1] || "street");
     const local = /^(chicken|bento|sushi|grill|bar|meal|burger|barber|wash|car|gas|medicine|inn|parking|street|river)$/.test(art);
     const figure = src ? '<figure class="listing-photo"><a ' + link + '><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
-      safeText(src) + '" alt="' + name + '"></a>' +
+      safeText(src) + '" alt="' + (credit?.building ? safeText(credit.building)+'の外観' : name) + '"></a>' +
+      (credit?.building ? '<span class="mall-photo">入居施設　'+safeText(credit.building)+'</span>' : '') +
       (credit ? '<figcaption><details><summary>写真の出典</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
     const km = state.distances?.get(f.id);
     const proximity = km === undefined ? "" : row("pin","直線距離","現在地から約" + (km < 1 ? Math.max(10, Math.round(km*100)*10) + "m" : km.toFixed(1) + "km"));
     const preview = proximity + row("clock", "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
       row("call", "電話", phone);
     const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
-    return '<article class="card place-card" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
+    return '<article class="card place-card" data-art="' + (art || "photo") + '" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
       figure + '<div class="place-top"><div class="place-heading">' +
         '<div class="place-labels"><span class="card-category">' + safeText(f.category || "その他") + '</span>' +
         '<span class="place-state is-' + status.state + '">' + safeText(stateText) + '</span></div>' +
@@ -364,11 +378,15 @@
     }
     let html = "";
 
+    const pictures = {"飲食店":"meal","居酒屋":"bar","ラーメン":"ramen","カフェ":"coffee","病院":"health","薬局":"medicine","駐車場":"parking","スーパー":"market","買い物":"street","観光":"castle","生活":"branch"};
     navCounts.forEach(function (preset) {
+      const art = pictures[preset.key];
+      const local = ["meal","bar","medicine","parking","street"].includes(art);
       const count = preset.count;
       const active = state.category === preset.key ? "active" : "";
 
       html += '<button class="cat-btn ' + active + '" aria-pressed="' + Boolean(active) + '" type="button" data-category="' + safeText(preset.key) + '">' +
+        (art && document.getElementById("showMap") ? '<i aria-hidden="true" class="postcard '+(local?'local ':'')+'art-'+art+'"></i>' : '') +
         safeText(preset.label) +
         ' <span class="cat-count">(' + count + ')</span>' +
       '</button>';

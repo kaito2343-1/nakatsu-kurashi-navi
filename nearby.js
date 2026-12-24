@@ -3,6 +3,9 @@
   const button = document.querySelector('#nearby');
   const memo = document.querySelector('#nearNote');
   if (!button || !memo) return;
+  const radius = document.getElementById('rangeKm');
+  const panel = document.getElementById('rangeWrap');
+  radius?.addEventListener('change', () => { state.radius = Number(radius.value); window.render(); });
   let sequence = 0;
   const radians = angle => angle * Math.PI / 180;
   function distance(a, b) {
@@ -15,6 +18,8 @@
   function reset(message = '') {
     ++sequence;
     delete state.distances;
+    delete state.radius;
+    if (panel) { panel.hidden = true; radius.value = ''; }
     button.disabled = false;
     button.setAttribute('aria-pressed','false');
     button.textContent = label;
@@ -37,7 +42,8 @@
       navigator.geolocation.getCurrentPosition(({coords}) => {
         if (id !== sequence) return;
         const located = facilities.filter(f => f.point);
-        if (!located.length || !Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) return fail();
+        if (!located.length || !Number.isFinite(coords.latitude) || Math.abs(coords.latitude)>90 || Math.abs(coords.longitude)>180 || !Number.isFinite(coords.longitude)) return fail();
+        if (panel) panel.hidden = false;
         state.distances = new Map(located.map(f => [f.id, distance(coords,f.point)]));
         button.disabled = false;
         button.setAttribute('aria-pressed','true');

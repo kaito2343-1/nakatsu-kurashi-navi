@@ -60,6 +60,8 @@
 
   function getConditions() {
     var conditions = [];
+    if ($("#pictures")?.getAttribute("aria-pressed")==="true") conditions.push({text:"写真あり",type:"extra"});
+    if ($("#rangeKm")?.value) conditions.push({text:$("#rangeKm").selectedOptions[0].textContent,type:"extra"});
     if ($("#reviewOnly")?.checked) conditions.push({text:"確認日あり", type:"extra"});
     if ($("#nearby")?.getAttribute("aria-pressed")==="true") conditions.push({text:"近い順", type:"extra"});
     var input = $("#keywordInput");
@@ -160,6 +162,8 @@
   }
 
   function reduceOne() {
+    if ($("#rangeKm")?.value) { const r=$("#rangeKm"); r.value=""; r.dispatchEvent(new Event("change",{bubbles:true})); return; }
+    if ($("#pictures")?.getAttribute("aria-pressed")==="true") return $("#pictures").click();
     if ($("#nearby")?.getAttribute("aria-pressed")==="true") return $("#nearby").click();
     if ($("#reviewOnly")?.checked) return $("#reviewOnly").click();
     var openNow = $("#openNowToggle");

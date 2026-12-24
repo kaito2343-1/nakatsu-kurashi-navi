@@ -1,0 +1,138 @@
+// Leaflet 1.9.4 is loaded on request. Only public listing points reach this map.
+(() => {
+  const el = id => document.getElementById(id);
+  const panel = el('mapPanel'), toggle = el('showMap'), photos = el('pictures');
+  const canvas = el('townMap'), picker = el('mapSelect'), detail = el('mapDetail');
+  const note = el('tileNote'), fit = el('fitAll');
+  let rows = [], map, pins, library, active, previous, timer;
+  const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function load(file) {
+    return new Promise((resolve,reject) => {
+      const css = file.endsWith('css');
+      const tag = document.createElement(css ? 'link' : 'script');
+      if (css) {tag.rel='stylesheet';tag.href=file;} else tag.src=file;
+      tag.onload = resolve;
+      tag.onerror = () => { tag.remove(); reject(); };
+      document.head.append(tag);
+    });
+  }
+  function choose(row, focus) {
+    active = row;
+    picker.value = String(row.id);
+    detail.href = nakatsuPlace.url(row);
+    detail.dataset.place = row.id;
+    detail.setAttribute('aria-label',row.name+'の詳細を見る');
+    if (focus && map && !canvas.hidden) map.setView(row.point,17,{animate:false});
+    draw();
+  }
+  function draw() {
+    if (!map || panel.hidden || canvas.hidden || !map.getZoom()) return;
+    pins.clearLayers();
+    const groups = [];
+    for (const row of rows) {
+      const xy = map.latLngToLayerPoint(row.point);
+      const group = groups.find(g=>g.xy.distanceTo(xy)<43);
+      if (group) group.members.push(row);
+      else groups.push({xy,members:[row]});
+    }
+    for (const {members} of groups) {
+      const many=members.length>1, row=members[0], selected=members.includes(active);
+      const label=many ? members.length+'件を拡大' : row.name;
+      const icon=L.divIcon({className:'spot'+(many?' grouped':'')+(selected?' picked':''),
+        html:many?String(members.length):'●',iconSize:[40,40],iconAnchor:[20,20]});
+      const marker=L.marker(row.point,{icon,title:label,keyboard:true,zIndexOffset:selected?500:0}).addTo(pins);
+      marker.getElement().setAttribute('aria-label',label);
+      if (!many) {
+        const text=document.createElement('span');
+        text.textContent=row.name;
+        marker.bindTooltip(text,{direction:'top',offset:[0,-15]});
+      }
+      marker.on('click',()=>{
+        if(many && map.getZoom()<18) {
+          map.setView(row.point,Math.min(18,map.getZoom()+2),{animate:false});
+        } else {
+          choose(row,false);
+          detail.focus({preventScroll:true});
+        }
+      });
+    }
+  }
+  function fitResults() {
+    if (!map || !rows.length || panel.hidden || canvas.hidden) return;
+    map.invalidateSize({pan:false});
+    map.fitBounds(rows.map(f=>[f.point.lat,f.point.lng]),{maxZoom:16,padding:[35,35],animate:false});
+    draw();
+  }
+  async function display(){
+    if (!rows.length || panel.hidden) return;
+    note.textContent='地図を読み込み中…';
+    if(!library) library=Promise.all(['css','js'].map(ext=>load('vendor/leaflet/leaflet.'+ext)));
+    try { await library; }
+    catch {
+      library=null;
+      canvas.hidden=fit.hidden=true;
+      note.textContent='地図を読み込めません。下の一覧から施設を選べます。';
+      return;
+    }
+    if (panel.hidden || !rows.length) return;
+    note.textContent='';
+    if (!map) {
+      map=L.map(canvas,{scrollWheelZoom:false,attributionControl:false,zoomAnimation:motion,
+        fadeAnimation:motion,markerZoomAnimation:motion,minZoom:9,maxZoom:18,
+        maxBounds:[[33.25,130.85],[33.75,131.5]]});
+      pins=L.layerGroup().addTo(map);
+      const tiles=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
+        {maxZoom:18,referrerPolicy:'no-referrer',updateWhenIdle:true,keepBuffer:1});
+      tiles.on('loading',()=>{note.textContent='背景地図を読み込み中…';});
+      tiles.on('load',()=>{if(note.textContent.endsWith('中…'))note.textContent='';});
+      tiles.on('tileerror',()=>{note.textContent='背景地図を一部取得できません。施設名からも選べます。';});
+      tiles.addTo(map);
+      map.whenReady(()=>map.on('zoomend',draw));
+      new ResizeObserver(()=>{if(!panel.hidden)map.invalidateSize();}).observe(canvas);
+    }
+    fitResults();
+  }
+  function refresh(force=false) {
+    const next=getFilteredFacilities().filter(f=>f.point && Number.isFinite(f.point.lat) && Number.isFinite(f.point.lng));
+    toggle.querySelector('span').textContent=(panel.hidden?'地図で探す':'地図を閉じる')+' '+next.length+'件';
+    if(panel.hidden)return;
+    const key=next.map(f=>f.id).join(',');
+    if(!force && key===previous)return;
+    previous=key;
+    rows=next;
+    clearTimeout(timer);
+    canvas.hidden=fit.hidden=el('mapChoice').hidden=!rows.length;
+    note.textContent='';
+    el('mapTotal').textContent=rows.length?'地図に表示できる施設 '+rows.length+'件':'この条件で位置を確認できる施設はありません。';
+    picker.replaceChildren(...rows.map(row=>new Option(row.name,row.id)));
+    if (!rows.length) return;
+    choose(rows[0],false);
+    timer=setTimeout(display,force?0:220);
+  }
+  picker.onchange=()=>choose(rows[picker.selectedIndex],true);
+  fit.onclick=fitResults;
+  toggle.onclick=()=>{
+    panel.hidden=!panel.hidden;
+    try {
+      const u=new URL(location.href);
+      if(panel.hidden) u.searchParams.delete('map');
+      else u.searchParams.set('map','1');
+      history.replaceState(history.state,'',u);
+    } catch { /* Map is usable even if history is blocked. */ }
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+    refresh(true);
+    if(!panel.hidden)toggle.scrollIntoView({block:'start',behavior:motion?'smooth':'instant'});
+  };
+  photos.onclick=()=>{
+    photos.setAttribute('aria-pressed',String(photos.getAttribute('aria-pressed')!=='true'));
+    window.render();
+  };
+  el('resetBtn').addEventListener('click',()=>photos.setAttribute('aria-pressed','false'),true);
+  document.addEventListener('nakatsu:rendered',()=>refresh());
+  document.addEventListener('nakatsu:app-ready',()=>{
+    photos.disabled=toggle.disabled=false;
+    refresh();
+    const params = new URLSearchParams(location.search);
+    if (params.get('map')==='1' && !params.has('place')) toggle.click();
+  },{once:true});
+})();
