@@ -75,7 +75,22 @@
     }));
   }
 
-  function start() {
+  async function start() {
+    if (SCRIPTS[0] === "catalog.js?v=9" && typeof DecompressionStream === "function") {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      try {
+        const res = await fetch(BASE+"listings.bin?v=1", {signal:ctrl.signal});
+        if (!res.ok) throw Error("catalog");
+        const rows = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
+        if (!Array.isArray(rows) || !rows.length) throw Error("empty");
+        window.nakatsuReadyRows = rows;
+        await loadScripts(["catalog-runtime.js?v=1"]);
+        if (typeof facilities !== "undefined") SCRIPTS.shift();
+        delete window.nakatsuReadyRows;
+      } catch { /* Use the complete catalog when offline or unsupported. */ }
+      finally { clearTimeout(timer); }
+    }
     loadScripts(SCRIPTS).then(function () {
       document.dispatchEvent(new CustomEvent("nakatsu:app-ready"));
     });
