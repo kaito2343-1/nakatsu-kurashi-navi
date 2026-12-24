@@ -32,19 +32,20 @@
     if (used.size) root.replaceChildren(sections);
   }
   async function update(){
-    for(const url of [remote,'city-news.json']){
+    let latest=false;
+    await Promise.all([remote,'city-news.json'].map(async url=>{
       const ctrl=new AbortController();
-      const timer=setTimeout(()=>ctrl.abort(),6000);
+      const timer=setTimeout(()=>ctrl.abort(),30000);
       try {
         const result=await fetch(url,{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'});
-        if(!result.ok) continue;
+        if(!result.ok) return;
         const data=await result.json();
-        if(!['news','city','events','tourism'].every(k=>Array.isArray(data[k]) && data[k].some(valid))) continue;
+        if(!['news','city','events','tourism'].every(k=>Array.isArray(data[k]) && data[k].some(valid)) || latest) return;
         render(data);
-        break;
+        if(url===remote) latest=true;
       } catch { /* Retain the official source link on failure. */ }
       finally { clearTimeout(timer); }
-    }
+    }));
   }
   update();
 })();
