@@ -2,6 +2,7 @@
   // 中津市観光課の月別案内。開催期間と施設の営業日は区別する。
   const dec = "2026110500030", jan = "2026121400015";
   const events = [
+    ["2026-12-12", "2027-01-03", "クリスマスイルミネーション", "八面山四季の丘公園・18〜21時", "2026111600098"],
     ["", "2026-12-25", "周防灘に潜む謎を追え！", "周防灘周辺の７市町", dec],
     ["2026-11-21", "2027-01-11", "渡邊雲僲展", "中津市歴史博物館", dec, true],
     ["2027-01-10", "2027-01-10", "新春山国", "コアやまくにタウンホール", jan],
@@ -14,39 +15,64 @@
   const list = document.querySelector("#dates");
   const today = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
   const picks = document.querySelectorAll(".day-picks button");
-  function pickDay(button) {
-    const date = new Date(today()+"T00:00:00Z");
-    const offset = Number(button.dataset.offset);
-    date.setUTCDate(date.getUTCDate() + (offset === 6 ? 6-date.getUTCDay() : offset));
-    return date.toISOString().slice(0,10);
+  let mode = "0";
+  const shifted = (iso,n) => new Date(Date.parse(iso+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
+  const short = iso => iso.slice(5).replace("-","/");
+  function days() {
+    const now = today();
+    if (mode === "weekend") {
+      const dow = new Date(now+"T00:00:00Z").getUTCDay();
+      return dow === 0 ? [now] : [shifted(now,6-dow),shifted(now,7-dow)];
+    }
+    if (mode === "all") return [];
+    if (mode === "date") return [field.value];
+    return [shifted(now,Number(mode))];
   }
-  picks.forEach(button => button.onclick = () => {
-    field.value = pickDay(button);
-    draw();
-  });
   function draw() {
-    field.min = today();
-    if (field.value && field.value < field.min) field.value = "";
-    const day = field.value || field.min;
-    picks.forEach(button => button.setAttribute("aria-pressed", String(field.value === pickDay(button))));
+    const now = today();
+    field.min = now;
+    if (mode === "date" && (!field.value || field.value < now)) mode="0";
+    const selected = days();
+    if (mode !== "date") field.value = selected.length === 1 ? selected[0] : "";
+    const local = document.querySelector("#localDay");
+    local.dateTime = selected[0] || now;
+    local.textContent = selected.length ? selected.map(day => short(day)+"（"+"日月火水木金土"[new Date(day).getUTCDay()]+"）").join("・") : "本日以降";
+    picks.forEach(b => b.setAttribute("aria-pressed",String(mode === (b.dataset.offset || "all"))));
     list.replaceChildren();
+    const rows = [];
     for (const [start,end,title,venue,source,museum] of events) {
-      if (day > end || (field.value && day < start)) continue;
-      if (museum && field.value) {
-        const date = new Date(day+"T12:00:00Z");
-        if (window.nakatsuHours?.evaluate({hours:"",closed:"",calendar:{hours:"",closed:"",rule:"museumMonday"}},date)?.state === "closed") continue;
-      }
+      if (now > end) continue;
+      const matching = selected.filter(day => {
+        if (day < start || day > end) return false;
+        if (!museum) return true;
+        const rule = {hours:"",closed:"",calendar:{hours:"",closed:"",rule:"museumMonday"}};
+        return window.nakatsuHours?.evaluate(rule,new Date(day+"T12:00:00Z"))?.state !== "closed";
+      });
+      if (selected.length && !matching.length) continue;
       const link = document.createElement("a");
       link.href = "https://www.city-nakatsu.jp/doc/" + source + "/";
-      const label = d => d.slice(5).replace("-","/");
-      const period = start === end ? label(end) : (start > field.min ? label(start) : "") + "〜" + label(end);
-      link.innerHTML = '<time>'+period+'</time><span>'+title+'<small>'+venue+'</small></span>';
-      list.append(link);
+      const time = document.createElement("time");
+      time.dateTime = end;
+      time.textContent = selected.length > 1 ? matching.map(short).join("・") :
+        (start === end ? short(end) : (start > now ? short(start) : "") + "〜" + short(end));
+      const name=document.createElement("span"), place=document.createElement("small");
+      name.textContent=title;
+      place.textContent=venue;
+      name.append(place);
+      link.append(time,name);
+      rows.push(link);
     }
-    if (!list.children.length) list.textContent = "該当する掲載イベントはありません。市のイベント情報もご覧ください。";
+    if (rows.length > 3 && mode !== "all") {
+      const more=document.createElement("details"), summary=document.createElement("summary");
+      summary.textContent = "ほか"+(rows.length-3)+"件を見る";
+      more.append(summary,...rows.splice(3));
+      rows.push(more);
+    }
+    list.append(...rows);
+    if (!rows.length) list.textContent = "この日程の掲載はありません。市の案内もご覧ください。";
   }
-  field.addEventListener("change",draw);
-  document.querySelector("#allDates").onclick = () => { field.value = ""; draw(); };
+  field.addEventListener("change", () => { mode="date"; draw(); });
+  picks.forEach(button => button.onclick=()=>{ mode=button.dataset.offset || "all"; draw(); });
   document.addEventListener("nakatsu:app-ready",draw);
   window.addEventListener("pageshow",draw);
   document.addEventListener("visibilitychange",draw);
@@ -130,4 +156,43 @@
     }
   },{rootMargin:'100px'});
   images.forEach(img=>observer.observe(img));
+})();
+
+(() => {
+  const grid = document.querySelector('#homeFeaturedGrid');
+  function fill() {
+    if (typeof facilities === 'undefined' || !window.nakatsuCategoryCounts) return;
+    const rail = document.querySelector('#homeCategoryRail');
+    rail.replaceChildren(...window.nakatsuCategoryCounts(facilities).map(c => {
+      const a=document.createElement('a'), count=document.createElement('small');
+      a.href=c.key==='all'?'shops.html':'shops.html?category='+encodeURIComponent(c.key);
+      a.textContent=c.label;
+      count.textContent=c.count+'件';
+      a.append(count);
+      return a;
+    }));
+    grid.replaceChildren(...[22,16,605,2084].map(id=>{
+      const f=facilities.find(f=>f.id===id);
+      if (!f) return '';
+      const a=document.createElement('a'), button=document.createElement('button'), cell=document.createElement('div');
+      a.textContent=f.name;
+      a.href='shops.html?place='+id;
+      a.dataset.place=id;
+      a.className='nk-place-link';
+      button.dataset.favoriteId=id;
+      button.setAttribute('aria-label', f.name+'をお気に入りに追加・解除');
+      function paint(){
+        const on=state.favorites.includes(id);
+        button.setAttribute('aria-pressed', String(on));
+        button.textContent=on?'★':'☆';
+      }
+      button.onclick=()=>{ toggleFavorite(id); paint(); };
+      paint();
+      cell.append(a,button);
+      return cell;
+    }));
+  }
+  for (const event of ['nakatsu:app-ready','nakatsu:facilities-updated']) document.addEventListener(event,fill);
+  window.addEventListener('storage',()=>{ if(typeof loadFavorites==='function') loadFavorites(); fill(); });
+  window.addEventListener('pageshow',e=>{if(e.persisted) fill();});
 })();

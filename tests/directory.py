@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright, expect
 from public_site import Handler, Server
 root = Path(__file__).resolve().parents[1]
 urls = [n.text for n in ElementTree.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==89
+assert len(urls)==len(set(urls))==94
 names = json.loads((root/'catalog-names.json').read_text())
-assert len(list((root/'places').glob('[0-9]*.html'))) == 83
+assert len(list((root/'places').glob('[0-9]*.html'))) == 84
 for i in [4059,4062,4065,4066,4067,4068]:
     html=(root/f'places/{i}.html').read_text()
     assert '候補' not in html and 'tel:0979-' in html
@@ -25,7 +25,7 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as p:
     page=b.new_page(service_workers='block')
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     page.goto(base)
-    page.locator('a[href="places/"]').click()
+    page.locator('main a[href="places/"]').click()
     expect(page.locator('li a')).to_have_count(len(names))
     page.locator('a[href="6002.html"]').click()
     for w in (320,390,768,1280):

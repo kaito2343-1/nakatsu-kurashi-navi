@@ -1,0 +1,43 @@
+:root{--sea:#006c63;--deep:#123b45;--muted:#50686e;--line:#dce5e3;--accent:#dd5129;--paper:#fff;--pale:#eff7f4}
+html{scroll-padding-top:14px;-webkit-text-size-adjust:100%}
+body[data-page]{margin:0!important;padding:0 0 calc(82px + env(safe-area-inset-bottom))!important;background:#fff!important;color:var(--deep);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;overflow-wrap:anywhere}
+body[data-page] *{box-sizing:border-box}
+body[data-page] :is(input,button,summary){font-family:inherit}
+body[data-page] :where(button,summary,a){cursor:pointer;touch-action:manipulation}
+body[data-page] :focus-visible{outline:3px solid #b53f16!important;outline-offset:3px}
+body[data-page] [hidden]{display:none!important}
+.mast{position:relative;z-index:60;background:#fff;border-bottom:1px solid var(--line);width:100%}
+.mast-inner,.mast nav,.mast a,.town-menu summary,#bottomNav,#bottomNav a{display:flex;align-items:center}
+.mast-inner{max-width:1160px;padding:0 20px;margin:auto;min-height:76px;gap:26px}
+.mast a,.mast summary,#bottomNav a{font-size:15px;font-weight:700;color:var(--deep);text-decoration:none;line-height:1.4;gap:5px;min-height:44px;justify-content:center;white-space:nowrap}
+.mast a:hover,.mast a[aria-current],.town-menu[open] summary{color:var(--sea);text-decoration:underline;text-underline-offset:6px}
+.mast .signature{margin-right:auto;gap:8px}
+.signature strong{font-weight:850;font-size:23px;letter-spacing:.02em}
+.mast-inner>nav{gap:24px}
+.mast .save-link{color:var(--sea)}
+.town-menu{position:relative}
+.town-menu summary{list-style:none;min-width:44px;flex-direction:column;gap:1px;font-size:11px}
+.town-menu summary::-webkit-details-marker{display:none}
+.town-menu nav{position:absolute;right:0;top:calc(100% + 6px);padding:8px;background:white;box-shadow:0 10px 32px #15343226;border:1px solid var(--line);width:min(362px,92vw);display:grid;grid-template-columns:1fr 1fr;max-height:70vh;overflow:auto;border-radius:12px}
+.town-menu nav a{white-space:normal;text-align:center;padding:8px 4px}
+.town-menu nav a:hover{background:var(--pale)}
+#bottomNav{position:fixed;z-index:50;bottom:0;inset-inline:0;background:#fffffff7;border-top:1px solid #d3dfdf;padding:4px 0 calc(4px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px #0b3e420a}
+#bottomNav a{flex:1;min-width:0;flex-direction:column;gap:2px;font-size:12px;min-height:53px;color:#4b6169}
+#bottomNav a[aria-current]{color:var(--sea)}
+#bottomNav a[aria-current] svg{fill:#cdeee6}
+#bottomNav a:hover{background:var(--pale)}
+@media(min-width:961px){#bottomNav{display:none}body[data-page]{padding-bottom:12px!important}}
+@media(max-width:960px){.mast-inner>nav{display:none}.mast-inner{gap:12px;padding:0 14px;min-height:64px}.save-link span{display:none}.mast .save-link{width:44px}.signature strong{font-size:20px}.signature svg{width:40px}.mast .signature{gap:5px}}
+@media(max-width:360px){.mast-inner{gap:4px;padding:0 9px}.signature strong{font-size:18px}.signature svg{width:34px}}
+.skip-town,.visually-hidden{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.skip-town:focus{clip-path:none;width:auto;height:auto;z-index:100;background:#fff;padding:12px}
+body[data-page] .app{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;background:none!important}
+body[data-page] :is(.guide-main,.site-footer){max-width:960px!important;margin-inline:auto!important}
+body[data-page] .site-footer{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+.site-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.site-footer a{color:var(--sea);padding:10px 0}
+body[data-page] .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:95px;width:max-content;max-width:94%;background:var(--deep);color:white;z-index:101;padding:10px 15px;border-radius:8px;opacity:0;pointer-events:none}
+body[data-page] .toast.show{opacity:1}
+body[data-page] #dynamicFacilitiesStatus{font-size:14px;color:var(--muted);padding:10px;line-height:1.6}
+#dynamicFacilitiesStatus button{background:white;color:var(--sea);border:1px solid;border-radius:8px;min-height:44px;margin-left:8px;padding:5px 10px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{transition:none!important;animation:none!important}}

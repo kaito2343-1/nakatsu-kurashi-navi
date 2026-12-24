@@ -104,7 +104,7 @@
     targets.forEach(function (textNode) {
       var span = document.createElement("span");
       span.style.display = "contents";
-      span.innerHTML = textNode.nodeValue.replace(EMOJI_RE, function (m) {
+      span.innerHTML = textNode.nodeValue.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replace(EMOJI_RE, function (m) {
         return svg(MAP[m]);
       });
       textNode.parentNode.replaceChild(span, textNode);

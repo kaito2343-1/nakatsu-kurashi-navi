@@ -10,3 +10,6 @@
 | photos/road.webp | Sanjo・2024年6月2日 | [道の駅やまくに](https://commons.wikimedia.org/wiki/File:Michinoeki_Yamakuni_Oita_2024.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | photos/karaage.webp | Mti・2013年8月31日 | [中津からあげ（紹介店舗を特定した写真ではありません）](https://commons.wikimedia.org/wiki/File:Nakatsu_Karaage.JPG) / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | photos/station.webp | そらみみ・2017年4月30日 | [JR中津駅北口](https://commons.wikimedia.org/wiki/File:Nakatsu_Station_20170430-3.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| castle.webp・castle-small.webp | ほっきー・2022年5月22日 | [中津城天守](https://commons.wikimedia.org/wiki/File:中津城天守.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+2026年12月24日に中津城天守の原版と利用条件を確認し、幅960pxと640pxに縮小・WebP化。表示時にトリミング。旧城写真と汎用カフェ写真は新しいトップ・詳細で使用しない。

@@ -38,7 +38,7 @@
 
   function normalizeText(value) {
     return String(value || "").normalize("NFKC").toLowerCase()
-      .replace(/溪/g, "渓").replace(/澤/g, "沢").replace(/唐揚げ?/g, "からあげ")
+      .replace(/溪/g, "渓").replace(/澤/g, "沢").replace(/(?:唐|から)揚げ?|唐あげ/g, "からあげ")
       .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
   }
 
@@ -201,6 +201,8 @@
     if (window.nakatsuShopUpdates?.status(facility) === "臨時休業") {
       return { state: "closed", label: "臨時休業" };
     }
+    if (facility.id && !facility.reviewed && !facility.ownerHours &&
+        !(facility.dynamicSource && facility.verified) && (facility.sourceMemo || facility.updatedAt)) return unknown;
     const hours = String(facility.hours || "").normalize("NFKC").trim();
     const closed = String(facility.closed || "").normalize("NFKC");
     const now = new Date(at + 9 * 3600000);
@@ -240,10 +242,13 @@
     if (typeof facilities === "undefined" || !Array.isArray(facilities)) return [];
 
     const preset = getPresetByKey(state.category);
-    const terms = normalizeText(state.keyword).split(/\s+/).filter(Boolean)
+    const terms = normalizeText(state.keyword.slice(0, 120)).split(/\s+/).filter(Boolean)
       .map(word => ({ word, preset: wordPresets.get(word) }));
 
-    return facilities.filter(function (facility) {
+    const reviewedOnly = document.getElementById("reviewOnly")?.checked;
+    const results = facilities.filter(function (facility) {
+      if (state.distances && !state.distances.has(facility.id)) return false;
+      if (reviewedOnly && !facility.reviewed) return false;
       if (state.favoritesOnly && !state.favorites.includes(facility.id)) return false;
       if (!matchesPreset(facility, preset) || !matchesWords(facility, terms)) return false;
 
@@ -254,6 +259,17 @@
 
       return true;
     });
+    if (state.distances) return results.sort((a,b) => state.distances.get(a.id)-state.distances.get(b.id));
+    if (terms.length) {
+      const rank = f => {
+        const name = normalizeText(f.name);
+        return (name === terms.map(t=>t.word).join(" ") ? 100 : 0) +
+          terms.reduce((score,t)=>score+Number(name.includes(t.word))*5,0) + Number(!!f.reviewed);
+      };
+      const scores = new Map(results.map(f => [f, rank(f)]));
+      results.sort((a,b) => scores.get(b)-scores.get(a));
+    }
+    return results;
   };
 
   document.addEventListener("error", event => {
@@ -274,7 +290,9 @@
     const figure = src ? '<figure class="listing-photo"><a ' + link + '><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
       safeText(src) + '" alt="' + name + '"></a>' +
       (credit ? '<figcaption><details><summary>写真の出典</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
-    const preview = row("clock", "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
+    const km = state.distances?.get(f.id);
+    const proximity = km === undefined ? "" : row("pin","直線距離","現在地から約" + (km < 1 ? Math.max(10, Math.round(km*100)*10) + "m" : km.toFixed(1) + "km"));
+    const preview = proximity + row("clock", "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
       row("call", "電話", phone);
     const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
     return '<article class="card place-card" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
@@ -318,16 +336,18 @@
       const active = state.category === preset.key ? "active" : "";
 
       html += '<button class="cat-btn ' + active + '" aria-pressed="' + Boolean(active) + '" type="button" data-category="' + safeText(preset.key) + '">' +
-        safeText(preset.icon + " " + preset.label) +
+        safeText(preset.label) +
         ' <span class="cat-count">(' + count + ')</span>' +
       '</button>';
     });
 
     if (nav.dataset.markup === html) return;
+    const focused = nav.contains(document.activeElement);
     const previousLeft = nav.scrollLeft;
     nav.dataset.markup = html;
     nav.innerHTML = html;
     nav.scrollLeft = previousLeft;
+    if (focused) nav.querySelector("[aria-pressed=true]")?.focus({preventScroll:true});
 
     nav.querySelectorAll(".cat-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -344,7 +364,7 @@
     const active = state.favoritesOnly;
     btn.setAttribute("aria-pressed", String(active));
     btn.classList.toggle("active", active);
-    btn.textContent = active ? "⭐ お気に入り表示中" : "⭐ お気に入りだけ表示";
+    btn.textContent = active ? "お気に入り表示中" : "お気に入りのみ";
   };
 
   window.render = function () {
@@ -402,7 +422,14 @@
     state.keyword = (saved?.keyword ?? params.get("q") ?? "").trim();
     state.openNowOnly = !isFavoritesPage && (saved?.openNowOnly ?? (params.get("open") === "1"));
     state.favoritesOnly = isFavoritesPage || saved?.favoritesOnly === true;
+    state.keyword = state.keyword.slice(0,120);
     if (keywordInput) keywordInput.value = state.keyword;
+    const review = document.getElementById("reviewOnly");
+    if (review) {
+      review.checked = saved?.reviewed ?? (params.get("reviewed") === "1");
+      review.onchange = () => window.render();
+      resetBtn.addEventListener("click", () => { review.checked = false; }, true);
+    }
     if (openNowToggle) openNowToggle.checked = state.openNowOnly;
 
     // 定番の検索例は他のカテゴリを見ている途中でも単独で機能させる。
@@ -412,13 +439,17 @@
         state.favoritesOnly = false;
         state.openNowOnly = false;
         if (openNowToggle) openNowToggle.checked = false;
+        resetBtn?.click();
+        state.keyword = button.dataset.quickSearch;
+        keywordInput.value = state.keyword;
+        window.render();
       }, { capture: true });
     });
 
     if (searchForm) {
       searchForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        state.keyword = keywordInput ? keywordInput.value.trim() : "";
+        state.keyword = keywordInput ? keywordInput.value.slice(0,120).trim() : "";
         window.render();
       });
     }

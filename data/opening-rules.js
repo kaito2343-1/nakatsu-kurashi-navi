@@ -158,7 +158,11 @@
       case "newYear":
         return key === 101 ? closed() : null;
       case "last30": {
-        const [from, to] = place.hours.split("〜").map(s => Number(s.split(":")[0]) * 60);
+        const [from, to] = place.hours.split("〜").map(s => {
+          const [h, m] = s.split(":").map(Number);
+          return h * 60 + m;
+        });
+        if (!Number.isFinite(from + to) || from >= to) return unknown;
         return between(to - 30, to) ? final : during(from, to);
       }
       case "kitaro": {

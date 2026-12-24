@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const photos = Object.freeze({
+  "22": {"src": "castle.webp", "title": "中津城天守", "name": "中津城（奥平家歴史資料館）", "author": "ほっきー", "date": "2022年5月22日", "source": "https://commons.wikimedia.org/wiki/File:中津城天守.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"},
   "21": {
     "src": "photos/youme.webp",
     "title": "ゆめタウン中津",

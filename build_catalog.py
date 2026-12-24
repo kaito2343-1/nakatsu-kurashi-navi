@@ -28,6 +28,7 @@ SOURCES = [
     "museum-hours.js",
     "restaurant-hours.js",
     "data/local-reviews.js",
+    "data/review-20261224.js",
     "data/opening-rules.js",
 ]
 

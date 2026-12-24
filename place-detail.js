@@ -50,8 +50,8 @@
     const details = info(f);
     const { phoneOnly, hours, closed, phone, address, tel, map, liveText, status, notes } = details;
     const credited = !details.photo && window.nakatsuPhoto?.(f);
-    const image = details.photo || credited?.src || (f.id === 22 ? "nakatsu-castle-hero.webp" : "");
-    const links = outbound(f.officialUrl, "公式情報") + outbound(getInstagramUrl(f), "Instagram");
+    const image = details.photo || credited?.src || "";
+    const links = outbound(f.officialUrl, f.directoryLink ? "公式サイト・店舗検索" : "公式情報") + outbound(getInstagramUrl(f), "Instagram");
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
     const heading = f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo :
@@ -59,6 +59,10 @@
     const date = !f.ownerHours && (f.reviewed || details.verified) && f.updatedAt && f.updatedAt !== "要確認" ?
       '<time>' + esc(f.updatedAt) + ' 確認</time>' : "";
     const officialNote = !f.ownerHours && f.memo && (f.reviewed || !/候補|追加|現地情報|確認してください。$/.test(f.memo));
+    const preset = window.NAKATSU_CATEGORY_PRESETS.slice(2).find(p => window.NAKATSU_MATCHES_PRESET(f,p)) ||
+      window.NAKATSU_CATEGORY_PRESETS.find(p => p.key === "飲食店" && window.NAKATSU_MATCHES_PRESET(f,p));
+    const more = preset && !phoneOnly ? '<a href="shops.html?category=' + encodeURIComponent(preset.key) + '">' + esc(preset.label) + 'をもっと見る</a>' : "";
+    const nearby = f.point ? '<p>位置情報は<a href="' + esc(f.point.source) + '" target="_blank" rel="noopener noreferrer">施設案内の地図</a>で確認（' + esc(f.point.checked) + '）</p>' : "";
     const title = status.label || (phoneOnly ? "電話相談" : "営業時間は要確認");
     dialog.innerHTML =
       '<div class="sheet-bar"><span>' + esc(f.category || "中津市") + '</span>' +
@@ -83,7 +87,7 @@
           (f.description && !/候補|確認中|データ追加/.test(f.description) ?
             '<p class="sheet-description">' + esc(f.description) + '</p>' : "") +
           (tags.length ? '<ul class="sheet-tags">' + tags.slice(0, 5).map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : "") +
-          '<div class="sheet-source">' + date + '<p>' + esc(heading) + '</p>' +
+          '<div class="sheet-source">' + date + nearby + more + '<p>' + esc(heading) + '</p>' +
             '<a href="business.html">掲載情報の修正を依頼する</a></div>' +
         '</div></div>' +
       '<div class="sheet-feedback" role="status"></div>' +
@@ -200,7 +204,7 @@
       const home = document.querySelector('[data-favorite-id="' + id + '"]');
       if (home) {
         home.setAttribute("aria-pressed", String(added));
-        home.textContent = added ? "♥" : "♡";
+        home.textContent = added ? "★" : "☆";
       }
       feedback(previous === added ? "お気に入りを保存できません" :
         added ? "お気に入りに追加しました" : "お気に入りから外しました");

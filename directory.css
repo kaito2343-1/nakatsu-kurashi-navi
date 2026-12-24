@@ -16,3 +16,10 @@ li a{display:block;padding:14px 0;border-bottom:1px solid #dce7e2;text-decoratio
 li a:hover{text-decoration:underline}
 
 figure{margin:0}figure img{display:block;width:100%;height:clamp(190px,52vw,390px);object-fit:contain;background:#eef2ee;border-radius:12px}figcaption{font-size:12px;color:#526863;margin-top:6px}
+
+h2{font-size:19px;margin:28px 0 6px}
+header a,footer a{padding:10px 0}
+header{align-items:center}
+main{border:1px solid #e1e9e6}
+.note{font-size:15px}
+a:focus-visible{outline:3px solid #bd4419;outline-offset:4px}

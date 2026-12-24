@@ -60,6 +60,8 @@
 
   function getConditions() {
     var conditions = [];
+    if ($("#reviewOnly")?.checked) conditions.push({text:"確認日あり", type:"extra"});
+    if ($("#nearby")?.getAttribute("aria-pressed")==="true") conditions.push({text:"近い順", type:"extra"});
     var input = $("#keywordInput");
     var keyword = input ? input.value.trim() : "";
 
@@ -113,6 +115,7 @@
     if (!summary) return;
 
     var conditions = getConditions();
+    summary.hidden = conditions.length === 0;
     var chips = conditions.length
       ? conditions.map(function (item) {
           var className = "active-filter-chip";
@@ -157,6 +160,8 @@
   }
 
   function reduceOne() {
+    if ($("#nearby")?.getAttribute("aria-pressed")==="true") return $("#nearby").click();
+    if ($("#reviewOnly")?.checked) return $("#reviewOnly").click();
     var openNow = $("#openNowToggle");
     if (openNow && openNow.checked) {
       openNow.checked = false;
@@ -260,7 +265,7 @@
     var input = $("#keywordInput");
     if (!input) return;
 
-    var tokens = input.value.trim().split(/[\s　]+/).filter(Boolean).sort(function (a, b) {
+    var tokens = input.value.slice(0,120).trim().split(/[\s　]+/).filter(Boolean).sort(function (a, b) {
       return b.length - a.length;
     });
     if (!tokens.length) return;

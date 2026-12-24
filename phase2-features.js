@@ -164,7 +164,7 @@
   let lastSaved = "";
   function rememberList() {
     const { category, keyword, openNowOnly, favoritesOnly } = state;
-    const naviList = { category, keyword, openNowOnly, favoritesOnly, limit };
+    const naviList = { reviewed: !!document.getElementById("reviewOnly")?.checked, category, keyword, openNowOnly, favoritesOnly, limit };
     const signature = JSON.stringify(naviList);
     if (lastSaved === signature) return;
     try {
@@ -231,7 +231,7 @@
     window.renderCategoryNav();
     window.renderFavOnlyButton();
 
-    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, p2]);
+    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, document.getElementById("reviewOnly")?.checked, p2]);
     if (previousFilters !== filters) {
       limit = Number.isSafeInteger(restored?.limit) && restored.limit >= pageSize
         ? restored.limit : pageSize;
@@ -292,7 +292,7 @@
     const groups = new Map();
     const items = [];
     for (const place of filtered) {
-      const chain = getChainName(place);
+      const chain = state.distances ? null : getChainName(place);
       if (!chain) {
         items.push({place});
         continue;

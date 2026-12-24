@@ -767,7 +767,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 ;
 (() => {
-  const aliases = new Map([[708, 15], [707, 16], [4089, 4087]]);
+  const aliases = new Map([[9001, 1], [708, 15], [707, 16], [4089, 4087]]);
   const retired = new Map([[3012, {"id": 3012, "name": "カットコムズ イオンモール三光店", "date": "2024年8月31日", "url": "https://www.cutcomz.jp/news/5814/"}]]);
   window.nakatsuListings = {
     id: old => aliases.get(Number(old)) ?? Number(old),
@@ -936,7 +936,11 @@ document.addEventListener("DOMContentLoaded", function () {
       case "newYear":
         return key === 101 ? closed() : null;
       case "last30": {
-        const [from, to] = place.hours.split("〜").map(s => Number(s.split(":")[0]) * 60);
+        const [from, to] = place.hours.split("〜").map(s => {
+          const [h, m] = s.split(":").map(Number);
+          return h * 60 + m;
+        });
+        if (!Number.isFinite(from + to) || from >= to) return unknown;
         return between(to - 30, to) ? final : during(from, to);
       }
       case "kitaro": {

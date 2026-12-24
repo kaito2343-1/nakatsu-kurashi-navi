@@ -28,7 +28,7 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     expect(el("#dates")).to_contain_text("新春山国")
     expect(el("#dates")).to_contain_text("渡邊")
     el("#allDates").click()
-    expect(el("#dates a")).to_have_count(7)
+    expect(el("#dates a")).to_have_count(8)
     el(".cover").click()
     for link in el(".journal [data-place]").all():
         link.click()
@@ -39,5 +39,5 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     el("#allDates").click()
     expect(el("#dates a")).to_have_count(0)
     assert not errors,errors
-    print("Home photos, 4 widths, 7 events, holidays, expiry, 9 detail links OK")
+    print("Home photos, 4 widths, 8 events, holidays, expiry, 9 detail links OK")
     b.close()

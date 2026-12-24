@@ -1,0 +1,16 @@
+.guide-main{width:min(94%,880px);padding:24px 16px}
+.guide-main h1{font-size:clamp(24px,4vw,36px);margin:0;line-height:1.4}
+.guide-main h2{font-size:21px;margin:12px 0}
+.guide-intro,.guide-main p{margin:10px 0 16px}
+.guide-kicker{color:var(--sea);font-size:14px;letter-spacing:.1em;font-weight:bold}
+.guide-panel{padding:22px 0;border-top:1px solid var(--line)}
+.guide-main a{color:var(--sea);font-weight:bold;text-underline-offset:4px}
+.guide-main ol{list-style:none;padding:0}
+.guide-list a,.guide-link,.guide-action,.guide-chips a{display:flex;min-height:46px;align-items:center;justify-content:space-between;gap:16px;padding:12px 15px;text-decoration:none}
+.guide-list a{border-bottom:1px solid var(--line)}
+.guide-list a:hover{background:var(--pale)}
+.guide-list a span{color:var(--muted);font-size:14px}
+.rank-list strong{margin-left:auto}
+.guide-main .guide-action,.guide-main .guide-link{background:var(--sea);border-radius:8px;justify-content:center;color:white;width:fit-content;margin:16px 0}
+.guide-chips{display:flex;flex-wrap:wrap;gap:10px}.guide-chips a{border-radius:10px;background:var(--pale)}
+@media(max-width:560px){.guide-main{padding:10px}.guide-list:not(.rank-list) a{align-items:start;flex-direction:column;gap:3px}}

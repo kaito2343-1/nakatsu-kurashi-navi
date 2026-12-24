@@ -1,0 +1,52 @@
+#main{width:min(100% - 32px,1120px);margin:20px auto}
+#main :where(h1,h2,p){margin:0}
+#main h1{font-size:clamp(21px,4vw,30px);line-height:1.4;margin-bottom:12px}
+#main button,#main a{font:inherit;cursor:pointer}
+#main button{font-weight:600;color:var(--sea);border:none;background:transparent;padding:0;min-height:44px;font-size:14px}
+#main .hero-search{max-width:900px;margin:auto}
+#main .search-row{display:flex;align-items:center;border:2px solid var(--sea);border-radius:11px;background:white}
+#main #keywordInput{flex:1;min-width:0;padding:11px 14px;font-size:16px;border:0;border-radius:10px;background:white;line-height:1.55}
+#main .search-row button{background:var(--sea);color:white;padding:0 22px;align-self:stretch;border-radius:0 8px 8px 0;font-size:16px}
+.shops-popular-searches,.category-scroll,.filter-row,.order-row,.shops-results-head{display:flex;align-items:center;gap:12px}
+.shops-popular-searches,.category-scroll{overflow-x:auto;scrollbar-width:thin}
+#main .shops-popular-searches button{font-size:14px;flex:none}
+#main .category-scroll{gap:7px;padding:5px 0 10px}
+#main .cat-btn{flex:none;background:#f1f6f5;color:var(--deep);border-radius:8px;padding:0 13px;font-size:15px}
+#main button[aria-pressed=true]{background:var(--sea);color:white}
+.cat-count{font-size:12px}
+.filter-row,.order-row{flex-wrap:wrap;gap:6px 15px;justify-content:space-between}
+.filter-row{border-block:1px solid var(--line);padding:7px 0}
+.filter-row label{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:44px}
+.filter-row input{margin:0;accent-color:var(--sea);width:20px;height:20px}
+#main #favOnlyBtn,#main #nearby{padding:0 10px;border:1px solid #abc9c5;border-radius:9px}
+#main #resetBtn{color:#4d6168;text-decoration:underline;text-underline-offset:3px}
+.order-row{margin:10px 0 5px}
+#main #locationHelp,#main .search-help,#main #nearNote{font-size:14px;color:#53656a}
+#main #nearNote:not(:empty){background:#e6f7f3;color:#004d46;padding:10px;margin-top:6px}
+#main .shops-results-head{border-bottom:2px solid var(--deep);margin:18px 0 0;padding-bottom:7px;justify-content:space-between}
+.shops-results-head h2{font-size:19px;flex:none}
+#resultCount{font-size:15px;font-weight:700}
+#main #activeFilterSummary{padding:8px 0;margin:0;box-shadow:none;border:0;flex-direction:row;align-items:center;flex-wrap:wrap}
+#main .active-filter-summary__label{display:none}
+#main .active-filter-clear{width:auto;flex:none}
+#main .card-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));margin-top:14px}
+#main .card-list>*{min-width:0}
+#main #cardList .place-card{background:white;border-radius:13px!important;padding:16px!important;min-width:0}
+#main #cardList .place-card a{text-decoration:none;font-weight:700;color:var(--deep)}
+#main #cardList .place-card a.place-open{color:white}
+#main #cardList .fav-btn{padding:0}
+#main #moreResults,#main .no-result-reset{display:block;margin:14px auto;padding:10px 22px;background:var(--sea);color:#fff;border-radius:8px;font-size:16px}
+#main #noResult{padding:20px 0}
+@media(min-width:730px){.filter-row,.order-row{justify-content:flex-start;gap:28px}.order-row{margin-top:12px}}
+@media(max-width:480px){#main{width:calc(100% - 28px);margin:14px auto}.filter-row{gap:0 5px}.filter-row label,#main #favOnlyBtn{font-size:13px}.filter-row input{width:18px;height:18px}#main #favOnlyBtn{padding:0 6px}#main .shops-popular-searches button{font-size:13px}#main #cardList .place-card{padding:13px!important}}
+#main .listing-photo{margin:0}
+#main .listing-photo img{width:100%;height:clamp(150px,42vw,210px);object-fit:cover;object-position:center 30%;border-radius:10px;display:block}
+#main .listing-photo summary{font-size:13px;text-align:right;padding:6px}
+#main .photo-credit{font-size:13px}
+#main #cardList .place-preview dd{font-size:15px}
+#main #cardList .place-card .card-title{line-height:1.5}
+#main #cardList .place-card .card-title a{font-size:18px}
+#main #cardList .place-card .card-title a:hover{text-decoration:underline}
+#main #cardList .fav-btn[aria-pressed=true]{color:#a55200!important;background:#fff4d6!important}
+#main #cardList .place-state,#main #cardList .card-category{font-size:13px}
+#main .action-row{min-width:0}

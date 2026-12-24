@@ -22,5 +22,11 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
         assert original==rows,case
         assert any('/catalog.js?' in url for url in requests)==(case!='compact'),case
         p.close()
+    p=b.new_page(service_workers="block")
+    p.route("https://**",lambda r:r.abort())
+    p.route("**/listings.bin*",lambda r:r.abort())
+    p.route("**/catalog.js?*",lambda r:r.abort())
+    p.goto(base+"shops.html")
+    expect(p.get_by_role("alert")).to_contain_text("施設一覧から探す")
     b.close()
     print('All rows identical across optimized and three fallback modes')
