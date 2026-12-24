@@ -17,8 +17,17 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     base=f'http://127.0.0.1:{server.server_port}/'
     p.clock.set_fixed_time(max(row['date'] for rows in data.values() for row in rows))
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+    p.set_viewport_size({'width':390,'height':844})
+    requests=[]
+    p.on('request',lambda r:requests.append(r.url) if 'city-news' in r.url else None)
     p.goto(base)
     expect(p.locator('#cityFeed h3')).to_have_count(2)
+    assert not requests,requests
+    for img in p.locator(".j-feature img").all():
+        img.scroll_into_view_if_needed()
+        expect(img).to_have_js_property("complete",True)
+        p.wait_for_function("document.querySelectorAll('.j-feature img[src]').length>0")
+    p.wait_for_function("Array.from(document.querySelectorAll('.j-feature img')).every(i=>i.naturalWidth>0)")
     links=p.locator('#cityFeed a').evaluate_all('a=>a.map(x=>x.href)')
     assert len(set(links))==len(links)<=10
     for w in (320,390,768,1280):
@@ -26,8 +35,15 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     data['events'][0]['title']='<img src=x>テスト'
     p.route('https://raw.githubusercontent.com/**',lambda r:r.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'}))
+    p.set_viewport_size({'width':390,'height':844})
     p.reload()
+    p.locator('#cityFeed').scroll_into_view_if_needed()
     expect(p.locator('#cityFeed')).to_contain_text('<img src=x>')
     assert not p.locator('#cityFeed img').count()
+    before=len(requests)
+    p.reload()
+    p.locator('#cityFeed').scroll_into_view_if_needed()
+    expect(p.locator('#cityFeed')).to_contain_text('<img src=x>')
+    assert len(requests)==before
     b.close()
     print('Feed fallback, live update, deduplication, text escaping and four widths OK')

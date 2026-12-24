@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<link rel="preload" as="style" href="style.css?v=9">
+<link rel="preload" as="style" href="design-refresh.css?v=2">
 <link rel="preload" as="script" href="app-shell.js?v=23">
 <link rel="preload" as="script" href="catalog.js?v=9">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
@@ -15,6 +17,7 @@
 <link rel="preload" as="script" href="phase2-features.js?v=5">
 <link rel="preload" as="script" href="local-app-theme.js?v=1">
 <link rel="preload" as="script" href="search-ux-upgrade.js?v=4">
+<link rel="preload" as="script" href="photo-catalog.js?v=1">
 <link rel="preload" as="script" href="place-detail.js?v=2">
 <link rel="preload" as="style" href="place-detail.css?v=2">
 <link rel="preload" as="image" href="nakatsu-castle-hero.webp" type="image/webp">
@@ -1712,8 +1715,8 @@ body[data-page="home"] .toast {
 
 </style>
    <link rel="stylesheet" href="journal.css?v=3">
-<script defer src="city-news.js?v=2"></script>
-<script defer src="journal.js?v=1"></script>
+
+<script defer src="journal.js?v=2"></script>
 <link rel="canonical" href="https://kaito2343-1.github.io/nakatsu-kurashi-navi/"><link rel="sitemap" type="application/xml" href="sitemap.xml"><script defer src="analytics.js?v=1"></script><meta property="og:url" content="https://kaito2343-1.github.io/nakatsu-kurashi-navi/"><meta property="og:image" content="https://kaito2343-1.github.io/nakatsu-kurashi-navi/icons/icon-512.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/","inLanguage":"ja"}</script></head>
 <body data-page="home">
 <div class="app home-app">
@@ -1788,7 +1791,7 @@ body[data-page="home"] .toast {
         <a href="shops.html?category=カフェ"><img src="coffee.webp" alt="コーヒーのイメージ"><div><b>カフェ</b><h2>ひと息つこう。<br>中津のカフェ</h2></div></a>
       </div>
       <small class="credit"><span class="photo-credit">中津からあげ（紹介店舗を特定した写真ではありません）・2013年8月31日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Nakatsu_Karaage.JPG">写真：Mti</a> / <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>（縮小・WebP化、表示時にトリミング）</span><br>カフェの写真はイメージです</small>
-      <section class="j-section"><div class="j-title"><h2>特集・地域情報</h2><a href="articles.html">全6記事 →</a></div><div class="j-features"><div class="j-feature"><a href="articles.html#shopping"><img src="photos/youme.webp" alt="ゆめタウン中津" loading="lazy" decoding="async" width="420" height="250"><span>買い物</span><strong>中津の買い物、街なかと三光を使い分ける</strong></a><span class="photo-credit">ゆめタウン中津・2014年6月15日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Youmetown_Nakatsu.jpg">写真：Muyo</a> / <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>（縮小・WebP化、表示時にトリミング）</span></div><div class="j-feature"><a href="articles.html#cinema"><img src="photos/cinema.webp" alt="セントラルシネマ三光" loading="lazy" decoding="async" width="420" height="250"><span>おでかけ</span><strong>雨の日の三光、映画と買い物で半日プラン</strong></a><span class="photo-credit">セントラルシネマ三光・2020年3月3日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Central_Cinema_Sankou%EF%BC%88%E5%AE%8C%E6%88%90%EF%BC%89.jpg">写真：おっふ照橋さん</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（縮小・WebP化、表示時にトリミング）</span></div><div class="j-feature"><a href="articles.html#yamakuni"><img src="photos/road.webp" alt="道の駅やまくに" loading="lazy" decoding="async" width="420" height="250"><span>おでかけ</span><strong>山国方面へドライブ。道の駅でひと休み</strong></a><span class="photo-credit">道の駅やまくに・2024年6月2日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Michinoeki_Yamakuni_Oita_2024.jpg">写真：Sanjo</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（縮小・WebP化、表示時にトリミング）</span></div><div class="j-feature"><a href="articles.html#station"><img src="photos/station.webp" alt="JR中津駅北口" loading="lazy" decoding="async" width="420" height="250"><span>暮らし</span><strong>中津駅を起点に、街なかの用事をまとめる</strong></a><span class="photo-credit">JR中津駅北口・2017年4月30日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Nakatsu_Station_20170430-3.jpg">写真：そらみみ</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（縮小・WebP化、表示時にトリミング）</span></div></div></section>
+      <section class="j-section"><div class="j-title"><h2>特集・地域情報</h2><a href="articles.html">全6記事 →</a></div><div class="j-features"><div class="j-feature"><a href="articles.html#shopping"><img data-preview="photos/youme.webp" alt="ゆめタウン中津" loading="lazy" fetchpriority="low" decoding="async" width="420" height="250"><span>買い物</span><strong>中津の買い物、街なかと三光を使い分ける</strong></a><span class="photo-credit">ゆめタウン中津・2014年6月15日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Youmetown_Nakatsu.jpg">写真：Muyo</a> / <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>（縮小・WebP化、表示時にトリミング）</span></div><div class="j-feature"><a href="articles.html#cinema"><img data-preview="photos/cinema.webp" alt="セントラルシネマ三光" loading="lazy" fetchpriority="low" decoding="async" width="420" height="250"><span>おでかけ</span><strong>雨の日の三光、映画と買い物で半日プラン</strong></a><span class="photo-credit">セントラルシネマ三光・2020年3月3日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Central_Cinema_Sankou%EF%BC%88%E5%AE%8C%E6%88%90%EF%BC%89.jpg">写真：おっふ照橋さん</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（縮小・WebP化、表示時にトリミング）</span></div><div class="j-feature"><a href="articles.html#yamakuni"><img data-preview="photos/road.webp" alt="道の駅やまくに" loading="lazy" fetchpriority="low" decoding="async" width="420" height="250"><span>おでかけ</span><strong>山国方面へドライブ。道の駅でひと休み</strong></a><span class="photo-credit">道の駅やまくに・2024年6月2日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Michinoeki_Yamakuni_Oita_2024.jpg">写真：Sanjo</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（縮小・WebP化、表示時にトリミング）</span></div><div class="j-feature"><a href="articles.html#station"><img data-preview="photos/station.webp" alt="JR中津駅北口" loading="lazy" fetchpriority="low" decoding="async" width="420" height="250"><span>暮らし</span><strong>中津駅を起点に、街なかの用事をまとめる</strong></a><span class="photo-credit">JR中津駅北口・2017年4月30日撮影｜<a href="https://commons.wikimedia.org/wiki/File:Nakatsu_Station_20170430-3.jpg">写真：そらみみ</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（縮小・WebP化、表示時にトリミング）</span></div></div></section>
       <section class="j-section" id="cityUpdates">
         <div class="j-title"><h2>中津市からの新着情報</h2><a href="https://www.city-nakatsu.jp/">中津市公式サイト ↗</a></div>
         <p>日付は記事の更新日です。開催日や募集期限は各記事でご確認ください。</p>

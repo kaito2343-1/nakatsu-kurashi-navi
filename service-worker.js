@@ -1,6 +1,6 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v24";
+const CACHE = PREFIX + "v25";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html"
 ];
@@ -14,7 +14,7 @@ const assets = [
   "photos/aeon.webp", "photos/cinema.webp", "photos/karaage.webp", "photos/road.webp", "photos/station.webp", "photos/youme.webp",
   "place-detail.js?v=2", "place-detail.css?v=2",
   "style.css?v=9", "design-refresh.css?v=2", "local-app-theme.css?v=6",
-  "city-news.js?v=2", "journal.css?v=3", "journal.js?v=1", "coffee.webp", "food.webp", "nakatsu-castle-hero.webp", "manifest.webmanifest", "icons/favicon-32.png",
+  "journal.css?v=3", "journal.js?v=2", "coffee.webp", "food.webp", "nakatsu-castle-hero.webp", "manifest.webmanifest", "icons/favicon-32.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
@@ -25,7 +25,16 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll([...pages, ...assets].map(path =>
+    // Reuse unchanged assets on the v24 → v25 upgrade.
+    const oldName = PREFIX + "v24";
+    const missing = [...pages];
+    const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
+    await Promise.all(assets.map(async path => {
+      const hit = previous && await previous.match(absolute(path));
+      if (hit && hit.ok) await cache.put(absolute(path), hit);
+      else missing.push(path);
+    }));
+    await cache.addAll(missing.map(path =>
       new Request(absolute(path), { cache: "reload" })));
     await self.skipWaiting();
   })());
