@@ -12,6 +12,9 @@ from public_site import Handler, Server
 ROOT = Path(__file__).resolve().parents[1]
 # Tests run in a non-Japanese browser timezone to ensure times use Japan's calendar.
 CASES = [
+    (4062,"2026-12-28T08:30","open"), (4062,"2026-12-29T10:00","closed"),
+    (4068,"2027-01-11T11:00","closed"), (4068,"2027-01-12T17:15","closed"),
+    (4065,"2026-12-25T10:00","unknown"), (4066,"2026-12-25T10:00","unknown"),
     (601,"2026-12-31T17:59","open"), (601,"2026-12-31T18:00","closed"),
     (4002,"2026-12-26T10:30","open"), (4002,"2026-12-25T10:30","closed"),
     (4002,"2026-12-25T22:30","closed"), (2003,"2026-12-25T01:00","closed"),

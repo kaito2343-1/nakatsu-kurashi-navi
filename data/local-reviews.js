@@ -226,4 +226,27 @@
   review(2005,"ジョイフル 南中津店","大字相原字上人塚2925-7","0979-26-1255","24時間","店舗に確認",joy(144),"","retail");
   review(601,"コメダ珈琲店 大分中津店","金谷森ノ丁2229番地1","0979-77-5431","7:00〜23:00","なし","https://www.komeda.co.jp/shop/detail.html?id=735","2026年12月31日は18時閉店。駐車場・電源・無料Wi-Fiあり。","komeda");
   review(4002,"スシロー 大分中津店","大字下池永119-1","0979-85-0577","平日 11:00〜23:00／土日祝 10:30〜23:00","店舗に確認","https://www.akindo-sushiro.co.jp/shop/detail.php?id=245","ラストオーダーは閉店30分前。","sushiro");
+
+  // 公共窓口は手続きの受付時間と開庁時間を区別する。
+  const labour = "https://jsite.mhlw.go.jp/oita-roudoukyoku/";
+  const court = "https://www.courts.go.jp/oita/about/syozai/nakatu/index.html";
+  for (const id of [4059,4062,4065,4066,4067,4068]) {
+    const item = byId.get(id);
+    if (item && /候補/.test(item.description)) {
+      item.description = "";
+      item.hours = "";
+      item.closed = "";
+    }
+  }
+  review(4059,"中津警察署","中央町1丁目2番10号","0979-22-2131","","",
+    "https://pref.oita.jp/site/keisatu/nakatsusho.html","代表電話です。手続きごとの窓口受付時間は事前にご確認ください。");
+  review(4062,"ハローワーク中津","大字中殿550-21","0979-24-8609","8:30〜17:15",cityClosed,
+    labour+"hw/22/200868.html","管轄は中津市。中津合同庁舎とは番地が異なります。","municipal");
+  review(4068,"中津労働基準監督署","大字中殿550-20 中津合同庁舎2階","0979-22-2720","8:30〜17:15",cityClosed,
+    labour+"kantoku/l44/kantoku_nakatu.html","中津市・豊後高田市・宇佐市を管轄。","municipal");
+  review(4065,"大分地方法務局 中津支局","大字中殿550番地20","0979-22-0584","窓口 9:00〜17:00（一部を除く）","",
+    "https://houmukyoku.moj.go.jp/oita/table/shikyokutou/all/nakatu.html","登記の手続案内は予約制。登記事項証明書などの交付に関する問い合わせは0979-22-0545。");
+  for (const [id,name] of [[4066,"中津簡易裁判所"],[4067,"大分地方裁判所 中津支部"]]) {
+    review(id,name,"二ノ丁1260","0979-22-2115","","",court,"JR中津駅から北西へ徒歩約15分。電話は代表番号です。問い合わせ時に裁判所名と用件をお伝えください。");
+  }
 })();
