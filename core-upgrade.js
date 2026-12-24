@@ -287,6 +287,36 @@
     }
     const credit = !info.photo && window.nakatsuPhoto?.(f);
     const src = info.photo || credit?.src;
+    const art = src ? "" : ([
+      [/ドラッグ|薬局|薬店/,"medicine"],
+      [/からあげ|唐揚|から揚|ぶんごや/,"chicken"],
+      [/寿司|すし|鮨|スシロー/,"sushi"],
+      [/焼肉|ホルモン/,"grill"],
+      [/バーガー|マクドナルド/,"burger"],
+      [/弁当|惣菜|ほっともっと/,"bento"],
+      [/ランドリー/,"wash"],
+      [/美容室|床屋|理容|ヘアー/,"barber"],
+      [/ホテル|旅館/,"inn"],
+      [/駐車場|パーキング/,"parking"],
+      [/ガソリンスタンド|石油|給油|ENEOS/,"gas"],
+      [/車・ガソリン|自動車|カー用品/,"car"],
+      [/支所|公民館|コミュニティー|分館/,"branch"],
+      [/市役所|消防|公共施設|官公庁/,"hall"],
+      [/病院|薬局|医療|歯医|クリニック/,"health"],
+      [/ラーメン|らーめん|中華そば/,"ramen"],
+      [/喫茶|カフェ|珈琲/,"coffee"],
+      [/銀行|ATM|手続|税務|郵便/,"paper"],
+      [/学校|教育|児童|子育て/,"school"],
+      [/市場|スーパー|コンビニ|買い物|モール/,"market"],
+      [/競技場|体育館|スポーツ|アリーナ/,"sport"],
+      [/博物館|中津城|資料館/,"castle"],
+      [/海岸|釣り|漁港/,"sea"],
+      [/居酒屋|酒場/,"bar"],
+      [/定食|ランチ|肉料理|安いご飯|レストラン/,"meal"],
+      [/公園|渓谷|温泉|観光|道の駅|耶馬/,"valley"],
+      [/相談|電話|ダイヤル/,"notice"]
+    ].find(([re])=>re.test(f.name+" "+f.category))?.[1] || "street");
+    const local = /^(chicken|bento|sushi|grill|bar|meal|burger|barber|wash|car|gas|medicine|inn|parking|street|river)$/.test(art);
     const figure = src ? '<figure class="listing-photo"><a ' + link + '><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
       safeText(src) + '" alt="' + name + '"></a>' +
       (credit ? '<figcaption><details><summary>写真の出典</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
@@ -303,8 +333,10 @@
         '<button class="fav-btn" type="button" data-id="' + safeText(f.id) + '" aria-label="' + name +
           'をお気に入りに追加・解除" aria-pressed="' + favorite + '">' + icon("star") + '</button></div>' +
       (info.liveText ? '<strong class="place-live">' + safeText(info.liveText) + '</strong>' : "") +
+      (art ? '<div class="postcard-row"><i aria-hidden="true" class="postcard '+(local?"local ":"")+'art-'+art+'"></i>' : '') +
       (preview ? '<dl class="place-preview">' + preview + '</dl>' :
         '<p class="card-desc">' + safeText(f.description || "詳しい情報は確認中です。") + '</p>') +
+      (art ? '</div>' : '') +
       info.notes +
       '<div class="card-actions">' +
         '<a class="place-open" ' + link + '>詳細を見る' + icon("arrow") + '</a>' +

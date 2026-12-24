@@ -1,0 +1,41 @@
+/* Each theme is one square in a local 4×4 atlas. Overscan hides tile edges. */
+.postcard{display:block;position:relative;overflow:hidden;border-radius:12px;isolation:isolate;background:#dfede9;aspect-ratio:1;flex:none;width:100%}
+.postcard:before{content:"";position:absolute;inset:-6%;background:url("postcards.webp") var(--x,0%) var(--y,0%)/400% 400% no-repeat}
+.postcard.local:before{background-image:url("shops-art.webp")}
+.art-branch,.art-market,.art-school,.art-night,.art-bento,.art-meal,.art-car,.art-parking{--x:33.333333%}
+.art-health,.art-castle,.art-newyear,.art-sea,.art-sushi,.art-burger,.art-gas,.art-street{--x:66.666667%}
+.art-ramen,.art-valley,.art-paper,.art-notice,.art-grill,.art-barber,.art-medicine,.art-river{--x:100%}
+.art-coffee,.art-market,.art-castle,.art-valley,.art-bar,.art-meal,.art-burger,.art-barber{--y:33.333333%}
+.art-work,.art-school,.art-newyear,.art-paper,.art-wash,.art-car,.art-gas,.art-medicine{--y:66.666667%}
+.art-sport,.art-night,.art-sea,.art-notice,.art-inn,.art-parking,.art-street,.art-river{--y:100%}
+#cityFeed section{min-width:0}
+#cityFeed h3{display:flex;align-items:center;gap:10px;margin:22px 0 3px;font-size:19px}
+#cityFeed h3:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,#e45629 26px,#d9e7e3 26px)}
+#cityFeed a{display:grid;grid-template-columns:clamp(74px,23vw,100px) minmax(0,1fr);grid-template-rows:auto auto;align-items:start;gap:5px 14px;padding:15px 0;line-height:1.5}
+#cityFeed .postcard{grid-row:1/3;align-self:center}
+#cityFeed a small{display:flex;align-items:center;gap:8px;color:#08695f;font-size:12px;align-self:end;line-height:1.45;letter-spacing:.03em}
+#cityFeed a time{font-size:13px;color:#576c70;display:flex;align-items:center;gap:9px}
+#cityFeed a time:after{content:"";width:1px;height:12px;background:#b6c9c8}
+#cityFeed a span{font-size:16px;overflow-wrap:anywhere;font-weight:700;line-height:1.55}
+#main #cardList .place-card{border-radius:18px!important;box-shadow:0 4px 16px #173b4510!important;gap:12px;background:linear-gradient(145deg,#f1faf7,white 45%)}
+#cardList .postcard-row{display:grid;grid-template-columns:clamp(84px,26vw,106px) minmax(0,1fr);gap:14px;align-items:center}
+#cardList .postcard-row .place-preview{min-width:0;gap:5px}
+#cardList .postcard-row .place-preview dt{color:#14776a}
+#cardList .postcard-row .place-preview dd{font-variant-numeric:tabular-nums;color:#334f54;overflow-wrap:anywhere}
+#cardList .postcard-row .card-desc{font-size:14px;line-height:1.6;color:#415b5e}
+#main #cardList .place-card .card-title{margin-top:5px}
+#main #cardList .place-card .card-title a{font-size:19px;letter-spacing:.01em}
+#main #cardList .place-card .card-actions .place-open{background:#086a60!important;border-color:#086a60!important}
+@media(max-width:359px){
+ #cardList .postcard-row{grid-template-columns:74px minmax(0,1fr);gap:10px}
+ #cityFeed a{column-gap:10px}
+ #main #cardList .postcard-row dd{font-size:14px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .postcard:before{transition:transform .32s ease}
+ #cityFeed a:hover .postcard:before,.place-card:hover .postcard:before{transform:scale(1.05)}
+}
+#main .art-note{font-size:13px;color:#526c70;margin:10px 0;line-height:1.5}
+.art-note:not(:has(+ #cardList .postcard)){display:none}
+#cityFeed>a:only-child{display:block}
+#cityFeed a span{text-wrap:pretty}

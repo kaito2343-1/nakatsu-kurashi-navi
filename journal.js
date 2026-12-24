@@ -87,6 +87,21 @@
   const day = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
   const valid = r => r && /^[0-9]{13}$/.test(r.id) && typeof r.title==='string' &&
     r.title.length <= 180 && Number.isFinite(Date.parse(r.date)) && r.date.slice(0,10)<=day();
+  // Scan only for topics. The publisher's title always stays plain text.
+  const topics = [
+    [/門松|正月|新春/,'newyear','季節'],
+    [/求人|就職|雇用|採用|インターン/,'work','仕事'],
+    [/証明書|交付|手続|申請|届出|税金/,'paper','手続き'],
+    [/学校|小学生|教育|児童|高校|学習|生徒/,'school','教育'],
+    [/部活動|マラソン|スポーツ|大会|競技|スケート|駅伝/,'sport','スポーツ'],
+    [/花火|祭り|まつり|イルミネーション/,'night','催し'],
+    [/漁業|周防灘|海岸|港湾/,'sea','海とまち'],
+    [/病院|医療|健診|健康|予防接種/,'health','健康'],
+    [/観光|自然|トレッキング|紅葉|山国|耶馬/,'valley','地域'],
+    [/文化|歴史|放映|博物館|展示|展覧/,'castle','文化'],
+    [/カフェ|喫茶/,'coffee','グルメ'],
+    [/広報|意見|計画|議会|市政/,'hall','市政']
+  ];
   function render(data) {
     const used = new Set();
     const sections = document.createDocumentFragment();
@@ -104,7 +119,12 @@
         time.dateTime=row.date;
         time.textContent=row.date.slice(5,10).replace('-','/');
         title.textContent=row.title;
-        link.append(time,title);
+        const [,tile,topic]=topics.find(([re])=>re.test(row.title)) || [null,'notice','お知らせ'];
+        const thumb=document.createElement('i'), meta=document.createElement('small');
+        thumb.className='postcard art-'+tile;
+        thumb.setAttribute('aria-hidden','true');
+        meta.append(time,document.createTextNode(topic));
+        link.append(thumb,meta,title);
         section.append(link);
         if (section.children.length===6) break;
       }

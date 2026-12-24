@@ -13,3 +13,7 @@
 | castle.webp・castle-small.webp | ほっきー・2022年5月22日 | [中津城天守](https://commons.wikimedia.org/wiki/File:中津城天守.jpg) / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 2026年12月24日に中津城天守の原版と利用条件を確認し、幅960pxと640pxに縮小・WebP化。表示時にトリミング。旧城写真と汎用カフェ写真は新しいトップ・詳細で使用しない。
+
+## 第17回　テーマ別のイラスト
+
+postcards.webp と shops-art.webp は本サイト用にAIで生成した各16点のテーマ別イラスト。掲載店の外観・商品や市の発表時の実景を撮影したものではありません。記事の見出しや施設の種類に応じて表示します。市のサイトから記事写真を転載していません。
