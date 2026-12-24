@@ -102,3 +102,32 @@
 .stories{aspect-ratio:1.3}.cover>div{padding:14px}.cover h1{font-size:23px}
 .j-title{flex-wrap:wrap}.j-tools a{font-size:12px}.j-tools input{max-width:145px}
 }
+
+body[data-page=home]{background:linear-gradient(#f7f2e7,#fffcf7 740px,#fff 1240px)!important}
+.j-search{border-color:var(--deep);border-radius:14px}
+.j-search button{background:var(--deep)}
+.j-nav a{color:var(--deep)}
+.journal .cover{border-radius:16px}
+.journal .cover span:before{background:#e5bd50}
+.journal .cover:after{background:linear-gradient(0deg,#081d35f7,#102641ad 49%,transparent 87%)}
+.journal .cover b{border-bottom:1px solid #efca69;padding-bottom:3px}
+.journal .j-title h2,#today h2,#cityFeed h3{font-family:var(--mincho);letter-spacing:.025em}
+.journal .j-title h2:before{display:none}
+.journal .j-title h2{padding-bottom:5px;background:linear-gradient(var(--accent),var(--accent)) left bottom/72px 3px no-repeat}
+.journal #today{margin:0;border-color:var(--line);display:flex;flex-direction:column}
+#today .t-sky{flex:1;display:flex;justify-content:center;flex-direction:column}
+@media(min-width:761px){
+ .lead{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
+ .lead .stories{min-height:clamp(310px,31vw,391px)}
+ #today nav{grid-template-columns:1fr 1fr}
+ #today nav a:nth-child(odd){border-left:none}
+ #today nav a:nth-child(n+3){border-top:1px solid var(--line)}
+ #dates{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+ .journal #events{margin-top:32px}
+}
+@media(max-width:760px){
+ .journal .lead{gap:16px}
+ .journal .stories{aspect-ratio:1.54}
+ .journal .cover>div{padding:18px}
+}
+@media(max-width:370px){.journal .stories{aspect-ratio:1.28}.journal .cover>div{padding:14px}}

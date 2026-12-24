@@ -48,3 +48,21 @@
     });
   }, true);
 })();
+
+// スクロールで初めて見える見出しと挿絵だけを動かす。表示自体は JS に依存しない。
+(() => {
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (!motion.matches) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (motion.matches) entry.target.animate(
+        [{transform:'translateY(7px)',opacity:.78},{transform:'none',opacity:1}],
+        {duration:270,easing:'ease-out'});
+    }
+  });
+  document.querySelectorAll('.journal .j-title, .editorial img, #cityFeed h3').forEach(el => observer.observe(el));
+  motion.addEventListener?.('change',()=>observer.disconnect(),{once:true});
+})();

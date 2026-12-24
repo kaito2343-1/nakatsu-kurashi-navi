@@ -12,7 +12,7 @@ for xml in [b'<feed/>',b'<!DOCTYPE x><x/>']:
     else:raise AssertionError
 with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     Thread(target=server.serve_forever,daemon=True).start()
-    b=pw.chromium.launch(executable_path=os.getenv('BROWSER_PATH'))
+    b=getattr(pw,os.getenv("ENGINE","chromium")).launch(executable_path=os.getenv('BROWSER_PATH'))
     p=b.new_page(service_workers='block')
     base=f'http://127.0.0.1:{server.server_port}/'
     p.clock.set_fixed_time(max(row['date'] for rows in data.values() for row in rows))
@@ -22,6 +22,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.on('request',lambda r:requests.append(r.url) if 'city-news' in r.url else None)
     p.goto(base)
     expect(p.locator('#cityFeed h3')).to_have_count(2)
+    expect(p.locator("#cityFeed h3").first).to_have_text("地域ニュース")
     assert not requests,requests
     for img in p.locator(".j-feature img").all():
         img.scroll_into_view_if_needed()

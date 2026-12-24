@@ -39,3 +39,17 @@
 .art-note:not(:has(+ #cardList .postcard)){display:none}
 #cityFeed>a:only-child{display:block}
 #cityFeed a span{text-wrap:pretty}
+
+#cityFeed h3:after{background:linear-gradient(90deg,#c9a227 34px,var(--line) 34px)}
+#cityFeed h3+a{background:#f7f2e7;border:0;border-radius:14px;padding:12px;margin:12px 0 2px;grid-template-columns:clamp(84px,26vw,125px) minmax(0,1fr)}
+#cityFeed h3+a span{font:700 18px/1.52 var(--mincho)}
+#cityFeed a small{font-size:13px;color:#206354}
+#cityFeed a time{color:#46566a}
+#cityFeed .postcard{border-radius:10px}
+#main #cardList .place-card{background:linear-gradient(115deg,#fffaf0,white 60%);border:1px solid #e4dcc8!important;border-radius:14px!important;box-shadow:0 3px 12px #16283f0c!important}
+#main #cardList .place-card .card-title a{font:700 20px/1.48 var(--mincho);color:var(--deep)}
+#main #cardList .place-card .card-actions .place-open{background:var(--deep)!important;border-color:var(--deep)!important}
+#main #cardList .place-card .fav-btn[aria-pressed=true]{background:#fff2c6!important;color:#865407!important;border-color:#c9a227!important}
+#main #cardList .place-card .fav-btn[aria-pressed=true] svg{fill:currentColor}
+#main #cardList .postcard-row dd{font-size:15px;color:#273e4c}
+@media(max-width:359px){#cityFeed h3+a{grid-template-columns:76px minmax(0,1fr);padding:9px}#cityFeed h3+a span{font-size:16px}}

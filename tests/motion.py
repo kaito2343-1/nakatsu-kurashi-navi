@@ -14,7 +14,7 @@ with Server(('127.0.0.1',0), Handler) as server,sync_playwright() as pw:
         document.addEventListener('animationstart', e=>effects.push(e.animationName));
         const start=Element.prototype.animate;
         Element.prototype.animate=function(...args){
-          effects.push(this.closest('#dates')?'event':this.closest('.fav-btn')?'star':'other');
+          effects.push(this.matches('.j-title')?'heading':this.closest('#dates')?'event':this.closest('.fav-btn')?'star':'other');
           return start.apply(this,args)
         };""")
         p.clock.set_fixed_time('2026-12-24T03:00:00Z')
@@ -31,7 +31,7 @@ with Server(('127.0.0.1',0), Handler) as server,sync_playwright() as pw:
         p.evaluate('()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))')
         checks=home+p.evaluate('effects')
         print(b.browser_type.name,reduced,checks[:15],flush=True)
-        for item in ['townBirds','nakatsuCastle','nakatsuSun','nakatsuTitle','event','star']:
+        for item in ['townBirds','nakatsuCastle','nakatsuSun','nakatsuTitle','heading','event','star','saveRipple']:
             assert (item in checks)==(reduced=='no-preference'),item
         p.close()
     b.close()

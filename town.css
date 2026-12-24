@@ -45,7 +45,7 @@ body[data-page] #dynamicFacilitiesStatus{font-size:14px;color:var(--muted);paddi
 /* 城の上の日の出と、城下町の写真。読める状態を基本にする。 */
 @media (prefers-reduced-motion:no-preference){
   @keyframes nakatsuSun{from{transform:translateY(9px)}}
-  @keyframes nakatsuCastle{from{transform:scale(1.075)}}
+  @keyframes nakatsuCastle{from{transform:scale(1.045)}}
   @keyframes nakatsuTitle{from{transform:translateY(12px);opacity:.68}}
   @keyframes nakatsuRule{from{transform:scaleX(0)}}
   @keyframes nakatsuMenu{from{translate:0 -6px;opacity:.72}}
@@ -70,4 +70,22 @@ body[data-page] #dynamicFacilitiesStatus{font-size:14px;color:var(--muted);paddi
       animation-range:entry 0% entry 70%
     }
   }
+}
+
+/* 中津の城下町と耶馬溪を基調にした共通配色 */
+:root{--deep:#16283f;--sea:#236b5c;--line:#e4dcc8;--accent:#c9a227;--kinari:#f7f2e7;--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
+body[data-page] .mast{background:var(--deep);border-bottom:2px solid var(--accent)}
+.mast-inner>a,.mast-inner>nav a,.mast .save-link,.mast .town-menu summary,.mast .town-menu[open] summary{color:#fff}
+.mast-inner>a:is(:hover,[aria-current]),.mast-inner>nav a:is(:hover,[aria-current]){color:#ffe393}
+.mast .signature strong{font-family:var(--mincho);letter-spacing:.035em}
+.signature svg path:first-of-type{fill:var(--kinari)}
+.signature svg path:nth-of-type(2){stroke:var(--kinari)}
+.signature svg path:last-child{stroke:#8ed7c4}
+.signature circle{fill:#efac44}
+body[data-page] .mast-inner>:focus-visible,.mast-inner>nav a:focus-visible,.mast summary:focus-visible{outline-color:#ffe393!important}
+#bottomNav a[aria-current=page]{color:var(--deep);background:linear-gradient(var(--accent),var(--accent)) center top/32px 3px no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ .fav-btn.pop{position:relative}
+ .fav-btn.pop[aria-pressed=false]::after{content:"";position:absolute;inset:1px;border:2px solid var(--accent);border-radius:50%;pointer-events:none;animation:saveRipple .16s ease-out both}
+ @keyframes saveRipple{from{opacity:.8;transform:scale(.7)}to{opacity:0;transform:scale(1.24)}}
 }
