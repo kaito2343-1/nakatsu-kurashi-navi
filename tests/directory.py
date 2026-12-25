@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 from public_site import Handler, Server
 root = Path(__file__).resolve().parents[1]
 urls = [n.text for n in ElementTree.parse(root/'sitemap.xml').findall('.//{*}loc')]
-assert len(urls)==len(set(urls))==224
+assert len(urls)==len(set(urls))==225
 names = json.loads((root/'catalog-names.json').read_text())
 assert len(list((root/'places').glob('[0-9]*.html'))) == 214
 for i in [4059,4062,4065,4066,4067,4068]:

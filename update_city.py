@@ -28,6 +28,27 @@ def parse(raw):
     if not items: raise ValueError('Empty feed')
     return sorted(items.values(),key=lambda x:x['date'],reverse=True)[:12]
 
+MALL = 'https://sankoh.aeonmall.jp/news?tab=renewal'
+NOTICE = re.compile(r'<a\s+href="/news/renewal/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})"[^>]*>(.*?)</a>',re.S)
+
+def parse_mall(raw):
+    from html import unescape
+    if len(raw)>LIMIT: raise ValueError('Large mall feed')
+    page=raw.decode('utf-8')
+    if '新店・閉店・リニューアル' not in page: raise ValueError('Unexpected mall page')
+    result={}
+    for uid,body in NOTICE.findall(page):
+        title=re.search(r'<p class="name">([^<]{1,220})</p>',body)
+        stamp=re.search(r'<p class="info">\s*(\d{4}/\d\d/\d\d)',body)
+        if not title or not stamp: continue
+        text=' '.join(unescape(title[1]).split())
+        if not 1<=len(text)<=160: continue
+        date=datetime.strptime(stamp[1],'%Y/%m/%d').replace(tzinfo=JST)
+        result[uid]=dict(id=uid,title=text,date=date.isoformat())
+    if '/news/renewal/' in page and not result: raise ValueError('Changed notice format')
+    return sorted(result.values(),key=lambda x:x['date'],reverse=True)[:12]
+
+
 def refresh():
     data=json.loads(TARGET.read_text()) if TARGET.exists() else {}
     failed=[]
@@ -42,7 +63,14 @@ def refresh():
         except Exception as error:
             print(key,type(error).__name__,file=sys.stderr)
             failed.append(key)
-    if set(data)!=set(SOURCES) or len(failed)==len(SOURCES): return 1
+    # Keep municipal announcements running independently of the shopping centre.
+    try:
+        with urlopen(MALL,timeout=20) as response:
+            if response.geturl()!=MALL: raise ValueError('Redirect')
+            data['mall']=parse_mall(response.read(LIMIT+1))
+    except Exception as error:
+        print('::warning::Sanko announcements unavailable, keeping last snapshot: '+type(error).__name__,file=sys.stderr)
+    if not set(SOURCES).issubset(data) or (len(failed)==len(SOURCES) and 'mall' not in data): return 1
     temp=TARGET.with_suffix('.tmp')
     temp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     temp.replace(TARGET)

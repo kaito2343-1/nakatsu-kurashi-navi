@@ -8,7 +8,7 @@ BASE = 'https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
 def generate(root, rows):
     folder = root / 'places'
     folder.mkdir(exist_ok=True)
-    urls = ['', 'shops.html','articles.html','tourism.html','business.html','places/']
+    urls = ['', 'shops.html','articles.html','changes.html','tourism.html','business.html','places/']
     from build_guides import generate_guides
     urls.extend(generate_guides(root,rows))
     photos = json.loads((root/'photo-catalog.js').read_text().split('Object.freeze(',1)[1].split(');',1)[0])

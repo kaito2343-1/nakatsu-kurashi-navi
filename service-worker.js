@@ -1,11 +1,12 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v36";
+const CACHE = PREFIX + "v37";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
-  "station.html","family.html","karaage.html","yabakei.html"
+  "changes.html","station.html","family.html","karaage.html","yabakei.html"
 ];
 const assets = [
+  "changes.css?v=1","changes.js?v=1",
   "town.css?v=3","town.js?v=3","guide.css?v=1","directory-search.css?v=1","analytics.js?v=2","directory.css?v=3",
   "app-shell.js?v=32","explore.css?v=1", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=4","catalog-runtime.js?v=4"] : ["catalog.js?v=12"]),
   "supabase-config.js?v=3","shop-profile-public.js?v=6","dynamic-facilities-extra.js?v=8",
@@ -23,8 +24,8 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse unchanged assets on the v35 → v36 upgrade.
-    const oldName = PREFIX + "v35";
+    // Reuse unchanged assets on the v36 → v37 upgrade.
+    const oldName = PREFIX + "v36";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {
