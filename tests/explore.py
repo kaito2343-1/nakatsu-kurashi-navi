@@ -21,7 +21,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     requests=[]
     p.on('request',lambda r:requests.append(r.url))
     p.goto(base+'shops.html')
-    expect(el('#showMap')).to_contain_text('89件')
+    expect(el('#showMap')).to_contain_text('228件')
     assert not any('leaflet' in r or 'gsi.go.jp' in r for r in requests)
     el('#pictures').click()
     expect(el('#resultCount')).to_contain_text('99件')
@@ -32,8 +32,8 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(el('#townMap')).to_be_hidden()
     expect(el('#mapTotal')).to_contain_text('ありません')
     el('#resetBtn').click()
-    expect(el('#resultCount')).to_contain_text('509件')
-    expect(el('#mapSelect option')).to_have_count(89)
+    expect(el('#resultCount')).to_contain_text('629件')
+    expect(el('#mapSelect option')).to_have_count(228)
     expect(el('.spot.grouped').first).to_be_visible()
     expect(el('#tileNote')).to_contain_text('取得できません')
     el('.spot.grouped').first.click(force=True)
@@ -51,10 +51,10 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     el('#rangeKm').select_option('0.5')
     expect(el('.card-title').first).to_contain_text('中津城')
     assert p.evaluate('getFilteredFacilities().every(f=>state.distances.get(f.id)<=0.5)')
-    assert 0 < el('#mapSelect option').count() < 89
+    assert 0 < el('#mapSelect option').count() < 228
     el('#nearby').click()
     expect(el('#rangeKm')).to_be_hidden()
-    expect(el('#mapSelect option')).to_have_count(89)
+    expect(el('#mapSelect option')).to_have_count(228)
     el('#showMap').click()
     expect(el('#mapPanel')).to_be_hidden()
     p.goto(base+'shops.html?map=1')
@@ -63,5 +63,5 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     el('.spot[title^="中津城（"]').click()
     expect(el('#mapDetail')).to_be_focused()
     assert not errors, errors
-    print('Photo source, empty map, 89 places, selection, detail, radius, reset, offline tiles, 4 widths OK')
+    print('Photo source, empty map, 228 places, selection, detail, radius, reset, offline tiles, 4 widths OK')
     browser.close()

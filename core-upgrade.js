@@ -17,6 +17,8 @@
     { key: "ラーメン", icon: "🍜", group: /ラーメン|中華そば|らーめん/, tags: ["ラーメン", "中華そば"] },
     { key: "カフェ", icon: "☕", group: /^カフェ|喫茶/, tags: ["カフェ", "喫茶店"] },
     { key: "病院", icon: "🏥", group: /病院|歯医者|歯科|クリニック|医院|診療所/ },
+    { key: "公園", label:"公園・広場", group:/公園|広場/, tags:["公園"] },
+    { key: "教育", label: "学校・幼稚園", group: /学校|幼稚園|こども園|短期大学/ },
     { key: "薬局", icon: "💊", group: /薬局|ドラッグストア/ },
     { key: "駐車場", icon: "🅿️", group: /駐車場|パーキング/ },
     { key: "スーパー", label: "スーパー・コンビニ", icon: "🛒", group: /スーパー|コンビニ|ショッピング/, tags: ["スーパー", "コンビニ", "ショッピングモール"] },
@@ -202,6 +204,10 @@
     if (window.nakatsuShopUpdates?.status(facility) === "臨時休業") {
       return { state: "closed", label: "臨時休業" };
     }
+    // A municipal address check is not confirmation of reception or consultation hours.
+    if (facility.civic?.kind === "hospital") return {state:"unknown",label:"受診前に要確認"};
+    if (facility.civic?.kind === "educational_institution") return {state:"unknown",label:"所在地案内"};
+    if (facility.civic?.kind === "park") return {state:"unknown",label:"市の公園情報"};
     if (facility.id && !facility.reviewed && !facility.ownerHours &&
         !(facility.dynamicSource && facility.verified) && (facility.sourceMemo || facility.updatedAt)) return unknown;
     const hours = String(facility.hours || "").normalize("NFKC").trim();
@@ -320,7 +326,7 @@
       [/ラーメン|らーめん|中華そば/,"ramen"],
       [/喫茶|カフェ|珈琲/,"coffee"],
       [/銀行|ATM|手続|税務|郵便/,"paper"],
-      [/学校|教育|児童|子育て/,"school"],
+      [/学校|幼稚園|こども園|短期大学|教育|児童|子育て/,"school"],
       [/市場|スーパー|コンビニ|買い物|モール/,"market"],
       [/競技場|体育館|スポーツ|アリーナ/,"sport"],
       [/博物館|中津城|資料館/,"castle"],
@@ -337,7 +343,7 @@
       (credit ? '<figcaption><details><summary>写真の出典</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
     const km = state.distances?.get(f.id);
     const proximity = km === undefined ? "" : row("pin","直線距離","現在地から約" + (km < 1 ? Math.max(10, Math.round(km*100)*10) + "m" : km.toFixed(1) + "km"));
-    const preview = proximity + row("clock", "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
+    const preview = proximity + row("clock", f.civic?.kind==="hospital" ? "受付時間" : "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
       row("call", "電話", phone);
     const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
     return '<article class="card place-card" data-art="' + (art || "photo") + '" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
@@ -378,7 +384,7 @@
     }
     let html = "";
 
-    const pictures = {"飲食店":"meal","居酒屋":"bar","ラーメン":"ramen","カフェ":"coffee","病院":"health","薬局":"medicine","駐車場":"parking","スーパー":"market","買い物":"street","観光":"castle","生活":"branch"};
+    const pictures = {"飲食店":"meal","居酒屋":"bar","ラーメン":"ramen","カフェ":"coffee","公園":"valley","教育":"school","病院":"health","薬局":"medicine","駐車場":"parking","スーパー":"market","買い物":"street","観光":"castle","生活":"branch"};
     navCounts.forEach(function (preset) {
       const art = pictures[preset.key];
       const local = ["meal","bar","medicine","parking","street"].includes(art);

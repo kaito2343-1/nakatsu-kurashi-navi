@@ -64,7 +64,7 @@
       '<small>'+outbound(v[1],"出典")+"　2026年12月25日確認</small></section>";
   }
   function hoursBar(f, hours) {
-    if (!hours || !f.reviewed || f.ownerHours) return "";
+    if (f.civic?.kind==="hospital" || !hours || !f.reviewed || f.ownerHours) return "";
     const m = hours.normalize("NFKC").match(/^(\d{1,2}):(\d\d)\s*[〜~-]\s*(\d{1,2}):(\d\d)(?:\(最終入館[^)]+\))?$/);
     if (!m || +m[2]>59 || +m[4]>59) return "";
     const start=+m[1]*60 + +m[2], end=+m[3]*60 + +m[4];
@@ -76,7 +76,7 @@
     const rad = Math.PI/180, lat=f.point.lat*rad;
     const rows=[];
     for (const other of facilities) {
-      if (other.id===f.id || other.dynamicSource || !other.point) continue;
+      if (other.id===f.id || other.civic?.kind==="educational_institution" || other.dynamicSource || !other.point) continue;
       const b=other.point.lat*rad, dl=(other.point.lng-f.point.lng)*rad;
       const metres=12742000*Math.asin(Math.sqrt(Math.sin((b-lat)/2)**2+Math.cos(lat)*Math.cos(b)*Math.sin(dl/2)**2));
       if (metres<=3000) rows.push({other,metres});
@@ -149,7 +149,7 @@
     const details = info(f);
     const { phoneOnly, hours, closed, phone, address, tel, map, liveText, status, notes } = details;
     const slides = gallery(f,details.photo);
-    const links = outbound(f.officialUrl, f.directoryLink ? "公式サイト・店舗検索" : "公式情報") + outbound(getInstagramUrl(f), "Instagram");
+    const links = outbound(f.officialUrl, f.civic?.kind==="park" ? "市の写真・公園案内" : f.civic && f.officialUrl===f.point.source ? "市の公開資料" : f.directoryLink ? "公式サイト・店舗検索" : "公式情報") + outbound(getInstagramUrl(f), "Instagram");
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
     const heading = f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo : f.fieldReview ? "下記の項目のみ照合。他の情報は要確認です。" :
@@ -168,8 +168,9 @@
       .map(([key,url]) => '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+labels[key]+'</a>');
     const evidence = (winter ? '<p><strong>2026年末〜2027年始</strong> '+esc(f.winter2026)+'</p>' : '') +
       (fieldLinks.length ? '<p>'+esc(f.fieldReview.date)+' 照合元　'+fieldLinks.join(' ・ ')+'</p>' : '') +
+      (f.civic?.kind==="park" ? '<p>所在地の出典　<a href="https://www.city-nakatsu.jp/doc/2011100109140/">中津市都市公園一覧</a></p>' : f.civic ? '<p>出典　<a href="'+esc(f.point.source)+'">'+esc(f.civic.title)+'</a>（中津市、'+esc(f.civic.asOf)+'更新）を加工。<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>' : '') +
       (f.point?.asOf ? '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' : '');
-    const nearby = f.point ? '<p>位置情報は<a href="' + esc(f.point.source) + '" target="_blank" rel="noopener noreferrer">施設案内の地図</a>で確認（' + esc(f.point.checked) + '）</p>' : "";
+    const nearby = f.point && !f.civic ? '<p>位置情報は<a href="' + esc(f.point.source) + '" target="_blank" rel="noopener noreferrer">施設案内の地図</a>で確認（' + esc(f.point.checked) + '）</p>' : "";
     const title = status.label || (phoneOnly ? "電話相談" : "営業時間は要確認");
     dialog.innerHTML =
       '<div class="sheet-bar"><span>' + esc(f.category || "中津市") + '</span>' +
@@ -184,7 +185,7 @@
             (liveText ? '<span>' + esc(liveText) + '</span>' : "") + '</div></div>' +
         '<div class="sheet-inner">' + '<div class="shot-credit"></div>' + notes + (links ? '<div class="sheet-links">' + links + '</div>' : "") +
           '<dl class="sheet-facts">' +
-            fact("clock", phoneOnly ? "受付時間" : "営業時間", hours || "要確認", hoursBar(f,hours)) +
+            (["educational_institution","park"].includes(f.civic?.kind) ? "" : fact("clock", f.civic?.kind==="hospital" || phoneOnly ? "受付時間" : "営業時間", hours || "要確認", hoursBar(f,hours))) +
             (closed ? fact("calendar", phoneOnly ? "休み" : "定休日", closed) : "") +
             (phoneOnly ? "" : fact("pin", "住所", address || "番地は確認中です", address ? copyBtn : "")) +
             (phone ? fact("call", "電話", phone) : "") +

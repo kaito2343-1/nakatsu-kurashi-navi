@@ -50,6 +50,7 @@ def generate(root, rows):
         for key,label in [('address','住所'),('hours','通常時間'),('closed','休み'),('phone','電話')]:
             value = f.get(key,'')
             if not value or '確認中' in value or '要確認' in value: continue
+            if key=='hours' and f.get('civic',{}).get('kind')=='hospital': label='外来受付時間'
             display = e(value)
             if key=='phone' and value.replace('-','').isdigit():
                 display = f'<a href="tel:{value}">{display}</a>'
@@ -67,7 +68,14 @@ def generate(root, rows):
             figure = f"""<figure><img src="../{e(photo['src'])}" alt="{name}の外観"><figcaption>{e(photo['date'])}撮影・<a href="{e(photo['source'])}">{e(photo['author'])}</a> / <a href="{e(photo['licenseUrl'])}">{e(photo['license'])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>"""
         note = e(f.get('memo',''))
         credit = '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' if f.get('point',{}).get('asOf') else ''
-        if f.get('fieldReview') and f.get('point'):
+        if f.get("civic",{}).get("kind")=="park":
+            credit='<p>所在地の出典　<a href="https://www.city-nakatsu.jp/doc/2011100109140/">中津市都市公園一覧</a></p>'
+            info='市の写真・公園案内'
+        elif f.get("civic"):
+            c=f["civic"]
+            credit=f'<p>出典　<a href="{e(point["source"])}">{e(c["title"])}</a>（中津市、{e(c["asOf"])}更新）を加工。<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>'
+            if official==point['source']: info='市の公開資料を見る'
+        elif f.get('fieldReview') and f.get('point'):
             credit += '<p><a href="'+e(f['point']['source'])+'">位置情報の出典</a></p>'
         # Broad rain-day fallback labels combine unrelated places. Never recommend across those categories.
         related = [other for other in rows if other.get('reviewed') and other['id'] != i and
@@ -76,10 +84,11 @@ def generate(root, rows):
         if related:
             anchors = ''.join(f'<li><a href="{r["id"]}.html">{e(r["name"])}</a></li>' for r in related[:3])
             more = f'<h2>ほかの{e(f["category"])}</h2><ul>{anchors}</ul>'
+        confirmation = e(f["sourceMemo"]) if f.get("civic") else '確認。臨時休業や特別営業時間は公式情報をご確認ください。'
         body = f"""<a href="./">お店・施設一覧へ</a>
 <h1>{name}</h1>{figure}<dl>{facts}</dl>
 <p>{note}</p>{credit}<nav><a href="{maps}">地図を見る</a><a href="{e(official)}">{info}</a></nav>
-<p class="note">{e(f['updatedAt'])} 確認。臨時休業や特別営業時間は公式情報をご確認ください。</p>
+<p class="note">{e(f['updatedAt'])} {confirmation}</p>
 <a class="primary" href="{detail}">ナビで詳細を見る・お気に入りに追加 →</a>{more}"""
         page(path,f'{f["name"]}の所在地・利用案内',desc+'地図と公式情報を掲載。',body,schema)
     for old in folder.glob('*.html'):

@@ -43,9 +43,9 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     assert not el('#activeFilterSummary img').count()
     el('#resetBtn').click()
     el('#reviewOnly').check()
-    expect(el('#resultCount')).to_contain_text('214件')
+    expect(el('#resultCount')).to_contain_text('353件')
     el('#nearby').click()
-    expect(el('#resultCount')).to_contain_text('62件')
+    expect(el('#resultCount')).to_contain_text('201件')
     expect(el('.card-title').first).to_contain_text('中津城')
     assert p.evaluate("""() => {
       const d=getFilteredFacilities().map(f=>state.distances.get(f.id));
@@ -55,7 +55,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     el('#moreResults').click()
     expect(el('.card')).to_have_count(48)
     el('#resetBtn').click()
-    expect(el('#resultCount')).to_contain_text('509件')
+    expect(el('#resultCount')).to_contain_text('629件')
     p.evaluate("window.blockGeo=true")
     el('#nearby').click()
     expect(el('#nearNote')).to_contain_text('取得できません')
