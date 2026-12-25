@@ -22,7 +22,7 @@ with Server(("127.0.0.1",0),Handler) as server,sync_playwright() as pw:
     b=getattr(pw,os.getenv("ENGINE","chromium")).launch(executable_path=os.getenv("BROWSER_PATH"))
     p=b.new_page(service_workers='block',viewport={'width':390,'height':844})
     p.clock.set_fixed_time("2026-12-25T10:00:00+09:00")
-    p.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin) else r.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'}) if 'raw.githubusercontent.com' in r.request.url else r.abort())
+    p.route("**/*",lambda r:r.abort() if r.request.url==origin+"city-news.json" else r.continue_() if r.request.url.startswith(origin) else r.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'}) if 'raw.githubusercontent.com' in r.request.url else r.abort())
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(origin+'changes.html')
@@ -58,6 +58,11 @@ with Server(("127.0.0.1",0),Handler) as server,sync_playwright() as pw:
     expect(el('#ready span')).to_contain_text('コピー')
     el('[name=shop]').fill("変更")
     expect(el('#ready')).to_be_hidden()
+    p.unroute("**/*")
+    p.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin) else r.abort())
+    p.reload()
+    expect(el("#wire")).not_to_contain_text("確認中")
+    expect(el("#wire")).not_to_contain_text("取得できません")
     assert not errors,errors
     print('News, filters, search, date sorting, draft, duplicate removal, escaping and 4 widths OK')
     b.close()

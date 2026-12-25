@@ -73,8 +73,8 @@
     one("#wire").replaceChildren(out.childElementCount ? out : "追加の見出しはありません。");
   }
   async function load(){
-    for (const path of ["https://raw.githubusercontent.com/kaito2343-1/nakatsu-kurashi-navi/main/city-news.json","city-news.json"]){
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+    for (const path of ["city-news.json","https://raw.githubusercontent.com/kaito2343-1/nakatsu-kurashi-navi/main/city-news.json"]){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
       try {
         const res=await fetch(path,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
         if(!res.ok)continue;
@@ -85,5 +85,6 @@
     }
     one("#wire").textContent="見出しを取得できません。下の公式サイトをご確認ください。";
   }
+  one("#wire").textContent="公式の見出しを確認中…";
   load();
 })();
