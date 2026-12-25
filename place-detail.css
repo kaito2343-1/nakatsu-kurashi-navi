@@ -191,3 +191,32 @@ html.place-modal, html.place-modal body { overflow: hidden !important; overscrol
 }
 
 .sheet-inner .photo-credit{font-size:11px;color:#536862;line-height:1.55;margin:0 0 10px;overflow-wrap:anywhere}.sheet-inner .photo-credit a{color:inherit;text-decoration:underline}
+
+/* 施設写真と訪問案内 */
+#placeSheet .sheet-bar,#placeSheet .sheet-hero{background:#16283f}
+#placeSheet .sheet-body{background:#fcfaf5}
+#placeSheet .sheet-hero:has(img){padding-top:clamp(140px,26vh,255px)}
+#placeSheet .sheet-hero:has(img)::after{background:linear-gradient(transparent 22%,#081a30ed 88%)}
+#placeSheet h2,#placeSheet h3{font-family:var(--mincho,serif)}
+#placeSheet .shot-nav{display:flex;align-items:center;justify-content:space-between;position:absolute;inset:10px 12px auto;gap:6px}
+#placeSheet .shot-nav :is(button,span){background:#102038e8;color:white;border-radius:22px;border:1px solid #ffffff55}
+#placeSheet .shot-nav button{flex:none;width:44px;height:44px;font:26px/1 sans-serif}
+#placeSheet .shot-caption{font-size:13px;padding:5px 11px;line-height:1.45;overflow-wrap:anywhere;max-height:5em;overflow:auto}
+#placeSheet .sheet-links{margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap}
+#placeSheet .sheet-links a,#placeSheet .visit a{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+#placeSheet .sheet-links a{background:white;border:1px solid #b6ccc7;padding:7px 13px;border-radius:10px}
+#placeSheet .sheet-actions a:first-child{background:#16283f!important;border-color:#16283f!important}
+#placeSheet .hours-bar{display:flex;flex-wrap:wrap;justify-content:space-between;color:#51606b;font:12px/1.5 system-ui;margin-top:7px}
+#placeSheet .hours-bar div{position:relative;flex-basis:100%;background:#e5ecea;border-radius:5px;height:8px;margin:4px 0}
+#placeSheet .hours-bar i{position:absolute;top:0;bottom:0;background:#246f60;border-radius:5px}
+#placeSheet :is(.visit,.around){padding:16px;background:white;margin:16px 0;border:1px solid #e4dcc8;border-radius:14px;color:#16283f}
+#placeSheet :is(.visit,.around) h3{font-size:18px;margin:0 0 6px;border-left:3px solid #c9a227;padding-left:10px}
+#placeSheet .visit p{font-size:15px;margin:8px 0}
+#placeSheet :is(.visit,.around) small{display:block;font-size:13px;color:#51606b}
+#placeSheet .around a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;min-height:48px;border-top:1px solid #eee8da;color:#175a50;font-weight:650;text-decoration:none}
+#placeSheet .around a:first-of-type{margin-top:10px}
+#placeSheet .around b{font-size:13px;white-space:nowrap}
+#placeSheet .around span{overflow-wrap:anywhere}
+@media(max-height:550px){#placeSheet .sheet-hero:has(img){padding-top:80px}}
+#placeSheet .visit svg{width:16px;height:16px}
+#placeSheet .shot-nav button[hidden]{display:none!important}

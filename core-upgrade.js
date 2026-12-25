@@ -194,7 +194,7 @@
       hours: known(f.hours), closed: known(f.closed), photo: getFacilityImageUrl(f),
       verified: isFacilityVerified(f), url: detailUrl(f) };
   }
-  window.nakatsuPlace = { icon, info: placeInfo, escape: safeText, url: detailUrl };
+  window.nakatsuPlace = { icon, info: placeInfo, escape: safeText, url: detailUrl, photoForCard };
 
   // 中津の曜日・時刻を使う。曖昧な記載や曜日ごとに異なる時間は推測しない。
   window.getOpenStatus = function (facility, at = Date.now()) {

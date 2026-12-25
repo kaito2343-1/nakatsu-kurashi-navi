@@ -45,6 +45,7 @@
       const place = byId.get(String(row?.facility_id));
       if (!confirmed(place) || !/^https:\/\//i.test(text(row.photo_url))) continue;
       place.imageUrl = text(row.photo_url);
+      (place.publicPhotos ||= []).push(place.imageUrl);
       changed = true;
     }
     for (const row of statuses) {

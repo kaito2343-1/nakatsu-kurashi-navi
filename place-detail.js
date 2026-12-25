@@ -46,11 +46,109 @@
   function fact(kind, label, value, action = "") {
     return '<div><dt>' + icon(kind) + label + '</dt><dd>' + esc(value) + action + '</dd></div>';
   }
+  // 公式ページの記載を個別に照合。掲載名・出典が変わったら再確認する。
+  const visits = {
+    22: ["中津城（奥平家歴史資料館）","https://nakatsuyaba.com/pages/129/","無料300台・大型車可"],
+    21: ["ゆめタウン中津","https://www.izumi.jp/tenpo/nakatsu/access","1,261台"],
+    6002: ["道の駅やまくに","https://nakatsuyaba.com/pages/301/","50台（大型車7台）"],
+    6003: ["珈琲館 ゆめタウン中津店","https://www.izumi.jp/tenpo/nakatsu/shop/food/kohikan","ゆめタウン中津の共用駐車場","珈琲、サンドイッチ、スパゲッティ、カレーなど"],
+    4002: ["スシロー 大分中津店","https://www.akindo-sushiro.co.jp/shop/detail.php?id=245","あり・身障者用区画あり","一皿120円（税込）から","https://www.akindo-sushiro.co.jp/menu/menu_detail/?s_id=285"]
+  };
+  function visit(f) {
+    const v = visits[f.id];
+    if (!v || f.dynamicSource || v[0] !== f.name || v[1] !== f.officialUrl) return "";
+    return '<section class="visit"><h3>お出かけメモ</h3>' +
+      (v[3] ? '<p><b>メニュー</b>　'+esc(v[3])+'</p>' : '') +
+      '<p><b>駐車場</b>　'+esc(v[2])+'</p>' +
+      (v[4] ? outbound(v[4],"店舗別メニュー") : "") +
+      '<small>'+outbound(v[1],"出典")+"　2026年12月25日確認</small></section>";
+  }
+  function hoursBar(f, hours) {
+    if (!hours || !f.reviewed || f.ownerHours) return "";
+    const m = hours.normalize("NFKC").match(/^(\d{1,2}):(\d\d)\s*[〜~-]\s*(\d{1,2}):(\d\d)(?:\(最終入館[^)]+\))?$/);
+    if (!m || +m[2]>59 || +m[4]>59) return "";
+    const start=+m[1]*60 + +m[2], end=+m[3]*60 + +m[4];
+    if (start>=end || end>1440) return "";
+    return '<div class="hours-bar" aria-hidden="true">通常の時間帯<div><i style="left:'+start/14.4+'%;width:'+(end-start)/14.4+'%"></i></div><span>0時</span><span>12時</span><span>24時</span></div>';
+  }
+  function surroundings(f) {
+    if (!f.point || f.dynamicSource) return "";
+    const rad = Math.PI/180, lat=f.point.lat*rad;
+    const rows=[];
+    for (const other of facilities) {
+      if (other.id===f.id || other.dynamicSource || !other.point) continue;
+      const b=other.point.lat*rad, dl=(other.point.lng-f.point.lng)*rad;
+      const metres=12742000*Math.asin(Math.sqrt(Math.sin((b-lat)/2)**2+Math.cos(lat)*Math.cos(b)*Math.sin(dl/2)**2));
+      if (metres<=3000) rows.push({other,metres});
+    }
+    if (!rows.length) return "";
+    return '<section class="around"><h3>この近くを探す</h3><small>この施設からの直線距離・3km以内</small>'+
+      rows.sort((a,b)=>a.metres-b.metres).slice(0,3).map(({other,metres})=>{
+        const distance=metres<50 ? "50m未満" : "約"+(metres<1000 ? Math.round(metres/10)*10+"m" : (metres/1000).toFixed(1)+"km");
+        return '<a href="shops.html?place='+Number(other.id)+'"><span>'+esc(other.name)+'</span><b>'+distance+'　›</b></a>';
+      }).join("")+'</section>';
+  }
+  function gallery(f, image) {
+    const slides=[];
+    const add=(src,label,credit)=>{
+      if (src && !slides.some(p=>p.src===src)) slides.push({src,label,credit});
+    };
+    add(image,f.name);
+    for (const src of f.publicPhotos || []) if (/^https:\/\//i.test(src)) add(src,f.name);
+    const exact=window.nakatsuPhoto?.(f);
+    if (exact) add(exact.src,exact.title,exact);
+    if (f.dynamicSource) return slides;
+    if (f.id===6003 && f.name===visits[6003][0] && f.officialUrl===visits[6003][1]) {
+      const building=lookup(21);
+      const photo=building && window.nakatsuPhoto?.(building);
+      if (photo) add(photo.src,"入居施設の外観・"+building.name,photo);
+    }
+    const card=window.nakatsuPlace.photoForCard?.(f);
+    if (card?.building) add(card.src,"入居施設の外観・"+card.building,card);
+    if (exact && (f.id===20 || f.id===6001)) {
+      const sibling=lookup(f.id===20 ? 6001 : 20);
+      const shot=sibling && window.nakatsuPhoto?.(sibling);
+      if (shot) add(shot.src,(f.id===20?"併設施設・":"入居施設・")+shot.title,shot);
+    }
+    return slides;
+  }
+  function showPhotos(slides) {
+    if (!slides.length) return;
+    const hero=find(".sheet-hero"), caption=find(".shot-caption"), credit=find(".shot-credit");
+    const image=document.createElement("img");
+    image.referrerPolicy="no-referrer";
+    hero.prepend(image);
+    let index=0, start;
+    function draw(delta) {
+      index=(index+delta+slides.length)%slides.length;
+      const shot=slides[index];
+      image.alt=shot.label;
+      image.src=shot.src;
+      caption.textContent=(slides.length>1 ? (index+1)+" / "+slides.length+"　" : "")+shot.label;
+      credit.innerHTML=shot.credit ? window.nakatsuPhotoCredit(shot.credit) : "";
+      for (const btn of hero.querySelectorAll("[data-step]")) btn.hidden=slides.length<2;
+    }
+    image.onerror=()=>{
+      slides.splice(index,1);
+      if (slides.length) return draw(0);
+      image.remove();
+      caption.parentElement.remove();
+      credit.remove();
+    };
+    hero.querySelectorAll("[data-step]").forEach(btn=>btn.onclick=()=>draw(Number(btn.dataset.step)));
+    hero.addEventListener("touchstart",e=>{start=e.touches.length===1 ? e.touches[0] : null;},{passive:true});
+    hero.addEventListener("touchend",e=>{
+      if (!start || slides.length<2) return;
+      const dx=e.changedTouches[0].clientX-start.clientX;
+      if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY)) draw(dx<0?1:-1);
+      start=null;
+    });
+    draw(0);
+  }
   function paint(f) {
     const details = info(f);
     const { phoneOnly, hours, closed, phone, address, tel, map, liveText, status, notes } = details;
-    const credited = !details.photo && window.nakatsuPhoto?.(f);
-    const image = details.photo || credited?.src || "";
+    const slides = gallery(f,details.photo);
     const links = outbound(f.officialUrl, f.directoryLink ? "公式サイト・店舗検索" : "公式情報") + outbound(getInstagramUrl(f), "Instagram");
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
@@ -80,22 +178,23 @@
         '<button data-act="close" autofocus aria-label="閉じる">' + icon("close") + '</button></div>' +
       '<div class="sheet-body">' +
         '<div class="sheet-hero">' +
-          (image ? '<img alt="" decoding="async" referrerpolicy="no-referrer" src="' + esc(image) + '">' : '') +
+          (slides.length ? '<div class="shot-nav"><button data-step="-1" aria-label="前の写真">‹</button><span class="shot-caption" aria-live="polite"></span><button data-step="1" aria-label="次の写真">›</button></div>' : '') +
           '<h2 id="placeTitle">' + esc(f.name) + '</h2>' +
           '<div class="sheet-status"><span class="place-state is-' + status.state + '">' + esc(title) + '</span>' +
             (liveText ? '<span>' + esc(liveText) + '</span>' : "") + '</div></div>' +
-        '<div class="sheet-inner">' + (credited ? window.nakatsuPhotoCredit(credited) : '') + notes +
+        '<div class="sheet-inner">' + '<div class="shot-credit"></div>' + notes + (links ? '<div class="sheet-links">' + links + '</div>' : "") +
           '<dl class="sheet-facts">' +
-            fact("clock", phoneOnly ? "受付時間" : "営業時間", hours || "要確認") +
+            fact("clock", phoneOnly ? "受付時間" : "営業時間", hours || "要確認", hoursBar(f,hours)) +
             (closed ? fact("calendar", phoneOnly ? "休み" : "定休日", closed) : "") +
             (phoneOnly ? "" : fact("pin", "住所", address || "番地は確認中です", address ? copyBtn : "")) +
             (phone ? fact("call", "電話", phone) : "") +
           '</dl>' +
           (officialNote ? '<p class="sheet-note">' + esc(f.memo) + '</p>' : "") +
-          (links ? '<div class="sheet-links">' + links + '</div>' : "") +
+          visit(f) +
           (f.description && !/候補|確認中|データ追加/.test(f.description) ?
             '<p class="sheet-description">' + esc(f.description) + '</p>' : "") +
           (tags.length ? '<ul class="sheet-tags">' + tags.slice(0, 5).map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : "") +
+          surroundings(f) +
           '<div class="sheet-source">' + date + evidence + nearby + more + '<p>' + esc(heading) + '</p>' +
             '<a href="business.html">掲載情報の修正を依頼する</a></div>' +
         '</div></div>' +
@@ -105,8 +204,8 @@
           (address ? "地図で見る" : "地図で検索") + '</a>' : "") +
         (tel ? '<a href="' + tel + '">' + icon("call") + '電話する</a>' : "") +
       '</div>';
-    const img = find(".sheet-hero img");
-    if (img) img.addEventListener("error", () => img.remove(), { once: true });
+    showPhotos(slides);
+
   }
 
   // 画面を開いたままでも受付終了時刻や混雑案内の有効期限を反映。
