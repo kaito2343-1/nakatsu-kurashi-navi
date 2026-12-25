@@ -37,6 +37,18 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
         p.set_viewport_size({'width':w,'height':800})
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     data['events'][0]['title']='<img src=x>テスト'
+    for button in p.locator('#newsTopics button').all():
+        button.click()
+        expect(button).to_have_attribute('aria-pressed','true')
+        assert p.locator('#cityFeed a').count()>0
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    expect(p.locator('#localPress a')).to_have_count(6)
+    p.locator('#newsTopics button').first.click()
+    p.locator('#moreNews').click()
+    links=p.locator('#cityFeed a').evaluate_all('a=>a.map(x=>x.href)')
+    assert len(set(links))==len(links)>10
+    p.evaluate("localStorage.removeItem('nakatsu:city-feed:2')")
+    p.route('**/city-news.json',lambda r:r.fulfill(json=data))
     p.route('https://raw.githubusercontent.com/**',lambda r:r.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'}))
     p.set_viewport_size({'width':390,'height':844})
     p.reload()

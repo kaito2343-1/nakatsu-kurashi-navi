@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parent
 TARGET = ROOT/'city-news.json'
 SOURCES = {'news':'infokubun/topics','city':'infokubun/shiseijoho','events':'kijikubun/event','tourism':'infokubun/kankojoho'}
+EXTRA = {'work': 'kijikubun/kyujin', 'family': 'lifeevent/kosodatekyoiku', 'health': 'bunya/kenkoyobo', 'sport': 'bunya/sportsjinken', 'kids': 'bunya/kosodatekyoiku/teatejosei', 'paper': 'bunya/kohokocho/koho/shihonakatsu'}
 JST = timezone(timedelta(hours=9))
 ATOM = '{http://www.w3.org/2005/Atom}'
 LIMIT = 2000000
@@ -52,20 +53,21 @@ def parse_mall(raw):
 def refresh():
     data=json.loads(TARGET.read_text()) if TARGET.exists() else {}
     failed=[]
-    for key,path in SOURCES.items():
+    for key,path in {**SOURCES, **EXTRA}.items():
         try:
             url='https://www.city-nakatsu.jp/categories/'+path+'/index.atom'
-            with urlopen(url,timeout=20) as response:
+            with urlopen(url,timeout=12) as response:
                 if response.geturl()!=url: raise ValueError('Redirect')
                 rows=parse(response.read(LIMIT+1))
             if data.get(key) and rows[0]['date']<data[key][0]['date']: raise ValueError('Older feed')
             data[key]=rows
         except Exception as error:
             print(key,type(error).__name__,file=sys.stderr)
-            failed.append(key)
+            if key in SOURCES: failed.append(key)
+            else: print('::warning::Unavailable optional feed: '+key)
     # Keep municipal announcements running independently of the shopping centre.
     try:
-        with urlopen(MALL,timeout=20) as response:
+        with urlopen(MALL,timeout=12) as response:
             if response.geturl()!=MALL: raise ValueError('Redirect')
             data['mall']=parse_mall(response.read(LIMIT+1))
     except Exception as error:

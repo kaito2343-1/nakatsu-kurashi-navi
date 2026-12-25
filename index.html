@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="town.css?v=3">
-<link rel="stylesheet" href="journal.css?v=5">
+<link rel="stylesheet" href="journal.css?v=6">
 <link rel="stylesheet" href="place-detail.css?v=3">
 <link rel="stylesheet" href="postcards.css?v=2">
 <script defer src="town.js?v=3"></script>
@@ -21,7 +21,7 @@
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
 <link rel="stylesheet" href="today.css?v=2">
-<script defer src="journal.js?v=8"></script>
+<script defer src="journal.js?v=9"></script>
 <script defer src="today.js?v=2"></script>
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
@@ -127,7 +127,20 @@
 <section id="cityUpdates" class="j-section">
 <div class="j-title"><h2>中津市からのお知らせ</h2><a href="https://www.city-nakatsu.jp/">市公式 ↗</a></div>
 <p>中津市の更新日とテーマ別イラストを表示。開催日・申込期限は各記事でご確認ください。</p>
-<div id="cityFeed"><a href="https://www.city-nakatsu.jp/">中津市の新着情報 ↗</a></div>
+<div id="newsTopics" role="group" aria-label="市のお知らせを絞り込む"></div>
+<div id="cityFeed" aria-live="polite"><a href="https://www.city-nakatsu.jp/">中津市の新着情報 ↗</a></div>
+<button hidden id="moreNews" type="button" aria-controls="cityFeed">もっと見る</button>
+</section>
+<section class="j-section">
+<div class="j-title"><h2>地域の情報源</h2></div>
+<nav id="localPress" aria-label="地域の情報源（外部サイト）">
+<a href="https://smile-pro.net/"><small>グルメ・街の話題</small>Webスマイル</a>
+<a href="https://zimosh.com/"><small>地元ニュース</small>ジモッシュ！</a>
+<a href="https://nakatsuyaba.com/"><small>観光・催し</small>中津耶馬渓観光協会</a>
+<a href="https://www.oitakotsu.co.jp/"><small>バス・運行情報</small>大分交通</a>
+<a href="https://sankoh.aeonmall.jp/"><small>買い物・イベント</small>イオンモール三光</a>
+<a href="https://www.izumi.jp/tenpo/nakatsu/"><small>お店のお知らせ</small>ゆめタウン中津</a>
+</nav>
 </section>
 <section class="j-section"><div class="j-title"><h2>お店・施設を探す</h2><a href="places/">全掲載施設の一覧 →</a></div>
 <nav id="homeCategoryRail" aria-label="カテゴリ別の件数"><a href="shops.html">店舗・施設一覧へ</a></nav>
