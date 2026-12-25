@@ -45,7 +45,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     el('#reviewOnly').check()
     expect(el('#resultCount')).to_contain_text('353件')
     el('#nearby').click()
-    expect(el('#resultCount')).to_contain_text('201件')
+    expect(el('#resultCount')).to_contain_text('203件')
     expect(el('.card-title').first).to_contain_text('中津城')
     assert p.evaluate("""() => {
       const d=getFilteredFacilities().map(f=>state.distances.get(f.id));

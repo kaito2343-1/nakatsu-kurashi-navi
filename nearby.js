@@ -41,7 +41,8 @@
     try {
       navigator.geolocation.getCurrentPosition(({coords}) => {
         if (id !== sequence) return;
-        const located = facilities.filter(f => f.point);
+        const located = facilities.filter(({point:p}) => p && Number.isFinite(p.lat) &&
+          Number.isFinite(p.lng) && Math.abs(p.lat)<=90 && Math.abs(p.lng)<=180);
         if (!located.length || !Number.isFinite(coords.latitude) || Math.abs(coords.latitude)>90 || Math.abs(coords.longitude)>180 || !Number.isFinite(coords.longitude)) return fail();
         if (panel) panel.hidden = false;
         state.distances = new Map(located.map(f => [f.id, distance(coords,f.point)]));
@@ -49,9 +50,11 @@
         button.setAttribute('aria-pressed','true');
         button.textContent = '近い順を解除';
         memo.textContent = '位置を確認した全' + located.length + '件のうち、条件に合う施設を直線距離順で表示します。' +
-          (coords.accuracy > 500 ? '現在地の精度が低いため距離は目安です。' : '');
+          (Number.isFinite(coords.accuracy) && coords.accuracy>0 ?
+            ' 現在地の推定誤差は約'+Math.ceil(coords.accuracy)+'mです。' +
+            (coords.accuracy>100 ? ' 近い施設の順番は前後する場合があります。' : '') : '');
         window.render();
-      }, fail, { enableHighAccuracy:false, maximumAge:60000, timeout:10000 });
+      }, fail, { enableHighAccuracy:true, maximumAge:15000, timeout:10000 });
     } catch { fail(); }
   });
   document.querySelector('#resetBtn')?.addEventListener('click', () => reset(), true);

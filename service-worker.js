@@ -1,6 +1,6 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v40";
+const CACHE = PREFIX + "v41";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
   "changes.html","station.html","family.html","karaage.html","yabakei.html"
@@ -8,9 +8,9 @@ const pages = [
 const assets = [
   "changes.css?v=1","changes.js?v=2",
   "town.css?v=3","town.js?v=3","guide.css?v=1","directory-search.css?v=1","analytics.js?v=2","directory.css?v=3",
-  "app-shell.js?v=33","explore.css?v=1", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=5","catalog-runtime.js?v=4"] : ["catalog.js?v=13"]),
+  "app-shell.js?v=34","explore.css?v=1", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=6","catalog-runtime.js?v=4"] : ["catalog.js?v=14"]),
   "supabase-config.js?v=3","shop-profile-public.js?v=6","dynamic-facilities-extra.js?v=8",
-  "core-upgrade.js?v=15","phase2-features.js?v=7","search-ux-upgrade.js?v=6","nearby.js?v=2","explore.js?v=1","ranking.js?v=2",
+  "core-upgrade.js?v=15","phase2-features.js?v=7","search-ux-upgrade.js?v=6","nearby.js?v=3","explore.js?v=1","ranking.js?v=2",
   "photo-catalog.js?v=2","articles.css?v=1","place-detail.js?v=7","place-detail.css?v=3",
   "photos/aeon.webp","photos/cinema.webp","photos/karaage.webp","photos/road.webp","photos/station.webp","photos/youme.webp",
   "journal.css?v=6","journal.js?v=9","today.js?v=2","today.css?v=2","postcards.css?v=2","postcards.webp","shops-art.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
@@ -24,8 +24,8 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse unchanged assets on the v39 → v40 upgrade.
-    const oldName = PREFIX + "v39";
+    // Reuse unchanged assets on the v40 → v41 upgrade.
+    const oldName = PREFIX + "v40";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {

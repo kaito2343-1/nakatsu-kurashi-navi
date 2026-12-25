@@ -21,7 +21,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     requests=[]
     p.on('request',lambda r:requests.append(r.url))
     p.goto(base+'shops.html')
-    expect(el('#showMap')).to_contain_text('228件')
+    expect(el('#showMap')).to_contain_text('234件')
     assert not any('leaflet' in r or 'gsi.go.jp' in r for r in requests)
     el('#pictures').click()
     expect(el('#resultCount')).to_contain_text('99件')
@@ -33,7 +33,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(el('#mapTotal')).to_contain_text('ありません')
     el('#resetBtn').click()
     expect(el('#resultCount')).to_contain_text('629件')
-    expect(el('#mapSelect option')).to_have_count(228)
+    expect(el('#mapSelect option')).to_have_count(234)
     expect(el('.spot.grouped').first).to_be_visible()
     expect(el('#tileNote')).to_contain_text('取得できません')
     el('.spot.grouped').first.click(force=True)
@@ -48,13 +48,15 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
         p.set_viewport_size({'width':width,'height':815})
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
     el('#nearby').click()
+    expect(el('#nearNote')).to_contain_text('推定誤差は約12m')
+    assert p.evaluate('[10,27,31,810,4050,4052].every(id=>Number.isFinite(state.distances.get(id)))')
     el('#rangeKm').select_option('0.5')
     expect(el('.card-title').first).to_contain_text('中津城')
     assert p.evaluate('getFilteredFacilities().every(f=>state.distances.get(f.id)<=0.5)')
-    assert 0 < el('#mapSelect option').count() < 228
+    assert 0 < el('#mapSelect option').count() < 234
     el('#nearby').click()
     expect(el('#rangeKm')).to_be_hidden()
-    expect(el('#mapSelect option')).to_have_count(228)
+    expect(el('#mapSelect option')).to_have_count(234)
     el('#showMap').click()
     expect(el('#mapPanel')).to_be_hidden()
     p.goto(base+'shops.html?map=1')
@@ -63,5 +65,5 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     el('.spot[title^="中津城（"]').click()
     expect(el('#mapDetail')).to_be_focused()
     assert not errors, errors
-    print('Photo source, empty map, 228 places, selection, detail, radius, reset, offline tiles, 4 widths OK')
+    print('Photo source, empty map, 234 places, selection, detail, radius, reset, offline tiles, 4 widths OK')
     browser.close()
