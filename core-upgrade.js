@@ -254,8 +254,12 @@
 
     const reviewedOnly = document.getElementById("reviewOnly")?.checked;
     const photosOnly = document.getElementById("pictures")?.getAttribute("aria-pressed") === "true";
+    const directOnly = photosOnly && document.getElementById('directPhoto')?.checked;
     const results = facilities.filter(function (facility) {
-      if (photosOnly && !getFacilityImageUrl(facility) && !photoForCard(facility)) return false;
+      if (photosOnly && !getFacilityImageUrl(facility)) {
+        const shot = photoForCard(facility);
+        if (!shot || (directOnly && shot.building)) return false;
+      }
       if (state.distances && state.radius && state.distances.get(facility.id) > state.radius) return false;
       if (state.distances && !state.distances.has(facility.id)) return false;
       if (reviewedOnly && !facility.reviewed) return false;
@@ -338,9 +342,9 @@
     ].find(([re])=>re.test(f.name+" "+f.category))?.[1] || "street");
     const local = /^(chicken|bento|sushi|grill|bar|meal|burger|barber|wash|car|gas|medicine|inn|parking|street|river)$/.test(art);
     const figure = src ? '<figure class="listing-photo"><a ' + link + '><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
-      safeText(src) + '" alt="' + (credit?.building ? safeText(credit.building)+'の外観' : name) + '"></a>' +
+      safeText(src) + '" alt="' + (credit?.building ? safeText(credit.building)+'の外観' : credit ? safeText(credit.title) : name) + '"></a>' +
       (credit?.building ? '<span class="mall-photo">入居施設　'+safeText(credit.building)+'</span>' : '') +
-      (credit ? '<figcaption><details><summary>写真の出典</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
+      (credit ? '<figcaption><details><summary>写真の出典 ・ '+safeText(credit.date.slice(0,4))+'年撮影</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
     const km = state.distances?.get(f.id);
     const proximity = km === undefined ? "" : row("pin","直線距離","現在地から約" + (km < 1 ? Math.max(10, Math.round(km*100)*10) + "m" : km.toFixed(1) + "km"));
     const preview = proximity + row("clock", f.civic?.kind==="hospital" ? "受付時間" : "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
@@ -354,7 +358,7 @@
         '<button class="fav-btn" type="button" data-id="' + safeText(f.id) + '" aria-label="' + name +
           'をお気に入りに追加・解除" aria-pressed="' + favorite + '">' + icon("star") + '</button></div>' +
       (info.liveText ? '<strong class="place-live">' + safeText(info.liveText) + '</strong>' : "") +
-      (art ? '<div class="postcard-row"><i aria-hidden="true" class="postcard '+(local?"local ":"")+'art-'+art+'"></i>' : '') +
+      (art ? '<div class="postcard-row"><div class="art-stamp"><i aria-hidden="true" class="postcard '+(local?"local ":"")+'art-'+art+'"></i><small>イラスト</small></div>' : '') +
       (preview ? '<dl class="place-preview">' + preview + '</dl>' :
         '<p class="card-desc">' + safeText(f.description || "詳しい情報は確認中です。") + '</p>') +
       (art ? '</div>' : '') +
@@ -392,7 +396,7 @@
       const active = state.category === preset.key ? "active" : "";
 
       html += '<button class="cat-btn ' + active + '" aria-pressed="' + Boolean(active) + '" type="button" data-category="' + safeText(preset.key) + '">' +
-        (art && document.getElementById("showMap") ? '<i aria-hidden="true" class="postcard '+(local?'local ':'')+'art-'+art+'"></i>' : '') +
+        (art && document.getElementById("showMap") ? '<i aria-hidden="true" class="postcard '+(local?'local ':'')+'art-'+art+'"></i><small>イラスト</small></div>' : '') +
         safeText(preset.label) +
         ' <span class="cat-count">(' + count + ')</span>' +
       '</button>';

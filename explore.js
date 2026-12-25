@@ -123,11 +123,18 @@
     refresh(true);
     if(!panel.hidden)toggle.scrollIntoView({block:'start',behavior:motion?'smooth':'instant'});
   };
+  const direct=el('directPhoto');
+  function setPhotos(active){
+    photos.setAttribute('aria-pressed',String(active));
+    el('photoScope').hidden=!active;
+    if(!active) direct.checked=false;
+  }
+  direct.onchange=()=>window.render();
   photos.onclick=()=>{
-    photos.setAttribute('aria-pressed',String(photos.getAttribute('aria-pressed')!=='true'));
+    setPhotos(photos.getAttribute('aria-pressed')!=='true');
     window.render();
   };
-  el('resetBtn').addEventListener('click',()=>photos.setAttribute('aria-pressed','false'),true);
+  el('resetBtn').addEventListener('click',()=>setPhotos(false),true);
   document.addEventListener('nakatsu:rendered',()=>refresh());
   document.addEventListener('nakatsu:app-ready',()=>{
     photos.disabled=toggle.disabled=false;

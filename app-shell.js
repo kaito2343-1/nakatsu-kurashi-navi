@@ -5,11 +5,11 @@
   const listings = ["home","shops","favorites","rankings"].includes(page);
   const SCRIPTS = listings ? [
     "catalog.js?v=14", "supabase-config.js?v=3", "shop-profile-public.js?v=6",
-    "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=2", "core-upgrade.js?v=15"
+    "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=3", "core-upgrade.js?v=16"
   ] : [];
   if (page === "shops" || page === "favorites") {
-    SCRIPTS.push("phase2-features.js?v=7", "search-ux-upgrade.js?v=6");
-    if (page === "shops") SCRIPTS.push("nearby.js?v=3","explore.js?v=1");
+    SCRIPTS.push("phase2-features.js?v=8", "search-ux-upgrade.js?v=6");
+    if (page === "shops") SCRIPTS.push("nearby.js?v=3","explore.js?v=2");
   }
   if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=7");
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");

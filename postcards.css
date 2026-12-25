@@ -53,3 +53,8 @@
 #main #cardList .place-card .fav-btn[aria-pressed=true] svg{fill:currentColor}
 #main #cardList .postcard-row dd{font-size:15px;color:#273e4c}
 @media(max-width:359px){#cityFeed h3+a{grid-template-columns:76px minmax(0,1fr);padding:9px}#cityFeed h3+a span{font-size:16px}}
+
+/* Illustrations represent categories, never the named venue. */
+.art-stamp{position:relative;min-width:0}
+.art-stamp small{position:absolute;bottom:5px;left:5px;background:#102638e8;color:white;font:600 11px/1.6 system-ui;letter-spacing:.04em;padding:1px 6px;border-radius:5px;pointer-events:none}
+#main #cardList .art-stamp .postcard{border-radius:12px}

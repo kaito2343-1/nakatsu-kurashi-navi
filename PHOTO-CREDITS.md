@@ -17,3 +17,11 @@
 ## 第17回　テーマ別のイラスト
 
 postcards.webp と shops-art.webp は本サイト用にAIで生成した各16点のテーマ別イラスト。掲載店の外観・商品や市の発表時の実景を撮影したものではありません。記事の見出しや施設の種類に応じて表示します。市のサイトから記事写真を転載していません。
+
+## 第27回　市役所・耶馬溪の施設写真
+
+2026年12月25日に原版・撮影者・ライセンスを照合。縮小、WebP変換、表示時のトリミングを行い、各写真は記載のライセンスで提供。現在の状況と異なる場合があります。
+
+- [中津市役所 本庁舎](https://commons.wikimedia.org/wiki/File:Nakatsu_city_hall.JPG)　アラツク・2015年4月撮影　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)　photos/landmarks/hall.webp
+- [青の洞門 北側入口](https://commons.wikimedia.org/wiki/File:North_entrance_of_Aonodomon_Tunnel.jpg)　そらみみ・2017年4月30日撮影　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)　photos/landmarks/tunnel.webp
+- [耶馬溪橋](https://commons.wikimedia.org/wiki/File:Yabakei_Bridge.jpg)　STA3816・2014年6月13日撮影　[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)　photos/landmarks/bridge.webp
