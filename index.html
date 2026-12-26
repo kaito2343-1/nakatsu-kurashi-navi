@@ -12,8 +12,8 @@
 <meta name="theme-color" content="#123b45">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="town.css?v=3">
-<link rel="stylesheet" href="journal.css?v=6">
+<link rel="stylesheet" href="town.css?v=4">
+<link rel="stylesheet" href="journal.css?v=7">
 <link rel="stylesheet" href="place-detail.css?v=3">
 <link rel="stylesheet" href="postcards.css?v=3">
 <script defer src="town.js?v=3"></script>
@@ -21,7 +21,7 @@
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
 <link rel="stylesheet" href="today.css?v=2">
-<script defer src="journal.js?v=9"></script>
+<script defer src="journal.js?v=10"></script>
 <script defer src="today.js?v=2"></script>
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
@@ -53,6 +53,7 @@
  <picture><source media="(max-width:700px)" srcset="castle-small.webp"><img src="castle.webp" width="960" height="720" alt="青空の下の中津城天守" fetchpriority="high"></picture>
  <div><span>城下町さんぽ</span><h1>中津城から、<br>歴史をたどる休日。</h1><b>３つの寄り道を見る　→</b></div>
  </a>
+ <div class="story-switch" hidden><button aria-label="前の特集">‹</button><output aria-live="polite">1 / 3</output><button aria-label="次の特集">›</button></div>
  <details class="rights"><summary>写真の出典</summary>「<a href="https://commons.wikimedia.org/wiki/File:中津城天守.jpg">中津城天守</a>」ほっきー、2022年5月22日撮影。<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。縮小・WebP化・トリミング。</details>
  </div>
 <section id="today" aria-labelledby="todayName">
@@ -70,7 +71,7 @@
   <div id="tForecast">大分県北部の予報</div>
  </div>
  <div class="t-rain"><span id="tPop">降水確率を確認中</span><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=440000">気象庁 ↗</a></div>
- <nav aria-label="今日のおすすめ"><a href="#events" id="tEvents">今日の催し</a><a href="shops.html?open=1" id="tOpen">営業中の目安</a><a href="#cityUpdates">地域ニュース</a><a href="#localDesk">暮らしの情報</a></nav>
+ <nav aria-label="今日のおすすめ"><a href="#events" id="tEvents">今日の催し</a><a href="#events" id="weekLink">今週末の催し</a><a href="shops.html?open=1" id="tOpen">営業中の目安</a><a href="#changes">開店・閉店</a><a href="#cityUpdates">地域ニュース</a><a href="#localDesk">暮らしの情報</a></nav>
 </section>
 </div>
  <section id="events" class="j-section">
@@ -82,38 +83,13 @@
  </section>
 <section class="j-section" id="areas">
 <div class="j-title"><h2>中津で何する？</h2><a href="articles.html">特集を読む →</a></div>
-<div class="editorial">
+<div class="editorial" tabindex="0" role="region" aria-label="中津の特集">
 <a href="station.html"><img src="photos/station.webp" alt="中津駅北口" loading="lazy"><small>中津駅周辺</small><strong>駅で待ち合わせ、どこへ行く？</strong></a>
 <a href="karaage.html"><img src="photos/karaage.webp" alt="中津からあげのイメージ" loading="lazy"><small>食べ歩き</small><strong>中津からあげ、持ち帰りの３軒</strong></a>
 <a href="yabakei.html"><img src="photos/road.webp" alt="道の駅やまくに" loading="lazy"><small>耶馬溪・山国</small><strong>山あいの温泉と道の駅をめぐる</strong></a>
 </div>
 <details class="rights"><summary>特集写真の出典</summary>中津駅北口はそらみみ、道の駅やまくにはSanjo（CC BY-SA 4.0）。中津からあげはMti（CC BY-SA 3.0、紹介店舗とは別の写真）。縮小・WebP化・トリミング。<a href="articles.html">各原版とライセンスを見る</a></details>
 <nav class="area-links" aria-label="地域で探す"><a href="shops.html?map=1">地図で探す</a><a href="shops.html?q=中津駅">中津駅</a><a href="shops.html?q=三光">三光</a><a href="shops.html?q=本耶馬渓">本耶馬渓</a><a href="shops.html?q=耶馬溪">耶馬溪</a><a href="shops.html?q=山国">山国</a></nav>
-</section>
-<section class="j-section" id="life"><div class="j-title"><h2>暮らしと子育て</h2></div>
-<div class="civic">
-<a href="family.html"><b>子どもと室内で遊ぶ</b>児童館・子育て支援センター</a>
-<a href="https://www.city-nakatsu.jp/doc/2021031100031/"><b>ごみを出す日を調べる ↗</b>中津市の地区別カレンダー</a>
-<a href="shops.html?q=市役所"><b>市役所・支所に行く</b>窓口の時間と連絡先</a>
-<a href="shops.html?category=薬局"><b>薬局を探す</b>調剤薬局・ドラッグストア</a>
-</div></section>
-<section id="localDesk" class="j-section">
- <div class="j-title"><h2>今日の暮らし</h2><a href="changes.html">開店・閉店へ →</a></div>
- <a id="tAlert" hidden></a>
- <a id="winterInfo" hidden href="https://www.city-nakatsu.jp/doc/2026111100017/file_contents/0812.pdf#page=15">年末年始の休み　市立図書館は12/29〜1/5、歴史博物館は12/28〜1/4。ごみ収集など市の案内を見る（PDF）</a>
- <a id="tPay" hidden href="shops.html?q=なかつpay">なかつpay 電子券は1月3日まで　市の8月リストから25店を見る →</a>
- <div class="t-links">
- <a href="https://www.city-nakatsu.jp/doc/2025051900015/">休日当番医</a>
- <a href="https://www.city-nakatsu.jp/doc/2026011900120/">地区別ごみ収集</a>
- <a href="https://www.pref.oita.jp/soshiki/18700/dourokisei.html">道路の通行規制</a>
- <a href="https://www.city-nakatsu.jp/doc/2026083100084/">なかつpay 市の案内</a>
- <a href="https://www.izumi.jp/tenpo/nakatsu/chirashi">ゆめタウンのチラシ</a>
- <a href="https://gogo.gs/search?ac=44203">ガソリン価格</a>
- <a href="https://www.city-nakatsu.jp/doc/2020032700011/">市内の求人</a>
- <a href="https://www.city-nakatsu.jp/doc/2012042300039/">バスの時刻表</a>
- </div>
- <p>リンク先で対象日・地域をご確認ください。ガソリン価格は投稿情報です。</p>
- <a id="tPlan" href="station.html">中津駅周辺の食事とカフェを見る →</a>
 </section>
 <section id="changes" class="j-section">
  <div class="j-title"><h2>開店・閉店のお知らせ</h2><a href="changes.html">一覧を見る →</a></div>
@@ -141,6 +117,31 @@
 <a href="https://sankoh.aeonmall.jp/"><small>買い物・イベント</small>イオンモール三光</a>
 <a href="https://www.izumi.jp/tenpo/nakatsu/"><small>お店のお知らせ</small>ゆめタウン中津</a>
 </nav>
+</section>
+<section class="j-section" id="life"><div class="j-title"><h2>暮らしと子育て</h2></div>
+<div class="civic">
+<a href="family.html"><b>子どもと室内で遊ぶ</b>児童館・子育て支援センター</a>
+<a href="https://www.city-nakatsu.jp/doc/2021031100031/"><b>ごみを出す日を調べる ↗</b>中津市の地区別カレンダー</a>
+<a href="shops.html?q=市役所"><b>市役所・支所に行く</b>窓口の時間と連絡先</a>
+<a href="shops.html?category=薬局"><b>薬局を探す</b>調剤薬局・ドラッグストア</a>
+</div></section>
+<section id="localDesk" class="j-section">
+ <div class="j-title"><h2>今日の暮らし</h2><a href="changes.html">開店・閉店へ →</a></div>
+ <a id="tAlert" hidden></a>
+ <a id="winterInfo" hidden href="https://www.city-nakatsu.jp/doc/2026111100017/file_contents/0812.pdf#page=15">年末年始の休み　市立図書館は12/29〜1/5、歴史博物館は12/28〜1/4。ごみ収集など市の案内を見る（PDF）</a>
+ <a id="tPay" hidden href="shops.html?q=なかつpay">なかつpay 電子券は1月3日まで　市の8月リストから25店を見る →</a>
+ <div class="t-links">
+ <a href="https://www.city-nakatsu.jp/doc/2025051900015/">休日当番医</a>
+ <a href="https://www.city-nakatsu.jp/doc/2026011900120/">地区別ごみ収集</a>
+ <a href="https://www.pref.oita.jp/soshiki/18700/dourokisei.html">道路の通行規制</a>
+ <a href="https://www.city-nakatsu.jp/doc/2026083100084/">なかつpay 市の案内</a>
+ <a href="https://www.izumi.jp/tenpo/nakatsu/chirashi">ゆめタウンのチラシ</a>
+ <a href="https://gogo.gs/search?ac=44203">ガソリン価格</a>
+ <a href="https://www.city-nakatsu.jp/doc/2020032700011/">市内の求人</a>
+ <a href="https://www.city-nakatsu.jp/doc/2012042300039/">バスの時刻表</a>
+ </div>
+ <p>リンク先で対象日・地域をご確認ください。ガソリン価格は投稿情報です。</p>
+ <a id="tPlan" href="station.html">中津駅周辺の食事とカフェを見る →</a>
 </section>
 <section class="j-section"><div class="j-title"><h2>お店・施設を探す</h2><a href="places/">全掲載施設の一覧 →</a></div>
 <nav id="homeCategoryRail" aria-label="カテゴリ別の件数"><a href="shops.html">店舗・施設一覧へ</a></nav>

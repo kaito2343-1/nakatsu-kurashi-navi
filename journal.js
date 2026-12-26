@@ -25,9 +25,9 @@
   let mode = "0";
   const shifted = (iso,n) => new Date(Date.parse(iso+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
   const short = iso => iso.slice(5).replace("-","/");
-  function days() {
+  function days(period=mode) {
     const now = today();
-    if (mode === "weekend") {
+    if (period === "weekend") {
       const dow = new Date(now+"T00:00:00Z").getUTCDay();
       return dow === 0 ? [now] : [shifted(now,6-dow),shifted(now,7-dow)];
     }
@@ -45,6 +45,9 @@
     const now = today();
     const count = events.filter(([s,e,,, ,museum])=>matches(now,s,e,museum)).length;
     document.querySelector('#tEvents').textContent='今日の催し '+count+'件';
+    const weekend=days('weekend');
+    const total=events.filter(([s,e,,,,museum])=>weekend.some(day=>matches(day,s,e,museum))).length;
+    document.getElementById('weekLink').textContent='今週末の催し '+total+'件';
     field.min = now;
     if (mode === "date" && (!field.value || field.value < now)) mode="0";
     const selected = days();
@@ -272,4 +275,51 @@
   for (const event of ['nakatsu:app-ready','nakatsu:facilities-updated']) document.addEventListener(event,fill);
   window.addEventListener('storage',()=>{ if(typeof loadFavorites==='function') loadFavorites(); fill(); });
   window.addEventListener('pageshow',e=>{if(e.persisted) fill();});
+})();
+
+(() => {
+  const box=document.querySelector('.stories'), bar=box.querySelector('.story-switch');
+  const cover=box.querySelector('.cover'), credit=box.querySelector('.rights');
+  const original=cover.innerHTML, attribution=credit.innerHTML;
+  const stories=[
+    null,
+    ['tunnel','青の洞門 北側入口','耶馬溪さんぽ','青の洞門から、','山あいの温泉へ。','耶馬溪の特集へ','yabakei.html','そらみみ','2017年4月30日','North_entrance_of_Aonodomon_Tunnel.jpg','4.0'],
+    ['bridge','耶馬溪橋','本耶馬渓','川に架かる、','八連の石のアーチ。','耶馬溪橋を見る','shops.html?place=2089','STA3816','2014年6月13日','Yabakei_Bridge.jpg','3.0']
+  ];
+  let index=0;
+  function show(step){
+    index=(index+step+stories.length)%stories.length;
+    credit.open=false;
+    if(!index){
+      cover.href='#walk';
+      cover.innerHTML=original;
+      credit.innerHTML=attribution;
+    }else{
+      const [file,alt,tag,line,end,cta,url,author,date,source,license]=stories[index];
+      cover.href=url;
+      cover.innerHTML=`<picture><img src="photos/landmarks/${file}.webp" alt="${alt}"></picture><div><span>${tag}</span><h1>${line}<br>${end}</h1><b>${cta}　→</b></div>`;
+      credit.innerHTML=`<summary>写真の出典</summary><a href="https://commons.wikimedia.org/wiki/File:${source}">${alt}</a>　${author}、${date}撮影。<a href="https://creativecommons.org/licenses/by-sa/${license}/">CC BY-SA ${license}</a>。縮小・WebP化・トリミング。`;
+    }
+    bar.querySelector('output').textContent=(index+1)+' / '+stories.length;
+    bar.querySelector('output').setAttribute('aria-label',cover.querySelector('h1').textContent);
+  }
+  bar.hidden=false;
+  bar.firstElementChild.onclick=()=>show(-1);
+  bar.lastElementChild.onclick=()=>show(1);
+  document.getElementById('weekLink').onclick=()=>document.querySelector('[data-offset="weekend"]').click();
+  const rail=document.querySelector('.editorial');
+  rail.addEventListener('keydown',e=>{
+    if(e.target!==rail || !['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(rail.firstElementChild.offsetWidth+14)});
+  });
+  if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const observer=new IntersectionObserver(entries=>{
+      for(const item of entries) if(item.isIntersecting){
+        item.target.classList.add('arrived');
+        observer.unobserve(item.target);
+      }
+    });
+    document.querySelectorAll('.j-section>.j-title,.editorial a,.t-stores a').forEach(node=>observer.observe(node));
+  }
 })();

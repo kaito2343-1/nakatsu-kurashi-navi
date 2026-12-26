@@ -17,6 +17,21 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     el=page.locator
     expect(el("#homeCategoryRail small").first).to_have_text("629件")
     assert el(".stories img").evaluate_all("imgs=>imgs.every(i=>i.naturalWidth>0)")
+    for target in ('yabakei.html','shops.html?place=2089','#walk'):
+        el('.story-switch button').last.click()
+        expect(el('.cover')).to_have_attribute('href',target)
+        expect(el('.cover img')).to_have_js_property('complete',True)
+        assert el('.cover img').evaluate("x=>x.naturalWidth>0")
+    el('#weekLink').click()
+    expect(el('[data-offset=weekend]')).to_have_attribute('aria-pressed','true')
+    expect(el('#localDay')).to_contain_text('12/26')
+    expect(el('#localDay')).to_contain_text('12/27')
+    el('#tEvents').click()
+    expect(el('#eventDay')).to_have_value('2026-12-24')
+    el('.editorial').press('ArrowRight')
+    page.wait_for_function("document.querySelector('.editorial').scrollLeft>0")
+    page.emulate_media(reduced_motion='reduce')
+    assert el('.cover img').evaluate("x=>getComputedStyle(x).animationName")=='none'
     for w in [390,320,768,1280]:
         page.set_viewport_size({"width":w,"height":844})
         if os.getenv("SHOTS"):
