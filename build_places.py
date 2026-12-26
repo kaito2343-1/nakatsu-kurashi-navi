@@ -18,12 +18,13 @@ def generate(root, rows):
         title = e(title) + '｜中津くらしナビ'
         data = json.dumps(schema, ensure_ascii=False).replace('<', r'\u003c')
         dest = root / (path if path.endswith('.html') else path+'index.html')
+        extra_css='<link rel="stylesheet" href="../directory-groups.css?v=1">' if path=='places/' else ''
         dest.write_text(f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{e(description)}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{e(description)}">
-<link rel="stylesheet" href="../directory.css?v=3"><link rel="icon" href="../icons/favicon-32.png">
+<link rel="stylesheet" href="../directory.css?v=3">{extra_css}<link rel="icon" href="../icons/favicon-32.png">
 <script type="application/ld+json">{data}</script><meta property="og:type" content="website"><meta property="og:image" content="{BASE}icons/icon-512.png"><meta name="twitter:card" content="summary"><script defer src="../analytics.js?v=2"></script></head>
 <body><header><a href="../">中津くらしナビ</a><a href="../shops.html">施設検索</a></header>
 <main>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
@@ -94,5 +95,35 @@ def generate(root, rows):
     for old in folder.glob('*.html'):
         if old.stem.isdigit() and 'places/'+old.name not in urls:
             raise ValueError(f'Plan the redirect for {old} before retiring its page')
-    page('places/','中津市のお店・施設一覧','中津市のお店・施設を名前から探す。',f'<h1>中津のお店・施設</h1><p>掲載一覧 {len(links)}件</p><a class="primary" href="../shops.html">キーワード・営業中で探す →</a><ul>'+'\n'.join(links)+'</ul>',{'@context':'https://schema.org','@type':'CollectionPage','name':'中津のお店・施設','url':BASE+'places/'})
+    # Keep every destination in the HTML so links work without JavaScript.
+    import re
+    groups=[
+        ('food','グルメ',r'からあげ|^カフェ|ラーメン|定食|居酒屋|弁当|飲食|焼肉|肉料理|ご飯|パン屋|洋菓子'),
+        ('shops','買い物',r'スーパー|雑貨|ファッション|ペット'),
+        ('health','病院・薬局',r'病院|歯科|薬局|ドラッグ'),
+        ('school','子育て・教育',r'学校|大学|幼稚園|こども園|学習塾'),
+        ('visit','観光・公園',r'観光|公園|釣り|ホテル|ゲーム'),
+        ('rain','雨の日',r'雨の日'),
+        ('public','手続き・相談',r'市役所|相談|銀行'),
+        ('drive','車・駐車場',r'車|ガソリン'),
+        ('life','暮らし・美容',r'.')
+    ]
+    grouped={key:[] for key,_,_ in groups}
+    for f,anchor in zip(sorted(rows,key=lambda x:x['name']),links):
+        key=next(key for key,_,pat in groups if re.search(pat,f['category']))
+        grouped[key].append(anchor)
+    menu=[]
+    sections=[]
+    for key,label,_ in groups:
+        items=grouped[key]
+        if not items: continue
+        menu.append(f'<a href="#{key}">{label}<small>{len(items)}件</small></a>')
+        sections.append(f'<section id="{key}"><h2>{label} <small>{len(items)}件</small></h2><ul>'+ '\n'.join(items)+'</ul><a class="back" href="#categories">分類に戻る ↑</a></section>')
+    directory=f"""<div id="directory"><h1>中津市のお店・施設一覧</h1>
+<p>全{len(links)}件。分類を選ぶと、その一覧に移動します。</p>
+<a class="primary" href="../shops.html">店名・営業中・現在地から探す →</a>
+<nav id="categories" aria-label="施設の分類">{''.join(menu)}</nav>
+{''.join(sections)}</div>"""
+    page('places/','中津市のお店・施設一覧','中津市の飲食店、スーパー、病院・薬局、学校、公共施設などを分類別に探せます。',directory,{'@context':'https://schema.org','@type':'CollectionPage','name':'中津市のお店・施設一覧','url':BASE+'places/'})
+    (root/'sitemap.txt').write_text(''.join(BASE+path+'\n' for path in urls),encoding='utf8')
     (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{path}</loc></url>\n' for path in urls)+'</urlset>\n')

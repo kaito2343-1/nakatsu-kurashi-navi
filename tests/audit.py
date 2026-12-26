@@ -68,6 +68,11 @@ for file,scan in pages.items():
         count+=1
 urls=[node.text for node in ElementTree.parse(root/'sitemap.xml').findall('.//{*}loc')]
 assert len(set(urls))==len(urls)
+assert (root/'sitemap.txt').read_text().splitlines()==urls
+directory=pages[root/'places/index.html']
+assert all(str(f['id'])+'.html' in directory.refs for f in rows if f.get('reviewed'))
+home_places=re.findall(r'data-place="(\d+)" href="places/(\d+)\.html"',(root/'index.html').read_text())
+assert len(home_places)==9 and all(a==b and (root/f'places/{b}.html').is_file() for a,b in home_places)
 titles=set()
 for url in urls:
     assert url.startswith(base)
