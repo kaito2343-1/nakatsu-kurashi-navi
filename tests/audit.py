@@ -68,10 +68,17 @@ for file,scan in pages.items():
         count+=1
 urls=[node.text for node in ElementTree.parse(root/'sitemap.xml').findall('.//{*}loc')]
 assert len(set(urls))==len(urls)
+titles=set()
 for url in urls:
     assert url.startswith(base)
     path=root/url.removeprefix(base)
     s=(path/'index.html' if path.is_dir() else path).read_text()
     assert f'rel="canonical" href="{url}"' in s and 'noindex' not in s
+    title=re.search(r'<title>([^<]+)</title>',s)
+    assert title and title[1] not in titles,url
+    titles.add(title[1])
+    assert re.search(r'name="description" content="[^"]+"',s),url
+    image=re.search(r'property="og:image" content="([^"]+)"',s)
+    assert image and image[1].startswith(base) and (root/image[1].removeprefix(base)).is_file(),url
     for schema in re.findall(r'type="application/ld\+json">(.*?)</script>',s,re.S):json.loads(schema)
 if not writer:print(len(rows),'places',sum(bool(f.get('reviewed')) for f in rows),'dated',sum(bool(f.get('point')) for f in rows),'coordinates',dict(stats),'missing/unclear',len(pages),'HTML',count,'local references',len(urls),'sitemap URLs')

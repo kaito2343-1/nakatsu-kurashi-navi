@@ -50,7 +50,7 @@ def generate_guides(root,rows):
 <meta property="og:title" content="{title}｜中津くらしナビ"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{BASE}icons/icon-512.png">
 <link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="town.css?v=4"><link rel="stylesheet" href="guide.css?v=1">
-<script defer src="town.js?v=3"></script><script defer src="analytics.js?v=2"></script>
+<script defer src="town.js?v=4"></script><script defer src="analytics.js?v=2"></script>
 <script type="application/ld+json">{schema}</script></head>
 <body data-page="guide"><a href="#guide" class="skip-town">本文へ移動</a>
 {frame(slug)}

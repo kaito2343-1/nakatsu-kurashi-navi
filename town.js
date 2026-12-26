@@ -63,6 +63,6 @@
         {duration:270,easing:'ease-out'});
     }
   });
-  document.querySelectorAll('.journal .j-title, .editorial img, #cityFeed h3').forEach(el => observer.observe(el));
+  document.querySelectorAll('.journal .j-title, .t-stores a, #cityFeed h3').forEach(el => observer.observe(el));
   motion.addEventListener?.('change',()=>observer.disconnect(),{once:true});
 })();

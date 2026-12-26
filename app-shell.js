@@ -92,6 +92,17 @@
   }
 
 
+  // Let the browser fetch the scripts while the catalog is being decoded.
+  // Their execution order is still controlled by loadScripts.
+  if (listings && typeof DecompressionStream === "function") {
+    for (const src of SCRIPTS.slice(1)) {
+      const hint = document.createElement("link");
+      hint.rel = "preload";
+      hint.as = "script";
+      hint.href = BASE + src;
+      document.head.appendChild(hint);
+    }
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {

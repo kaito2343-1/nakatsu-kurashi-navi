@@ -363,13 +363,4 @@
     e.preventDefault();
     rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(rail.firstElementChild.offsetWidth+14)});
   });
-  if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const observer=new IntersectionObserver(entries=>{
-      for(const item of entries) if(item.isIntersecting){
-        item.target.classList.add('arrived');
-        observer.unobserve(item.target);
-      }
-    });
-    document.querySelectorAll('.j-section>.j-title,.editorial a,.t-stores a').forEach(node=>observer.observe(node));
-  }
 })();

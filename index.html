@@ -13,16 +13,18 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="town.css?v=4">
-<link rel="stylesheet" href="journal.css?v=8">
+<link rel="stylesheet" href="journal.css?v=9">
 <link rel="stylesheet" href="place-detail.css?v=3">
 <link rel="stylesheet" href="postcards.css?v=3">
-<script defer src="town.js?v=3"></script>
+<script defer src="town.js?v=4"></script>
 <script defer src="analytics.js?v=2"></script>
+<link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=6">
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
 <link rel="stylesheet" href="today.css?v=2">
-<script defer src="journal.js?v=11"></script>
+<script defer src="journal.js?v=12"></script>
 <script defer src="today.js?v=2"></script>
+<link rel="preload" as="script" href="catalog-runtime.js?v=4">
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
 <!-- frame -->
@@ -87,9 +89,9 @@
 <section class="j-section" id="areas">
 <div class="j-title"><h2>中津で何する？</h2><a href="articles.html">特集を読む →</a></div>
 <div class="editorial" tabindex="0" role="region" aria-label="中津の特集">
-<a href="station.html"><img src="photos/station.webp" alt="中津駅北口" loading="lazy"><small>中津駅周辺</small><strong>駅で待ち合わせ、どこへ行く？</strong></a>
-<a href="karaage.html"><img src="photos/karaage.webp" alt="中津からあげのイメージ" loading="lazy"><small>食べ歩き</small><strong>中津からあげ、持ち帰りの３軒</strong></a>
-<a href="yabakei.html"><img src="photos/road.webp" alt="道の駅やまくに" loading="lazy"><small>耶馬溪・山国</small><strong>山あいの温泉と道の駅をめぐる</strong></a>
+<a href="station.html"><img data-preview="photos/station.webp" alt="中津駅北口" loading="lazy"><small>中津駅周辺</small><strong>駅で待ち合わせ、どこへ行く？</strong></a>
+<a href="karaage.html"><img data-preview="photos/karaage.webp" alt="中津からあげのイメージ" loading="lazy"><small>食べ歩き</small><strong>中津からあげ、持ち帰りの３軒</strong></a>
+<a href="yabakei.html"><img data-preview="photos/road.webp" alt="道の駅やまくに" loading="lazy"><small>耶馬溪・山国</small><strong>山あいの温泉と道の駅をめぐる</strong></a>
 </div>
 <details class="rights"><summary>特集写真の出典</summary>中津駅北口はそらみみ、道の駅やまくにはSanjo（CC BY-SA 4.0）。中津からあげはMti（CC BY-SA 3.0、紹介店舗とは別の写真）。縮小・WebP化・トリミング。<a href="articles.html">各原版とライセンスを見る</a></details>
 <nav class="area-links" aria-label="地域で探す"><a href="shops.html?map=1">地図で探す</a><a href="shops.html?q=中津駅">中津駅</a><a href="shops.html?q=三光">三光</a><a href="shops.html?q=本耶馬渓">本耶馬渓</a><a href="shops.html?q=耶馬溪">耶馬溪</a><a href="shops.html?q=山国">山国</a></nav>
@@ -171,5 +173,5 @@
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津くらしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=35"></script>
+<script src="app-shell.js?v=36"></script>
 </body></html>
