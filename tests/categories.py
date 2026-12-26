@@ -14,6 +14,9 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     toggle=page.locator('#expandCategories')
     nav=page.locator('#categoryScroll')
     expect(nav.locator('button').first).to_be_visible()
+    card=page.locator(".place-card").first
+    expect(card).to_have_css("border-radius","20px")
+    assert "linear-gradient" in card.evaluate("e=>getComputedStyle(e).backgroundImage")
     toggle.click()
     expect(toggle).to_have_attribute('aria-expanded','true')
     for width in [320,390,768,1280]:

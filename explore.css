@@ -99,7 +99,7 @@
 #main #categoryScroll.expanded .postcard{width:32px}
 #main #categoryScroll button:focus-visible,#expandCategories:focus-visible{outline:3px solid #b44316;outline-offset:2px}
 
-#main #cardList .place-card{border-radius:20px;box-shadow:0 5px 16px #133b4110;background:linear-gradient(150deg,var(--tint),#fff 54%)}
+#main #cardList .place-card{border-radius:20px!important;box-shadow:0 5px 16px #133b4110!important;background:linear-gradient(150deg,var(--tint),#fff 54%)!important}
 #main #cardList .place-card .card-category{color:var(--tone);font-weight:700}
 #main #cardList .place-card .art-stamp{transform:rotate(-2deg);margin:4px;align-self:start;border:4px solid white;border-radius:14px;box-shadow:0 2px 9px #183f4826;background:white}
 #main #cardList .place-card .place-preview{border-left:1px solid #153b4521;padding-left:10px}
@@ -107,7 +107,7 @@
 @media(max-width:359px){#main #cardList .place-card .art-stamp{transform:none;border-width:2px;margin:0}}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
  #main #cardList .place-card{transition:box-shadow .2s}
- #main #cardList .place-card:hover{box-shadow:0 7px 22px #133b4125}
+ #main #cardList .place-card:hover{box-shadow:0 7px 22px #133b4125!important}
 }
 @media(prefers-reduced-motion:no-preference){
  @keyframes arriveSearch{from{opacity:.8;translate:0 5px}}
