@@ -58,7 +58,9 @@ def generate_guides(root,rows):
 <h1>{title}</h1><p class="guide-intro">{desc}</p>{''.join(links)}
 <p>2026年12月24日編集。休業や利用条件の変更は、各施設の公式案内をご確認ください。</p>
 <a class="guide-action" href="shops.html?q={quote(query)}">「{query}」でもっと探す</a>
-<h2>あわせて読む</h2><nav class="guide-chips">{related}</nav>
+<h2>あわせて読む</h2><a href="day.html">ランチ・親子の遊び場・居酒屋を時間で比較 →</a><nav class="guide-chips">{related}</nav>
 </main><footer class="site-footer"><a href="business.html">掲載・情報修正のご連絡</a></footer></body></html>
 ''')
-    return [k+'.html' for k in GUIDES]
+    from build_day import build_day
+    build_day(root,rows,BASE)
+    return [k+'.html' for k in GUIDES]+['day.html']

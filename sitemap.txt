@@ -9,6 +9,7 @@ https://kaito2343-1.github.io/nakatsu-kurashi-navi/station.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/karaage.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/yabakei.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/family.html
+https://kaito2343-1.github.io/nakatsu-kurashi-navi/day.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6196.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6178.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6118.html

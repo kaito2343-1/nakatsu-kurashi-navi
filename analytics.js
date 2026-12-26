@@ -6,7 +6,7 @@
   if (!/^G-[A-Z0-9]{6,20}$/.test(id) || location.origin !== origin ||
       !location.pathname.startsWith(scope)) return;
   const route = location.pathname.slice(scope.length);
-  if (!/^(?:|(?:index|shops|tourism|rankings|favorites|business|articles|family|station|yabakei|karaage)\.html|places\/(?:index\.html|\d+\.html)?)$/.test(route)) return;
+  if (!/^(?:|(?:index|shops|tourism|rankings|favorites|business|articles|family|station|yabakei|karaage|day)\.html|places\/(?:index\.html|\d+\.html)?)$/.test(route)) return;
   const key = "nakatsu:analytics:v1";
   const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1";
   let choice = null, canStore = true;

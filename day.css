@@ -1,0 +1,24 @@
+#day{width:min(94%,940px);margin:0 auto;padding:24px 10px 130px;line-height:1.75;color:#163b39;overflow-wrap:anywhere}
+#day h1,#day h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;line-height:1.45;text-wrap:balance}
+#day h1{font-size:clamp(25px,5vw,42px)}
+#day h2{margin:0;font-size:clamp(22px,4vw,30px);border-left:5px solid #cd5429;padding-left:12px}
+#day section{scroll-margin-top:88px;margin:38px 0}
+#day .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin:14px 0}
+#day article{display:flex;flex-direction:column;padding:clamp(14px,3vw,26px);background:#f7f4ec;border-radius:18px}
+#day article p{margin:5px 0}
+#day article h3{margin:0;font-size:1.22rem}
+#day article strong{font-size:1.13rem;color:#065e51}
+#day article div{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 16px;padding-top:8px}
+#day a,.day-links a{display:inline-flex;align-items:center;min-height:44px;color:#075b51;font-weight:700;text-underline-offset:4px}
+.day-links,#day nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.day-links a,#day nav a{flex:1 0 auto;padding:10px 12px;justify-content:center;gap:8px;border-radius:12px;background:#fae9ce;color:#6a3915;text-decoration:none}
+.day-links a:nth-child(2),#day nav a:nth-child(2){background:#dcefe5;color:#154b42}
+.day-links a:last-child,#day nav a:last-child{background:#213955;color:#fff}
+.day-links a:after,#day nav a:after{content:"↘"}
+@media(prefers-reduced-motion:no-preference){
+ .day-links a,#day nav a{transition:transform .18s}
+ .day-links a:hover,#day nav a:hover{transform:translateY(-3px)}
+ .day-links a:active,#day nav a:active{transform:scale(.97)}
+ #day section:target h2{animation:day-arrival .35s ease-out}
+ @keyframes day-arrival{from{transform:translateX(-7px);opacity:.65}}
+}
