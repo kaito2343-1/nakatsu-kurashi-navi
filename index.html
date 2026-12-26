@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="town.css?v=4">
-<link rel="stylesheet" href="journal.css?v=7">
+<link rel="stylesheet" href="journal.css?v=8">
 <link rel="stylesheet" href="place-detail.css?v=3">
 <link rel="stylesheet" href="postcards.css?v=3">
 <script defer src="town.js?v=3"></script>
@@ -21,7 +21,7 @@
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
 <link rel="stylesheet" href="today.css?v=2">
-<script defer src="journal.js?v=10"></script>
+<script defer src="journal.js?v=11"></script>
 <script defer src="today.js?v=2"></script>
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
@@ -76,10 +76,13 @@
 </div>
  <section id="events" class="j-section">
  <div class="j-title"><h2>中津のイベント</h2><time id="localDay"></time></div>
- <div class="day-picks"><button data-offset="0">今日</button><button data-offset="1">明日</button><button data-offset="weekend">今週末</button><button id="allDates">全日程</button></div>
+ <div class="day-picks"><button data-offset="0">今日</button><button data-offset="1">明日</button><button data-offset="weekend">今週末</button><button data-offset="next">来週末</button><button id="allDates">全日程</button></div>
+ <div id="eventFilters" role="group" aria-label="イベントの条件">
+ <button aria-pressed="false">無料</button><button aria-pressed="false">子ども向け</button><button aria-pressed="false">屋内</button><button id="clearEvent" hidden>条件を解除</button></div>
+ <div id="eventCount" role="status"></div>
  <div id="dates" aria-live="polite"></div>
  <div class="j-tools"><label>日付で探す <input type="date" id="eventDay"></label><a href="https://www.city-nakatsu.jp/categories/kijikubun/event/more%40docs_1_image.html">市の案内 ↗</a></div>
- <p>開催期間中も休みや変更があります。詳細は各案内へ。</p>
+ <p>開催日を表示しています。条件は確認できたものだけを掲載。休止・申込状況は主催者の案内でご確認ください。</p>
  </section>
 <section class="j-section" id="areas">
 <div class="j-title"><h2>中津で何する？</h2><a href="articles.html">特集を読む →</a></div>

@@ -172,3 +172,14 @@ body[data-page=home]{background:linear-gradient(#f7f2e7,#fffcf7 740px,#fff 1240p
  .journal .arrived{animation:arrive28 .36s ease-out}
  .journal .cover img{animation:focus28 1.2s ease-out}
 }
+
+.day-picks{gap:3px;flex-wrap:wrap}
+.day-picks button{min-height:44px;font-size:14px;min-width:52px;padding:0 1px}
+#eventFilters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+#eventFilters button{font:600 14px system-ui;min-height:44px;background:white;color:#175846;border:1px solid #aac9be;border-radius:22px;padding:5px 13px;cursor:pointer}
+#eventFilters [aria-pressed=true]{background:#175846;color:white}
+#eventFilters [aria-pressed=true]:before{content:"✓ "}
+#eventFilters #clearEvent{border:none;text-decoration:underline;background:transparent;padding:4px}
+#eventCount,#dates .eventTags{color:#206052;font-size:13px;font-weight:700;margin-top:4px}
+#events .j-title{flex-wrap:wrap}
+#dates time{max-width:6.2em;white-space:normal}

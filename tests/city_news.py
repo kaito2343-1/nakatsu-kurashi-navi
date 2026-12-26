@@ -47,7 +47,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.locator('#moreNews').click()
     links=p.locator('#cityFeed a').evaluate_all('a=>a.map(x=>x.href)')
     assert len(set(links))==len(links)>10
-    p.evaluate("localStorage.removeItem('nakatsu:city-feed:2')")
+    p.evaluate("localStorage.removeItem('nakatsu:city-feed:3')")
     p.route('**/city-news.json',lambda r:r.fulfill(json=data))
     p.route('https://raw.githubusercontent.com/**',lambda r:r.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'}))
     p.set_viewport_size({'width':390,'height':844})
