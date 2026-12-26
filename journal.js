@@ -144,6 +144,10 @@
     r.title.length <= 180 && typeof r.date==='string' && Number.isFinite(Date.parse(r.date)) && r.date.slice(0,10)<=day();
   // Scan only for topics. The publisher's title always stays plain text.
   const topics = [
+    [/交通安全|道路|通行止|バス運行|駐車場/,'car','交通'],
+    [/子育て|保育|幼稚園|放課後/,'school','子育て'],
+    [/防災|避難|災害|火災/,'notice','防災'],
+    [/ごみ|ゴミ|資源回収|リサイクル/,'branch','暮らし'],
     [/門松|正月|新春/,'newyear','季節'],
     [/求人|就職|雇用|採用|インターン/,'work','仕事'],
     [/証明書|交付|手続|申請|届出|税金/,'paper','手続き'],
@@ -204,7 +208,7 @@
         title.textContent=row.title;
         const [,tile,topic]=topics.find(([re])=>re.test(row.title)) || [null,'notice','お知らせ'];
         const thumb=document.createElement('i'), meta=document.createElement('small');
-        thumb.className='postcard art-'+tile;
+        thumb.className='postcard '+(tile==='car'?'local ':'')+'art-'+tile;
         thumb.setAttribute('aria-hidden','true');
         meta.append(time,document.createTextNode(topic));
         link.append(thumb,meta,title);

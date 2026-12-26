@@ -143,3 +143,32 @@
     if (params.get('map')==='1' && !params.has('place')) toggle.click();
   },{once:true});
 })();
+
+(() => {
+  const nav = document.getElementById('categoryScroll');
+  if (!nav) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'expandCategories';
+  toggle.setAttribute('aria-controls', nav.id);
+  function expand(open) {
+    nav.classList.toggle('expanded', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'カテゴリを閉じる' : 'カテゴリをすべて見る';
+    const selected = nav.querySelector('.active');
+    if (!open && selected) {
+      const delta = selected.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollTo({left:nav.scrollLeft + delta - (nav.clientWidth - selected.offsetWidth) / 2,behavior:"instant"});
+    }
+  }
+  toggle.onclick = () => expand(!nav.classList.contains('expanded'));
+  nav.before(toggle);
+  expand(false);
+  nav.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('expanded')) {
+      expand(false);
+      toggle.focus({preventScroll:true});
+      toggle.scrollIntoView({block:"center",behavior:"instant"});
+    }
+  });
+})();

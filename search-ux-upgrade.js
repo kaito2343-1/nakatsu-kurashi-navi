@@ -322,7 +322,7 @@
       category.addEventListener("click", function (event) {
         if (event.target.closest("[data-category]")) {
           enhance();
-          scrollToResults();
+          if (!category.classList.contains("expanded")) scrollToResults();
         }
       });
     }

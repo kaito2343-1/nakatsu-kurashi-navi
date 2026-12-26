@@ -89,3 +89,12 @@
  #main #cardList .place-card:nth-child(4){animation-delay:135ms}
  #main #cardList .card-actions a:active{transform:scale(.98)}
 }
+
+#main #expandCategories{display:flex;align-items:center;gap:10px;margin:0 0 6px auto;padding:8px 4px;background:transparent;color:#10584e;min-height:44px;font:inherit;font-weight:700;border:0;cursor:pointer}
+#expandCategories:after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 5px 0 0}
+#expandCategories[aria-expanded=true]:after{transform:rotate(225deg);margin-top:5px}
+#main #categoryScroll.expanded{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));overflow:visible;max-height:none;height:auto;white-space:normal;scroll-snap-type:none}
+#main #categoryScroll.expanded button{white-space:normal;min-width:0;justify-content:flex-start;min-height:52px;overflow-wrap:anywhere}
+#main #categoryScroll.expanded .cat-count{margin-left:auto;font-size:.82em}
+#main #categoryScroll.expanded .postcard{width:32px}
+#main #categoryScroll button:focus-visible,#expandCategories:focus-visible{outline:3px solid #b44316;outline-offset:2px}

@@ -32,7 +32,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     links=p.locator('#cityFeed a').evaluate_all('a=>a.map(x=>x.href)')
     assert len(set(links))==len(links)<=10
     expect(p.locator("#cityFeed .postcard[aria-hidden=true]")).to_have_count(len(links))
-    assert p.locator("#cityFeed a").evaluate_all("rows=>rows.every(a=>a.querySelector('time') && a.querySelector('span') && getComputedStyle(a.querySelector('.postcard'),'::before').backgroundImage.includes('postcards.webp'))")
+    assert p.locator("#cityFeed a").evaluate_all("rows=>rows.every(a=>a.querySelector('time') && a.querySelector('span') && getComputedStyle(a.querySelector('.postcard'),'::before').backgroundImage.includes(a.querySelector('.art-car')?'shops-art.webp':'postcards.webp'))")
     for w in (320,390,768,1280):
         p.set_viewport_size({'width':w,'height':800})
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

@@ -19,12 +19,14 @@ keys=['id','name','category','address','phone','hours','closed','officialUrl','s
 photos=json.loads((root/'photo-catalog.js').read_text().split('Object.freeze(',1)[1].split(');',1)[0])
 if writer:writer.writerow(keys+['照合','位置出典','位置確認日','写真出典','閉業確認'])
 stats=Counter()
+pending=Counter()
 for f in rows:
     assert f.get('category') and f.get('name')
     for k in ['address','phone','hours','closed','officialUrl']:
         v=f.get(k,'')
         if not v or re.search(r'要確認|確認中|不明|未確認|^大分県中津市(周辺|内)?$',v):
             stats[k]+=1
+            if not f.get("reviewed"):pending[k]+=1
     for k in ['mapUrl','officialUrl']:
         if f.get(k):assert urlsplit(f[k]).scheme in ('https','http') and urlsplit(f[k]).hostname
     if f.get('phone'):assert re.fullmatch(r'#?[0-9ー() －-]+',f['phone']),f['id']
@@ -87,3 +89,4 @@ for url in urls:
     assert image and image[1].startswith(base) and (root/image[1].removeprefix(base)).is_file(),url
     for schema in re.findall(r'type="application/ld\+json">(.*?)</script>',s,re.S):json.loads(schema)
 if not writer:print(len(rows),'places',sum(bool(f.get('reviewed')) for f in rows),'dated',sum(bool(f.get('point')) for f in rows),'coordinates',dict(stats),'missing/unclear',len(pages),'HTML',count,'local references',len(urls),'sitemap URLs')
+if not writer:print("Without individual page",sum(not f.get("reviewed") for f in rows),"missing/unclear",dict(pending))
