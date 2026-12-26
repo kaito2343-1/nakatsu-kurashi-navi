@@ -16,6 +16,7 @@ with Server(('127.0.0.1',0), Handler) as server, sync_playwright() as w:
     expect(page.locator('#homeCategoryRail small').first).to_have_text('629件')
     for asset in ('catalog-runtime.js','listings.bin','core-upgrade.js'):
         assert sum(url.startswith(base+asset+'?') for url in requests)==1,asset
+    assert not any(url.endswith(("postcards.webp","shops-art.webp")) for url in requests)
     pictures=page.locator('.editorial img')
     expect(pictures).to_have_count(3)
     for img in pictures.all():

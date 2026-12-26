@@ -269,6 +269,14 @@
     finally { clearTimeout(timer); }
   }
   if(!('IntersectionObserver' in window)) return void update();
+  root.classList.add("await-art");
+  const artObserver=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){
+      root.classList.remove("await-art");
+      artObserver.disconnect();
+    }
+  },{rootMargin:"650px 0px"});
+  artObserver.observe(root);
   const observer=new IntersectionObserver(entries=>{
     if(entries.some(e=>e.isIntersecting)){
       observer.disconnect();

@@ -29,6 +29,8 @@ with Server(('127.0.0.1',0), Handler) as server,sync_playwright() as pw:
         p.locator('.fav-btn').first.click()
         expect(p.locator('.fav-btn').first).to_have_attribute('aria-pressed','true')
         p.evaluate('()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))')
+        if reduced == "no-preference":
+            p.wait_for_function("effects.includes('saveRipple')",timeout=3000)
         checks=home+p.evaluate('effects')
         print(b.browser_type.name,reduced,checks[:15],flush=True)
         for item in ['townBirds','nakatsuCastle','nakatsuSun','nakatsuTitle','heading','event','star','saveRipple']:
