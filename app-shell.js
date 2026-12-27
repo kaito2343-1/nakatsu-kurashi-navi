@@ -11,7 +11,7 @@
     SCRIPTS.push("phase2-features.js?v=9", "search-ux-upgrade.js?v=8");
     if (page === "shops") SCRIPTS.push("nearby.js?v=4","explore.js?v=5");
   }
-  if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=9");
+  if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=10");
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");
 
   function getBasePath() {

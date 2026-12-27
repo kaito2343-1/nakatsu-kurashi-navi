@@ -229,6 +229,9 @@
   }
   document.addEventListener("visibilitychange", updateStatus);
 
+  // Limit optional item reporting to retail and dining. Do not tag care,
+  // education, assistance, owner-submitted or other unclassified records.
+  const shops = new Set("スーパー・コンビニ カフェ・喫茶店 ファッション 定食・ランチ ラーメン 飲食店 雑貨・買い物 居酒屋・夜ご飯 焼肉・寿司 弁当・惣菜 居酒屋 安いご飯 パン屋 カフェ スーパー 肉料理・ランチ ペット用品 からあげ 洋菓子".split(" "));
   function open(f, from) {
     if (!f || dialog.open) return;
     active = f;
@@ -238,6 +241,12 @@
     paint(f);
     document.documentElement.classList.add("place-modal");
     dialog.showModal();
+    delete dialog.dataset.listing;
+    if (!f.dynamicSource && Number.isSafeInteger(f.id) && f.id > 0 &&
+        (shops.has(f.category) || [20,21,2084].includes(f.id))) {
+      dialog.dataset.listing = 'n' + f.id;
+      document.dispatchEvent(new CustomEvent('nakatsu:listing-open'));
+    }
     updateStatus();
     find(".sheet-body").scrollTop = 0;
   }
