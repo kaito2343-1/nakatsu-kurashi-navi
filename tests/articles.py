@@ -18,13 +18,13 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     expect(page.locator(".j-feature")).to_have_count(4)
     page.locator(".j-feature a[href='articles.html#shopping']").click()
     expect(page.locator("#shopping h2")).to_be_visible()
-    expect(page.locator("article.feature")).to_have_count(6)
+    expect(page.locator("article.feature")).to_have_count(7)
     for img in page.locator(".feature img").all():
         img.scroll_into_view_if_needed()
         expect(img).to_have_js_property("complete",True)
         assert img.evaluate("i=>i.naturalWidth>0")
-    assert page.locator(".feature figure .photo-credit").count()==6
-    assert page.locator(".feature figure .photo-credit a").count()==12
+    assert page.locator(".feature figure .photo-credit").count()==8
+    assert page.locator(".feature figure .photo-credit a").count()==16
     for w in [320,390,768,1280]:
         page.set_viewport_size({"width":w,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
@@ -50,5 +50,5 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     }""")
     assert sum(p.stat().st_size for p in (Path(__file__).resolve().parents[1]/"photos").glob("*.webp")) < 350000
     assert not errors,errors
-    print("6 original articles, 6 images/credits, 5 detail links, 4 widths, dates and photo size OK")
+    print("7 original articles, 8 images/credits, 5 detail links, 4 widths, dates and photo size OK")
     b.close()

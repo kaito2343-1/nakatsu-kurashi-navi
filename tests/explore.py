@@ -24,11 +24,11 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(el('#showMap')).to_contain_text('234件')
     assert not any('leaflet' in r or 'gsi.go.jp' in r for r in requests)
     el('#pictures').click()
-    expect(el('#resultCount')).to_contain_text('102件')
+    expect(el('#resultCount')).to_contain_text('103件')
     el('#directPhoto').check()
-    expect(el('#resultCount')).to_have_text('9件')
+    expect(el('#resultCount')).to_have_text('10件')
     expect(el('.mall-photo')).to_have_count(0)
-    for i in (1,2087,2089):
+    for i in (1,2087,2089,24404):
         figure=el(f'#facility-{i} .listing-photo')
         figure.scroll_into_view_if_needed()
         expect(figure.locator('img')).to_have_js_property('complete',True)

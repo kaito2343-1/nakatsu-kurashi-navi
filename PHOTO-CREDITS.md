@@ -25,3 +25,7 @@ postcards.webp と shops-art.webp は本サイト用にAIで生成した各16点
 - [中津市役所 本庁舎](https://commons.wikimedia.org/wiki/File:Nakatsu_city_hall.JPG)　アラツク・2015年4月撮影　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)　photos/landmarks/hall.webp
 - [青の洞門 北側入口](https://commons.wikimedia.org/wiki/File:North_entrance_of_Aonodomon_Tunnel.jpg)　そらみみ・2017年4月30日撮影　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)　photos/landmarks/tunnel.webp
 - [耶馬溪橋](https://commons.wikimedia.org/wiki/File:Yabakei_Bridge.jpg)　STA3816・2014年6月13日撮影　[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)　photos/landmarks/bridge.webp
+
+- [中津城の天守とお堀](https://commons.wikimedia.org/wiki/File:Moat_and_Tenshu_of_Nakatsu_Castle.jpg)　そらみみ・2017年4月30日撮影　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)　photos/landmarks/moat.webp（2026年12月27日確認、縮小・WebP化、表示時にトリミング）
+
+- [二ノ丸公園の木立と園路](https://commons.wikimedia.org/wiki/File:Cherry_trees_in_Nakatsu_Castle_Ninomaru_Park.jpg)　そらみみ・2017年4月30日撮影　[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)　photos/landmarks/ninomaru.webp（2026年12月27日確認、縮小・WebP化、表示時にトリミング）

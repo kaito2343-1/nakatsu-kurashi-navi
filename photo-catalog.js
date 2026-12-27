@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const photos = Object.freeze({
+  "24404": {"src": "photos/landmarks/ninomaru.webp", "name": "二ノ丸公園", "title": "二ノ丸公園の木立と園路", "author": "そらみみ", "date": "2017年4月30日", "source": "https://commons.wikimedia.org/wiki/File:Cherry_trees_in_Nakatsu_Castle_Ninomaru_Park.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"},
   "1": {"src": "photos/landmarks/hall.webp", "name": "中津市役所 本庁舎", "title": "中津市役所 本庁舎", "date": "2015年4月", "author": "アラツク", "source": "https://commons.wikimedia.org/wiki/File:Nakatsu_city_hall.JPG", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"},
   "2087": {"src": "photos/landmarks/tunnel.webp", "name": "青の洞門", "title": "青の洞門 北側入口", "date": "2017年4月30日", "author": "そらみみ", "source": "https://commons.wikimedia.org/wiki/File:North_entrance_of_Aonodomon_Tunnel.jpg", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"},
   "2089": {"src": "photos/landmarks/bridge.webp", "name": "耶馬溪橋", "title": "耶馬溪橋", "date": "2014年6月13日", "author": "STA3816", "source": "https://commons.wikimedia.org/wiki/File:Yabakei_Bridge.jpg", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"},

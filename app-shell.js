@@ -5,7 +5,7 @@
   const listings = ["home","shops","favorites","rankings"].includes(page);
   const SCRIPTS = listings ? [
     "catalog.js?v=14", "supabase-config.js?v=3", "shop-profile-public.js?v=6",
-    "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=3", "core-upgrade.js?v=18"
+    "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=4", "core-upgrade.js?v=18"
   ] : [];
   if (page === "shops" || page === "favorites") {
     SCRIPTS.push("phase2-features.js?v=9", "search-ux-upgrade.js?v=8");
