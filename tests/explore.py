@@ -46,7 +46,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(el('#townMap')).to_be_hidden()
     expect(el('#mapTotal')).to_contain_text('ありません')
     el('#resetBtn').click()
-    expect(el('#resultCount')).to_contain_text('629件')
+    expect(el('#resultCount')).to_contain_text('632件')
     expect(el('#photoScope')).to_be_hidden()
     expect(el('.art-stamp small').first).to_have_text('イラスト')
     expect(el('#mapSelect option')).to_have_count(234)

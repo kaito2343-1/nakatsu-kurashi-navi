@@ -193,7 +193,7 @@
       .filter(([, value]) => value)
       .map(([label, value]) => '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>").join("");
     return { address, phone, tel, map, phoneOnly, status, liveText, notes,
-      hours: known(f.hours), closed: known(f.closed), photo: getFacilityImageUrl(f),
+      hours: status.hours || known(f.hours), closed: status.hours ? "" : known(f.closed), photo: getFacilityImageUrl(f),
       verified: isFacilityVerified(f), url: detailUrl(f) };
   }
   window.nakatsuPlace = { icon, info: placeInfo, escape: safeText, url: detailUrl, photoForCard };

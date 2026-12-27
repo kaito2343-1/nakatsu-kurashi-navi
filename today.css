@@ -57,3 +57,10 @@
  .live-counts{padding:10px 0}
  .live-counts strong{font-size:19px}
 }
+
+#localDesk details{border-bottom:1px solid #ceded9}
+#localDesk summary{cursor:pointer;font-weight:700;padding:14px 0;color:#115c52}
+#localDesk details a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:6px 10px;background:white;border-bottom:1px solid #e3ebe6}
+#winterShops span{white-space:nowrap;color:#126359;font-size:.85em}
+#winterLocal dt{font-weight:700;margin-top:12px}
+#winterLocal dd{margin:3px 0 0;line-height:1.7}

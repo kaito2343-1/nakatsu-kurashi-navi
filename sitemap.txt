@@ -98,6 +98,7 @@ https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6102.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6187.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/2028.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/3067.html
+https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/25003.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/601.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/5047.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/24224.html
@@ -134,6 +135,8 @@ https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6149.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6162.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/3035.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/3036.html
+https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/25001.html
+https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/25002.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/2063.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/6145.html
 https://kaito2343-1.github.io/nakatsu-kurashi-navi/places/4062.html

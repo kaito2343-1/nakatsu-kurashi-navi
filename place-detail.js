@@ -166,7 +166,11 @@
     const fieldLinks = Object.entries(f.fieldReview?.sources || {})
       .filter(([key,url]) => labels[key] && key !== "point" && (key !== "winter2026" || winter) && /^https:\/\//.test(url))
       .map(([key,url]) => '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+labels[key]+'</a>');
-    const evidence = (winter ? '<p><strong>2026年末〜2027年始</strong> '+esc(f.winter2026)+'</p>' : '') +
+    const special = !f.ownerHours && f.special && nowJst >= f.special.checked &&
+      nowJst <= Object.keys(f.special.days).sort().pop() && /^https:\/\//.test(f.special.source);
+    const evidence = (special ? '<p><strong>年末年始のご案内</strong> '+esc(f.special.summary)+
+      ' <a target="_blank" rel="noopener noreferrer" href="'+esc(f.special.source)+'">公式案内 ↗</a>（'+esc(f.special.checked)+'確認）</p>' : '') +
+      (winter ? '<p><strong>2026年末〜2027年始</strong> '+esc(f.winter2026)+'</p>' : '') +
       (fieldLinks.length ? '<p>'+esc(f.fieldReview.date)+' 照合元　'+fieldLinks.join(' ・ ')+'</p>' : '') +
       (f.civic?.kind==="park" ? '<p>所在地の出典　<a href="https://www.city-nakatsu.jp/doc/2011100109140/">中津市都市公園一覧</a></p>' : f.civic ? '<p>出典　<a href="'+esc(f.point.source)+'">'+esc(f.civic.title)+'</a>（中津市、'+esc(f.civic.asOf)+'更新）を加工。<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>' : '') +
       (f.point?.asOf ? '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' : '');
@@ -185,7 +189,7 @@
             (liveText ? '<span>' + esc(liveText) + '</span>' : "") + '</div></div>' +
         '<div class="sheet-inner">' + '<div class="shot-credit"></div>' + notes + (links ? '<div class="sheet-links">' + links + '</div>' : "") +
           '<dl class="sheet-facts">' +
-            (["educational_institution","park"].includes(f.civic?.kind) ? "" : fact("clock", f.civic?.kind==="hospital" || phoneOnly ? "受付時間" : "営業時間", hours || "要確認", hoursBar(f,hours))) +
+            (["educational_institution","park"].includes(f.civic?.kind) ? "" : fact("clock", f.civic?.kind==="hospital" || phoneOnly ? "受付時間" : status.hours ? "本日の特別営業" : "営業時間", hours || "要確認", status.hours ? "" : hoursBar(f,hours))) +
             (closed ? fact("calendar", phoneOnly ? "休み" : "定休日", closed) : "") +
             (phoneOnly ? "" : fact("pin", "住所", address || "番地は確認中です", address ? copyBtn : "")) +
             (phone ? fact("call", "電話", phone) : "") +

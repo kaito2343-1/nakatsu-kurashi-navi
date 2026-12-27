@@ -181,7 +181,23 @@ function getFacilityImageUrl(facility) {
   const final = closed("本日の受付終了");
   const publicClosed = closed("休館日");
 
+  function special(place, day) {
+    if (!place.special || place.ownerHours || !Number.isFinite(day.getTime())) return null;
+    const slot = place.special.days[day.toISOString().slice(0,10)];
+    if (!slot) return null;
+    if (!slot.length) return {...closed("年末年始休業"), hours:"本日休み"};
+    const [from,to,last] = slot;
+    const clock = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+    const minutes = day.getUTCHours()*60 + day.getUTCMinutes();
+    const status = minutes < from || minutes >= to ? outside :
+      minutes >= (last ?? to) ? final : open(last ? "温泉受付中（目安）" : "特別営業時間内（目安）");
+    return {...status, hours:(last ? "温泉 " : "")+clock(from)+"〜"+clock(to)+
+      (last ? "（最終受付"+clock(last)+"）" : "")};
+  }
+
   function evaluate(place, day) {
+    const override = special(place, day);
+    if (override) return override;
     const schedule = place.calendar;
     // オーナーが案内を変更した場合は、古い時間帯や休業日を適用しない。
     if (!schedule || schedule.hours !== place.hours || schedule.closed !== place.closed) return null;

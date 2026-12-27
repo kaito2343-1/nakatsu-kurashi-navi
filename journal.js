@@ -121,6 +121,9 @@
       const name=document.createElement("span"), place=document.createElement("small");
       name.textContent=title;
       place.textContent=venue;
+      if(title==="アイススケートリンク" && now>="2026-12-27" && now<="2027-01-03"){
+        place.textContent+=" ｜ 12/31・1/1は13〜18時、1/2・3は11〜19時";
+      }
       name.append(place);
       if(tags.length){
         const note=document.createElement('small');

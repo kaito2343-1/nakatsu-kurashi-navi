@@ -20,17 +20,17 @@
 <link rel="stylesheet" href="place-detail.css?v=4">
 <link rel="stylesheet" href="postcards.css?v=3">
 <script defer src="town.js?v=5"></script>
-<script defer src="analytics.js?v=2"></script>
-<link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=6">
+<script defer src="analytics.js?v=4"></script>
+<link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=7">
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
-<link rel="stylesheet" href="today.css?v=3">
+<link rel="stylesheet" href="today.css?v=4">
 <script defer src="plans.js?v=1"></script>
-<script defer src="journal.js?v=16"></script>
-<script defer src="today.js?v=4"></script>
-<link rel="preload" as="script" href="catalog-runtime.js?v=5">
-<link rel="preload" as="script" href="core-upgrade.js?v=18">
-<link rel="preload" as="script" href="place-detail.js?v=8">
+<script defer src="journal.js?v=17"></script>
+<script defer src="today.js?v=5"></script>
+<link rel="preload" as="script" href="catalog-runtime.js?v=6">
+<link rel="preload" as="script" href="core-upgrade.js?v=19">
+<link rel="preload" as="script" href="place-detail.js?v=9">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
 <link rel="preload" as="script" href="shop-profile-public.js?v=6">
 <link rel="preload" as="script" href="dynamic-facilities-extra.js?v=8">
@@ -109,6 +109,30 @@
 <section id="localDesk" class="j-section">
  <div class="j-title"><h2>暮らしの案内</h2><a href="#life">子育て・窓口 →</a></div>
  <a id="tAlert" hidden></a>
+ <details id="winterShops" hidden>
+  <summary>年末年始の営業時間を見る（8施設）</summary>
+  <div>
+   <a href="shops.html?place=2032">ダイレックス 中津店<span>詳細 →</span></a>
+   <a href="shops.html?place=2034">サンリブ 中津<span>詳細 →</span></a>
+   <a href="shops.html?place=2036">マルショク 東中津店<span>詳細 →</span></a>
+   <a href="shops.html?place=3035">ドラッグストアモリ 中津下池永店<span>詳細 →</span></a>
+   <a href="shops.html?place=3036">ドラッグストアモリ 中津北店<span>詳細 →</span></a>
+   <a href="shops.html?place=4079">やすらぎの郷やまくに<span>詳細 →</span></a>
+   <a href="shops.html?place=6109">バースデイ ゆめタウン中津<span>詳細 →</span></a>
+   <a href="shops.html?place=25003">ココカラファイン サンリブ中津店<span>詳細 →</span></a>
+  </div>
+ </details>
+ <details id="winterLocal" hidden>
+  <summary>山国のスケート・買い物・休館日</summary>
+  <dl>
+   <dt>アイススケート</dt><dd>12/31・1/1は13〜18時、1/2・3は11〜19時。天候による変更にご注意ください。</dd>
+   <dt>コアやまくに本館</dt><dd>12/31は8〜20時、1/1は12〜20時、1/2・3は8時〜20時30分。</dd>
+   <dt>やまくにスポーツパーク</dt><dd>12/29〜1/3は休館。</dd>
+   <dt>みんなのお店やまくに</dt><dd>12/31〜1/3は店頭販売がお休みです。12/31の11〜17時は作業場で注文品のみ受け取れます。</dd>
+   <dt>移動販売</dt><dd>みんなのお店やまくにの移動販売は12/30〜1/3がお休みです。</dd>
+  </dl>
+  <a href="https://coreyamakuni.com/archives/topics/1785">コアやまくにの公式案内 ↗</a>
+ </details>
  <a id="winterInfo" hidden href="https://www.city-nakatsu.jp/doc/2026111100017/file_contents/0812.pdf#page=15">年末年始の休み　市立図書館は12/29〜1/5、歴史博物館は12/28〜1/4。ごみ収集など市の案内を見る（PDF）</a>
  <a id="winterWaste" hidden href="https://www.city-nakatsu.jp/doc/2014041600288/">ごみの持ち込み　中津市クリーンプラザは12/31〜1/3休業。地区別の収集日は市のカレンダーへ ↗</a>
  <a id="winterTown" hidden href="https://www.city-nakatsu.jp/doc/2015042700137/">城下町さんぽ　南部まちなみ交流館は12/29〜1/3休館 ↗</a>
@@ -199,5 +223,5 @@
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津くらしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=39"></script>
+<script src="app-shell.js?v=40"></script>
 </body></html>

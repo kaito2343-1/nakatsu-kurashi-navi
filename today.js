@@ -17,7 +17,8 @@
     const d=date(), t=el('tDate');
     t.dateTime=d;
     t.textContent=Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日（'+dayNames[new Date(d).getUTCDay()]+'）';
-    for(const id of ['winterWaste','winterTown']) el(id).hidden=d<'2026-12-27'||d>'2027-01-03';
+    for(const id of ['winterWaste','winterTown','winterLocal']) el(id).hidden=d<'2026-12-27'||d>'2027-01-03';
+    el('winterShops').hidden=d<'2026-12-27'||d>'2027-01-05';
     el('winterInfo').hidden=d<'2026-12-25'||d>'2027-01-05';
     el('tPay').hidden=d<'2026-10-01'||d>'2027-01-03';
     const alert=el('tAlert');

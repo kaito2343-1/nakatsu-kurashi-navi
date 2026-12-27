@@ -18,8 +18,8 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.route('**/analytics.js*',lambda r:r.fulfill(content_type='application/javascript',body=open('analytics.js').read()))
     # Simulate production origin with local HTML. No external requests leave the test.
     live='https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
-    p.route(live+'articles.html*',lambda r:r.fulfill(content_type='text/html',body='<script defer src="analytics.js?v=1"></script><main>Test</main>'))
-    p.goto(live+'articles.html?q=private')
+    p.route(live+'changes.html*',lambda r:r.fulfill(content_type='text/html',body='<script defer src="analytics.js?v=1"></script><main>Test</main>'))
+    p.goto(live+'changes.html?q=private')
     assert not calls
     p.locator('details button').last.click()
     p.wait_for_load_state()
