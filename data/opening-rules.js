@@ -20,7 +20,12 @@
   function special(place, day) {
     if (!place.special || place.ownerHours || !Number.isFinite(day.getTime())) return null;
     const slot = place.special.days[day.toISOString().slice(0,10)];
-    if (!slot) return null;
+    if (!slot || slot === "regular") return null;
+    const minute = day.getUTCHours()*60 + day.getUTCMinutes();
+    if (slot === "check") return {state:"unknown",label:"特別営業時間を要確認",hours:"時間要確認"};
+    if (slot === "until20") return {...(minute >= 1200 ? outside : unknown),hours:"20:00閉店（開店時刻未確認）"};
+    if (place.special.entryBefore && slot.length && minute >= slot[1]-place.special.entryBefore && minute < slot[1])
+      return {...closed("本日の最終入店終了"),hours:place.special.summary};
     if (!slot.length) return {...closed("年末年始休業"), hours:"本日休み"};
     const [from,to,last] = slot;
     const clock = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
@@ -196,6 +201,12 @@
         return during(660, weekday === 0 || isHoliday ? 1140 : 1170);
       case "newYear":
         return key === 101 ? closed() : null;
+      case "fujiya": {
+        if (holiday(day) === undefined) return unknown;
+        if (key === 101 || (weekday === 1 && !isHoliday) ||
+            (weekday === 2 && holiday(new Date(day.getTime()-86400000)))) return closed();
+        return during(630,place.id === 26001 ? 1140 : 1170);
+      }
       case "last30": {
         const [from, to] = place.hours.split("〜").map(s => {
           const [h, m] = s.split(":").map(Number);

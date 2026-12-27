@@ -9,9 +9,11 @@ BASE = 'https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
 SHOP_CATEGORIES = set("スーパー・コンビニ カフェ・喫茶店 ファッション 定食・ランチ ラーメン 飲食店 雑貨・買い物 居酒屋・夜ご飯 焼肉・寿司 弁当・惣菜 居酒屋 安いご飯 パン屋 カフェ スーパー 肉料理・ランチ ペット用品 からあげ 洋菓子".split())
 
 def generate(root, rows):
+    from build_social import render
+    render(root,rows)
     folder = root / 'places'
     folder.mkdir(exist_ok=True)
-    urls = ['', 'shops.html','articles.html','changes.html','tourism.html','business.html','places/']
+    urls = ['', 'season.html', 'shops.html','articles.html','changes.html','tourism.html','business.html','places/']
     from build_guides import generate_guides, TIME_GUIDES
     urls.extend(generate_guides(root,rows))
     photos = json.loads((root/'photo-catalog.js').read_text().split('Object.freeze(',1)[1].split(');',1)[0])
@@ -63,6 +65,9 @@ def generate(root, rows):
                 schema['telephone']=value
             if key=='hours': desc += 'の通常時間は'+value+'。'
             facts += f'<dt>{label}</dt><dd>{display}</dd>'
+        if f.get('special'):
+            s=f['special']
+            facts += f'<dt>年末年始</dt><dd>2026年末〜2027年始　{e(s["summary"])} <a href="{e(s["source"])}">公式発表</a>（{s["checked"]}確認）</dd>'
         info = '公式サイト・店舗検索' if f.get('directoryLink') else '公式情報を見る'
         official = f['officialUrl']
         assert official.startswith(('https://','http://'))

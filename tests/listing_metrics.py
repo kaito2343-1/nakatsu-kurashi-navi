@@ -68,12 +68,18 @@ with sync_playwright() as pw:
     for width in (320,390,768,1280):
         p.set_viewport_size(dict(width=width,height=844))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    assert p.locator('[data-topic]').count()==5
+    assert p.locator('[data-topic]').count()==9
     p.evaluate("document.addEventListener('click',e=>e.preventDefault())")
     for a in p.locator('[data-topic]').all():
         a.click()
-    assert p.evaluate("dataLayer.filter(e=>e[1]==='ig_link_click').map(e=>e[2].topic)") == ['market','nakadono','cafe','day','business']
+    assert p.evaluate("dataLayer.filter(e=>e[1]==='ig_link_click').map(e=>e[2].topic)") == ['ig_top','ig_search','ig_life','ig_event','market','nakadono','cafe','day','business']
     assert 'private' not in p.evaluate('JSON.stringify(dataLayer)')
+    for medium,content,allowed in [('story','s01_story01',True),('profile','f01_post01',False),('social','private',False)]:
+        p.goto(base+'ig.html?utm_source=instagram&utm_campaign=launch30&utm_medium='+medium+'&utm_content='+content)
+        view=p.evaluate("dataLayer.find(e=>e[1]==='page_view')[2]")
+        assert view['campaign_source']=='instagram' and view['campaign_medium']==medium
+        assert ('campaign_content' in view)==allowed and '?' not in view['page_location']
+        assert 'private' not in p.evaluate('JSON.stringify(dataLayer)')
     p.goto(base+'market.html')
     p.locator('a[href="places/2031.html"]').click()
     p.wait_for_url(base+"places/2031.html", wait_until="load")

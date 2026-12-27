@@ -208,6 +208,10 @@
     if (facility.civic?.kind === "hospital") return {state:"unknown",label:"受診前に要確認"};
     if (facility.civic?.kind === "educational_institution") return {state:"unknown",label:"所在地案内"};
     if (facility.civic?.kind === "park") return {state:"unknown",label:"市の公園情報"};
+    if (facility.special && !facility.reviewed && !facility.ownerHours) {
+      const exceptional = window.nakatsuHours?.evaluate(facility, new Date(at + 9 * 3600000));
+      if (exceptional) return exceptional;
+    }
     if (facility.id && !facility.reviewed && !facility.ownerHours &&
         !(facility.dynamicSource && facility.verified) && (facility.sourceMemo || facility.updatedAt)) return unknown;
     const hours = String(facility.hours || "").normalize("NFKC").trim();
