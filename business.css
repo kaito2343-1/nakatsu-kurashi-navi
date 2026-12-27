@@ -1,0 +1,31 @@
+.owner-head{background:linear-gradient(112deg,#093c42,#12675c);color:white;border-radius:20px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden;isolation:isolate}
+.owner-head:after{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(circle at 100% 115%,transparent 0 16px,#ffedb226 17px 18px,transparent 19px 28px);mask-image:linear-gradient(90deg,transparent 55%,black)}
+.guide-main .owner-head p{margin:0 0 6px;color:#ffde97;font-weight:700;letter-spacing:.08em;font-size:14px}
+.owner-head h1{font-family:var(--mincho);color:white}
+.owner-head strong{display:block;margin-top:10px;font-size:15px}
+.owner-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0}
+.owner-nav a,.ideas-grid a,#ideas summary{display:flex;min-height:46px;align-items:center;cursor:pointer}
+.owner-nav a{font-size:15px}
+.guide-main section[id]{scroll-margin-top:85px}
+.guide-main h2{line-height:1.5}
+.guide-main .guide-panel{padding:18px 0}
+#basic h2{margin-top:0}
+#basic ul{padding-left:1.4em}
+#basic .guide-action{width:100%;margin:16px 0 8px}
+#basic p:last-child,#ideas .how{font-size:14px;color:#405b62}
+.research{display:inline-block;background:#faedd5;color:#754315;font-size:14px;font-weight:700;padding:4px 12px;border-radius:6px}
+.ideas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.ideas-grid article{display:flex;flex-direction:column;border:1px solid #cbded6;border-top:4px solid #12665b;border-radius:14px;background:#fff;padding:18px}
+.ideas-grid article:nth-child(2){border-top-color:#b86130}
+.ideas-grid article:nth-child(3){border-top-color:#385d87}
+.ideas-grid small{font-size:14px;color:#426260}
+.ideas-grid h3{font:700 22px/1.5 var(--mincho);margin:6px 0}
+.price{font-size:15px;color:#304f56}
+.price b{font:700 26px/1.4 system-ui;color:var(--deep)}
+.ideas-grid a{margin-top:auto;justify-content:center;background:var(--pale);padding:8px;border-radius:9px;text-decoration:none}
+.ideas-grid a:hover,.ideas-grid a:focus-visible{background:#cee6dd;text-decoration:underline}
+#ideas details{border-top:1px solid var(--line)}
+#ideas summary{font-weight:bold;padding:11px 0;justify-content:space-between;gap:10px}
+#ideas summary:after{content:"＋";color:var(--sea)}
+#ideas details[open] summary:after{content:"−"}
+@media(max-width:800px){.ideas-grid{grid-template-columns:1fr}.owner-nav{gap:0 12px}.owner-nav a{font-size:14px}}

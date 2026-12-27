@@ -33,5 +33,15 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.locator('details button').last.click()
     p.wait_for_load_state()
     assert len(calls)==1
+    p.route(live+'business.html*',lambda r:r.fulfill(content_type='text/html',body='<script defer src="analytics.js?v=5"></script><a href="#test" data-interest="article">test</a>'))
+    p.goto(live+'business.html?q=private')
+    p.locator('a[data-interest]').click()
+    assert not p.evaluate("window.dataLayer")
+    p.locator('details summary').click()
+    p.locator('details button').first.click()
+    p.wait_for_function('window.dataLayer?.length>=3')
+    p.locator('a[data-interest]').click()
+    assert p.evaluate("dataLayer.filter(x=>x[1]==='listing_interest_click' && x[2].plan==='article').length") == 1
+    assert 'private' not in p.evaluate('JSON.stringify(window.dataLayer)')
     print('Disabled, consent, decline, query omission, withdrawal OK')
     b.close()

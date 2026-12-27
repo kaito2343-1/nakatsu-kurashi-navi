@@ -14,8 +14,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="town.css?v=5">
 <link rel="stylesheet" href="guide.css?v=1">
+<link rel="stylesheet" href="business.css?v=1">
 <script defer src="town.js?v=5"></script>
-<script defer src="analytics.js?v=4"></script>
+<script defer src="analytics.js?v=5"></script>
 </head><body data-page="business" id="top">
 <a href="#main" class="skip-town">本文へ移動</a>
 <!-- frame -->
@@ -33,10 +34,16 @@
 <nav id="bottomNav" aria-label="下部メニュー"><a href="index.html" data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>ホーム</span></a><a href="shops.html" data-nav="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>探す</span></a><a href="index.html#events" data-nav="events"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>イベント</span></a><a href="favorites.html" data-nav="fav"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="m12 3 2.85 5.9 6.6.9-4.8 4.6 1.18 6.5L12 17.8l-5.83 3.1 1.18-6.5-4.8-4.6 6.6-.9Z"/></svg><span>お気に入り</span></a></nav>
 <!-- /frame -->
 <div id="main"><main class="guide-main">
-    <p class="guide-kicker">FOR LOCAL BUSINESSES</p>
-    <h1>掲載・修正のご案内</h1>
+    <header class="owner-head">
+      <p>中津のお店・施設の方へ</p>
+      <h1>掲載・修正のご案内</h1>
+      <strong>基本掲載も、営業時間の変更も無料です。</strong>
+    </header>
+    <nav class="owner-nav" aria-label="掲載メニュー">
+      <a href="#basic">無料掲載・修正</a><a href="#ideas">掲載プラン案</a><a href="#owners">店舗管理</a>
+    </nav>
 
-    <section class="guide-panel">
+    <section class="guide-panel" id="basic">
       <h2>無料掲載・修正・閉店のご連絡</h2>
       <a href="changes.html#send">新店・閉店・移転の連絡文を作成する →</a>
       <p>新規開店の情報や営業時間の変更、閉店などをお知らせください。</p>
@@ -48,12 +55,44 @@
       <a class="guide-action" href="https://forms.gle/d6akodKsBw2TDmw68" target="_blank" rel="noopener noreferrer">依頼フォームを開く ↗</a>
       <p>Googleフォームが別の画面で開きます。送信後の反映には内容の確認が必要です。</p>
     </section>
+    <section class="guide-panel" id="ideas" aria-labelledby="ideasTitle">
+      <div class="research">店舗向けアンケート</div>
+      <h2 id="ideasTitle">どんな紹介があると役立ちますか？</h2>
+      <p>お店の魅力を伝える方法を検討しています。内容と料金は案です。現在、有料掲載の受付・契約・決済は行っていません。</p>
+      <p class="how">関心のある案を選ぶと、Googleフォームの「その他」に要望文が入ります。店舗名と希望内容を確認し、必要に応じて書き換えて送信してください。選ぶだけでは送信されません。</p>
+      <div class="ideas-grid">
+        <article>
+          <small>商品の魅力を伝えたい</small><h3>店舗紹介枠</h3>
+          <div class="price">月額案 <b>2,980</b> 円</div>
+          <p>店舗詳細に、写真とひとことを添えたおすすめ商品の紹介枠を設ける案です。</p>
+          <a data-interest="profile" href="https://docs.google.com/forms/d/e/1FAIpQLSf42gCVrRW-U75Nzw5tBWnAuTMelA66UD6APrPCnIPrjH0v0Q/viewform?usp=pp_url&amp;entry.205828675=%E3%81%9D%E3%81%AE%E4%BB%96&amp;entry.1414510825=%E3%80%90%E6%8E%B2%E8%BC%89%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E8%A6%81%E6%9C%9B%E3%80%91%E5%BA%97%E8%88%97%E7%B4%B9%E4%BB%8B%E6%9E%A0%E3%81%AB%E9%96%A2%E5%BF%83%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82" target="_blank" rel="noopener noreferrer" aria-label="店舗紹介枠に関心があると伝える（Googleフォーム）">この案に関心がある ↗</a>
+        </article>
+        <article>
+          <small>お店の物語を届けたい</small><h3>PR記事</h3>
+          <div class="price">1記事案 <b>9,800</b> 円</div>
+          <p>お店から提供いただく写真と回答をもとに、こだわりや来店前に知りたい情報を記事にまとめる案です。</p>
+          <a data-interest="article" href="https://docs.google.com/forms/d/e/1FAIpQLSf42gCVrRW-U75Nzw5tBWnAuTMelA66UD6APrPCnIPrjH0v0Q/viewform?usp=pp_url&amp;entry.205828675=%E3%81%9D%E3%81%AE%E4%BB%96&amp;entry.1414510825=%E3%80%90%E6%8E%B2%E8%BC%89%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E8%A6%81%E6%9C%9B%E3%80%91PR%E8%A8%98%E4%BA%8B%E3%81%AB%E9%96%A2%E5%BF%83%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82" target="_blank" rel="noopener noreferrer" aria-label="PR記事に関心があると伝える（Googleフォーム）">この案に関心がある ↗</a>
+        </article>
+        <article>
+          <small>地域の活動を応援したい</small><h3>スポンサー枠</h3>
+          <div class="price">月額案 <b>9,800</b> 円</div>
+          <p>地域特集の協賛枠に、企業名と公式サイトへのリンクを掲載する案です。</p>
+          <a data-interest="sponsor" href="https://docs.google.com/forms/d/e/1FAIpQLSf42gCVrRW-U75Nzw5tBWnAuTMelA66UD6APrPCnIPrjH0v0Q/viewform?usp=pp_url&amp;entry.205828675=%E3%81%9D%E3%81%AE%E4%BB%96&amp;entry.1414510825=%E3%80%90%E6%8E%B2%E8%BC%89%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E8%A6%81%E6%9C%9B%E3%80%91%E3%82%B9%E3%83%9D%E3%83%B3%E3%82%B5%E3%83%BC%E6%9E%A0%E3%81%AB%E9%96%A2%E5%BF%83%E3%81%8C%E3%81%82%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82" target="_blank" rel="noopener noreferrer" aria-label="スポンサー枠に関心があると伝える（Googleフォーム）">この案に関心がある ↗</a>
+        </article>
+      </div>
+      <details><summary>無料掲載や検索順位への影響は？</summary>
+        <p>アンケートへの回答は任意です。無料掲載の可否や検索順位には影響しません。有料企画を始める場合は「広告」「PR」と明記し、通常の検索結果や掲載件数ランキングと区別します。</p>
+      </details>
+      <details><summary>要望の送り方と連絡先について</summary>
+        <p>フォームに文章が入らない場合は、依頼内容の「その他」を選び、案の名前と希望内容を記入してください。返信を希望する場合はお店の連絡先をお書きください。カード情報やパスワードは不要です。</p>
+      </details>
+    </section>
     <section class="guide-panel">
       <h2>掲載情報について</h2>
       <p>中津くらしナビは中津市周辺の情報を紹介する地域ガイドです。自治体の公式サイトではありません。</p>
       <p>「確認日あり」は掲載時点で出典を照合した情報です。掲載件数の順位は件数だけで決まり、料金による優遇はありません。訂正や掲載の取り下げも上のフォームからお知らせください。公開用の情報に個人の連絡先やパスワードを書かないでください。</p>
     </section>
-    <section class="guide-panel">
+    <section class="guide-panel" id="owners">
       <h2>登録済みの店舗の方へ</h2>
       <p>承認済みのアカウントでログインすると、営業時間や写真などを編集できます。</p>
       <a class="guide-link" href="shop-dashboard.html">店舗管理画面へ →</a>
