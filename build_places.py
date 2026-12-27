@@ -18,7 +18,7 @@ def generate(root, rows):
     links = []
     def page(path, title, description, body, schema, listing=None):
         marker = f' data-listing="n{listing}"' if listing else ''
-        version = 8 if listing else 2
+        version = 9 if listing in (2031,2033,2036,3063) else 8 if listing else 2
         url = BASE + path
         title = e(title) + '｜中津くらしナビ'
         data = json.dumps(schema, ensure_ascii=False).replace('<', r'\u003c')

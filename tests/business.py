@@ -29,6 +29,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
         params=parse_qs(url.query)
         assert params['entry.205828675']==['その他']
         assert card.locator('h3').inner_text() in params['entry.1414510825'][0]
+        assert '予算に合わない' in params['entry.1414510825'][0] and '検討したい' in params['entry.1414510825'][0]
         assert a.get_attribute('rel')=='noopener noreferrer'
     for width in [320,390,768,1280]:
         p.set_viewport_size(dict(width=width,height=844))

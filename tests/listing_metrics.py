@@ -64,5 +64,20 @@ with sync_playwright() as pw:
     expect(sheet).to_be_visible()
     assert events()==[['listing_view','n16']]
     assert p.evaluate("dataLayer.some(e=>e[2]?.listing_surface==='sheet')")
+    p.goto(base+'ig.html?query=private')
+    for width in (320,390,768,1280):
+        p.set_viewport_size(dict(width=width,height=844))
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert p.locator('[data-topic]').count()==5
+    p.evaluate("document.addEventListener('click',e=>e.preventDefault())")
+    for a in p.locator('[data-topic]').all():
+        a.click()
+    assert p.evaluate("dataLayer.filter(e=>e[1]==='ig_link_click').map(e=>e[2].topic)") == ['market','nakadono','cafe','day','business']
+    assert 'private' not in p.evaluate('JSON.stringify(dataLayer)')
+    p.goto(base+'market.html')
+    p.locator('a[href="places/2031.html"]').click()
+    p.wait_for_url(base+"places/2031.html", wait_until="load")
+    assert events()==[['listing_view','n2031']]
+    assert p.evaluate("dataLayer.some(e=>e[2]?.from_guide==='market')")
     print('Consent, detail, repaint, map, telephone, withdrawal and excluded category OK')
     b.close()

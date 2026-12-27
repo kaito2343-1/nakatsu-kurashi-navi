@@ -16,7 +16,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.on('response',lambda r:errors.append(r.url) if r.url.startswith(base) and r.status>=400 else None)
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     import json
-    for slug in ('cafe','nakadono'):
+    for slug in ('cafe','nakadono','market'):
         p.goto(base)
         p.locator(f'a[href="{slug}.html"]').first.click()
         expect(p.locator('#guide h1')).to_be_visible()

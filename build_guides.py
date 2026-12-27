@@ -25,6 +25,11 @@ GUIDES = {
 }
 # Keep the two time-based guides usable without JavaScript.
 TIME_GUIDES = {
+    'market':('中津市のスーパー・買い物先4店｜夜22時以降と24時間営業','夜勤明けの買い出しや仕事帰りの買い足しに。下池永・中殿町・上如水・大新田の4店を、閉店の早い順に比べられます。22時を過ぎたときは下池永の案内へ。','スーパー',[
+        ('20時まで｜フレスポ中津北で買い物',3063,'大新田のトキハインダストリーは朝9時30分から。20時に間に合わない日は、中殿町と上如水の2店も確認できます。'),
+        ('22時まで｜中殿町で買い足す',2033,'ダイレックスの中津中殿店です。同じ市内に中津店もあるので、地図を開いたら中殿町3丁目の住所を確認してください。'),
+        ('22時まで｜東中津方面なら上如水へ',2036,'マルショク東中津店は朝9時から。中殿町のダイレックスと同じ閉店時刻なので、帰り道に合う方を地図で選べます。'),
+        ('22時以降・早朝｜下池永で24時間営業',2031,'トライアル中津店は通常24時間営業です。ただしドラッグ売り場は9時から22時まで。深夜は利用したい売り場の時間を公式案内で確認してください。')]),
     'cafe':('中津市のカフェ・喫茶店4選｜朝7時から夕方まで','中津駅での待ち合わせ、牛神での甘味、買い物の合間の休憩。朝から開く店と午後に寄れる店を、住所と通常営業時間で比較できます。','カフェ',[
         ('朝7時、車で集まるなら',601,'金谷森ノ丁のコメダは駐車場があり、電源と無料Wi-Fiの案内もあります。掲載4店の中でいちばん早く開く店です。'),
         ('朝8時、中津駅南口から歩くなら',605,'東本町のスターバックスまでは南口から徒歩約8分。列車に乗る前なら、駅に戻る時間も忘れずに。'),
@@ -46,8 +51,8 @@ def generate_guides(root,rows):
         url = BASE+path
         entries,links,summary=[],[],[]
         timed=slug in TIME_GUIDES
-        date='2026年12月27日' if timed else '2026年12月24日'
-        analytics=7 if timed else 4
+        date='2026年12月28日' if slug=='market' else '2026年12月27日' if timed else '2026年12月24日'
+        analytics=9 if timed else 4
         for heading,number,text,*extra in items:
             f = by_id[number] if number else None
             source = 'https://www.city-nakatsu.jp/doc/2020090400021/' if extra else f['officialUrl']
@@ -63,7 +68,7 @@ def generate_guides(root,rows):
                 anchor=f' id="shop-{number}" style="scroll-margin-top:90px"'
                 summary.append(f'<a href="#shop-{number}">{escape(name)}<span>{escape(f["hours"])}</span></a>')
                 if source.startswith('https://'):
-                    ref=f'<a href="{escape(source,quote=True)}">店舗・観光協会の案内で確認 ↗</a>'
+                    ref=f'<a href="{escape(source,quote=True)}">公式案内で確認 ↗</a>'
             links.append(f'<section class="guide-panel"{anchor}><h2>{heading}</h2><p>{text}</p>{facts}<a class="guide-link" href="{target}">{name} →</a>{note}{ref}</section>')
         overview=('<h2>通常営業時間の早見表</h2><p>年末年始などは時間が変わることがあります。店名を選ぶと詳しい案内に移動します。</p><nav class="guide-list" aria-label="店名と通常営業時間">'+''.join(summary)+'</nav>') if timed else ''
         related=''.join(f'<a href="{k}.html">{v[0]}</a>' for k,v in GUIDES.items() if k!=slug)
