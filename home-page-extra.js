@@ -1,5 +1,5 @@
 /* ============================================================
-   中津くらしナビ：ホームページ化パーツ
+   中津暮らしナビ：ホームページ化パーツ
    ファイル名：home-page-extra.js
    既存の検索サイトに、ホームページらしい案内・導線を追加する
    ============================================================ */
@@ -23,7 +23,7 @@
 
   function createHomeHtml() {
     return `
-      <section class="home-hero-extra" aria-label="中津くらしナビの案内">
+      <section class="home-hero-extra" aria-label="中津暮らしナビの案内">
         <p class="home-kicker">NAKATSU LOCAL NAVI</p>
         <h2>中津のお店・暮らし情報を<br>スマホでかんたん検索</h2>
         <p class="home-lead">

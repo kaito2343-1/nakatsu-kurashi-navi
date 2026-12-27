@@ -1,6 +1,6 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v62";
+const CACHE = PREFIX + "v63";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
   "season.html","market.html","ig.html","changes.html","day.html","cafe.html","nakadono.html","station.html","family.html","karaage.html","yabakei.html"
@@ -9,10 +9,10 @@ const assets = [
   "analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
   "changes.css?v=1","changes.js?v=2",
   "day.css?v=1","analytics.js?v=4","town.css?v=5","town.js?v=5","guide.css?v=1","directory-search.css?v=1","analytics.js?v=2","directory.css?v=3","directory-groups.css?v=1",
-  "app-shell.js?v=43","explore.css?v=7", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=8","catalog-runtime.js?v=7"] : ["catalog.js?v=16"]),
+  "app-shell.js?v=44","explore.css?v=7", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=8","catalog-runtime.js?v=7"] : ["catalog.js?v=17"]),
   "supabase-config.js?v=3","shop-profile-public.js?v=6","dynamic-facilities-extra.js?v=8",
   "core-upgrade.js?v=20","phase2-features.js?v=9","search-ux-upgrade.js?v=8","nearby.js?v=4","explore.js?v=5","ranking.js?v=2",
-  "photo-catalog.js?v=4","articles.css?v=1","place-detail.js?v=10","place-detail.css?v=4",
+  "photo-catalog.js?v=4","articles.css?v=1","place-detail.js?v=11","place-detail.css?v=4",
   "photos/landmarks/moat.webp","photos/landmarks/ninomaru.webp","photos/landmarks/hall.webp","photos/landmarks/bridge.webp","photos/landmarks/tunnel.webp",
   "photos/aeon.webp","photos/cinema.webp","photos/karaage.webp","photos/road.webp","photos/station.webp","photos/youme.webp",
   "plans.js?v=1","saved.css?v=2","journal.css?v=14","journal.js?v=18","today.js?v=5","today.css?v=4","postcards.css?v=3","postcards.webp","shops-art.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
@@ -26,12 +26,12 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse unchanged assets on the v61 → v62 upgrade.
-    const oldName = PREFIX + "v61";
+    // Reuse unchanged assets on the v62 → v63 upgrade.
+    const oldName = PREFIX + "v62";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {
-      const hit = previous && await previous.match(absolute(path));
+      const hit = !/^(analytics|core-upgrade|supabase-config)\.js/.test(path) && previous && await previous.match(absolute(path));
       if (hit && hit.ok) await cache.put(absolute(path), hit);
       else missing.push(path);
     }));

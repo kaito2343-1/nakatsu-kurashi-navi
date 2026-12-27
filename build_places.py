@@ -22,7 +22,7 @@ def generate(root, rows):
         marker = f' data-listing="n{listing}"' if listing else ''
         version = 9 if listing in (2031,2033,2036,3063) else 8 if listing else 2
         url = BASE + path
-        title = e(title) + '｜中津くらしナビ'
+        title = e(title) + '｜中津暮らしナビ'
         data = json.dumps(schema, ensure_ascii=False).replace('<', r'\u003c')
         dest = root / (path if path.endswith('.html') else path+'index.html')
         extra_css='<link rel="stylesheet" href="../directory-groups.css?v=1">' if path=='places/' else ''
@@ -33,7 +33,7 @@ def generate(root, rows):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{e(description)}">
 <link rel="stylesheet" href="../directory.css?v=3">{extra_css}<link rel="icon" href="../icons/favicon-32.png">
 <script type="application/ld+json">{data}</script><meta property="og:type" content="website"><meta property="og:image" content="{BASE}icons/icon-512.png"><meta name="twitter:card" content="summary"><script defer src="../analytics.js?v={version}"></script></head>
-<body><header><a href="../">中津くらしナビ</a><a href="../shops.html">施設検索</a></header>
+<body><header><a href="../">中津暮らしナビ</a><a href="../shops.html">施設検索</a></header>
 <main{marker}>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
 """,encoding='utf8')
     for f in sorted(rows,key=lambda x:x['name']):

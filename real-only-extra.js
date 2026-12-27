@@ -1,5 +1,5 @@
 /* ============================================================
-   中津くらしナビ：実店舗だけ表示するフィルター
+   中津暮らしナビ：実店舗だけ表示するフィルター
    ファイル名：real-only-extra.js
    ============================================================ */
 
@@ -232,7 +232,7 @@
       removed: before - facilities.length
     };
 
-    console.log("中津くらしナビ real-only:", window.NAKATSU_REAL_ONLY_RESULT);
+    console.log("中津暮らしナビ real-only:", window.NAKATSU_REAL_ONLY_RESULT);
   }
 
   filterFacilities();

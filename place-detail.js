@@ -31,7 +31,7 @@
     }
   }
   async function share(f) {
-    const data = { title: f.name + "｜中津くらしナビ", text: f.name + "を中津くらしナビで見る", url: url(f) };
+    const data = { title: f.name + "｜中津暮らしナビ", text: f.name + "を中津暮らしナビで見る", url: url(f) };
     try {
       if (navigator.share) return await navigator.share(data);
     } catch (e) {

@@ -1,6 +1,6 @@
 {
-  "name": "中津くらしナビ",
-  "short_name": "中津くらしナビ",
+  "name": "中津暮らしナビ",
+  "short_name": "中津暮らしナビ",
   "description": "中津のお店・暮らし情報を目的別に探せる地域ナビ",
   "start_url": "./index.html?source=pwa",
   "scope": "./",

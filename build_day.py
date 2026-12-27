@@ -42,14 +42,14 @@ def build_day(root, rows, base):
     schema=json.dumps({'@context':'https://schema.org','@type':'ItemList','name':title,'url':url,'itemListElement':items},ensure_ascii=False).replace('<',r'\u003c')
     (root/'day.html').write_text(f'''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}｜中津くらしナビ</title><meta name="description" content="{desc}">
+<title>{title}｜中津暮らしナビ</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}icons/icon-512.png">
 <link rel="stylesheet" href="town.css?v=5"><link rel="stylesheet" href="day.css?v=1">
 <script defer src="town.js?v=5"></script><script defer src="analytics.js?v=4"></script>
 <script type="application/ld+json">{schema}</script></head>
 <body data-page="guide"><a class="skip-town" href="#day">本文へ移動</a>{frame('day')}
-<main id="day"><a href="./">中津くらしナビ</a>　／　おでかけ特集
+<main id="day"><a href="./">中津暮らしナビ</a>　／　おでかけ特集
 <h1>中津で過ごす、昼から夜</h1>
 <nav aria-label="目的から選ぶ">{"".join(tabs)}</nav>
 <p>2026年12月26日確認。以下は通常の時間です。年末年始の営業や当日の利用条件は各案内先でご確認ください。</p>

@@ -75,9 +75,9 @@ def generate_guides(root,rows):
         schema=json.dumps({'@context':'https://schema.org','@type':'ItemList','name':title,'url':url,'itemListElement':entries},ensure_ascii=False).replace('<',r'\u003c')
         (root/path).write_text(f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}｜中津くらしナビ</title><meta name="description" content="{desc}">
+<title>{title}｜中津暮らしナビ</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
-<meta property="og:title" content="{title}｜中津くらしナビ"><meta property="og:description" content="{desc}">
+<meta property="og:title" content="{title}｜中津暮らしナビ"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{BASE}icons/icon-512.png">
 <link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="town.css?v=5"><link rel="stylesheet" href="guide.css?v=1">
 <script defer src="town.js?v=5"></script><script defer src="analytics.js?v={analytics}"></script>

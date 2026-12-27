@@ -1,5 +1,5 @@
 /* ============================================================
-   中津くらしナビ 改善パッチ
+   中津暮らしナビ 改善パッチ
    - 既存 facilities 配列を活かす
    - 目的別カテゴリで絞り込み
    - キーワード検索とカテゴリ検索を同時利用
@@ -606,7 +606,7 @@
       });
       document.addEventListener("nakatsu:app-ready", () => window.render(), { once: true });
     } catch (error) {
-      console.error("中津くらしナビ改善パッチでエラー:", error);
+      console.error("中津暮らしナビ改善パッチでエラー:", error);
     }
   }
 

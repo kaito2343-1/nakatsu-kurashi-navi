@@ -1,5 +1,5 @@
 /* ============================================================
-   中津くらしナビ script.js（実在施設版）
+   中津暮らしナビ script.js（実在施設版）
 
    このファイルでやっていること：
    1. カテゴリの一覧（アイコン付き・色分け用の番号つき）を管理
@@ -1091,11 +1091,11 @@ shareButtons.forEach(function (btn) {
     const shareData = {
       title:
         facility.name +
-        "｜中津くらしナビ",
+        "｜中津暮らしナビ",
 
       text:
         facility.name +
-        "を中津くらしナビで見る",
+        "を中津暮らしナビで見る",
 
       url: url.toString()
     };

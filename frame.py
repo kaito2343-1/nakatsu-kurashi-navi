@@ -37,7 +37,7 @@ def frame(page):
     if page=='shops': bottom=bottom.replace('href="shops.html"','href="#keywordInput"')
     return f"""<!-- frame -->
 <header class="mast"><div class="mast-inner">
-<a class="signature" href="index.html">{logo}<strong>中津くらしナビ</strong></a>
+<a class="signature" href="index.html">{logo}<strong>中津暮らしナビ</strong></a>
 <nav aria-label="主要ページ">{nav}</nav>
 {anchor("favorites",icon("fav")+'<span>お気に入り</span>', ' class="save-link" aria-label="お気に入り"')}
 <details class="town-menu"><summary aria-label="メニュー">{icon("menu")}<span>メニュー</span></summary>
