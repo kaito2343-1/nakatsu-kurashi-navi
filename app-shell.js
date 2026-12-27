@@ -9,7 +9,7 @@
   ] : [];
   if (page === "shops" || page === "favorites") {
     SCRIPTS.push("phase2-features.js?v=9", "search-ux-upgrade.js?v=8");
-    if (page === "shops") SCRIPTS.push("nearby.js?v=4","explore.js?v=4");
+    if (page === "shops") SCRIPTS.push("nearby.js?v=4","explore.js?v=5");
   }
   if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=9");
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");

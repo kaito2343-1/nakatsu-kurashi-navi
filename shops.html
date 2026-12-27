@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="directory-search.css?v=1">
 <link rel="stylesheet" href="place-detail.css?v=4">
 <link rel="stylesheet" href="postcards.css?v=3">
-<link rel="stylesheet" href="explore.css?v=6">
+<link rel="stylesheet" href="explore.css?v=7">
 <script defer src="town.js?v=5"></script>
 <script defer src="analytics.js?v=4"></script>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=7">
@@ -76,10 +76,14 @@
 <p>位置確認済みの施設のみ表示。数字は件数です。背景地図の出典　<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院</a></p>
 </section>
 <div class="shops-results-head"><h2>検索結果</h2><p id="resultCount" aria-live="polite"></p></div>
+<div id="resultViews" role="group" aria-label="検索結果の表示方法" hidden>
+<button type="button" id="cardView" aria-controls="cardList" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 10h16M6 13.5h5"/></svg>カード</button>
+<button type="button" id="compactView" aria-controls="cardList" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h1m4 0h9M3 10h1m4 0h9M3 15h1m4 0h9"/></svg>コンパクト</button>
+</div>
 <p class="art-note">イラストは施設の種類を表しています。</p><div id="cardList" class="card-list"></div>
 <p id="noResult" hidden></p></main></div><footer class="site-footer"><nav aria-label="関連ページ">
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津くらしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=40"></script>
+<script src="app-shell.js?v=41"></script>
 </body></html>

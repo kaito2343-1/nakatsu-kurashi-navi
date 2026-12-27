@@ -173,3 +173,45 @@
     }
   });
 })();
+
+// Switch the same results in place, including later batches and chain groups.
+(() => {
+  const bar = document.getElementById('resultViews');
+  const list = document.getElementById('cardList');
+  if (!bar || !list) return;
+  const key = 'nakatsu:results:v1';
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let last, frame;
+  function reveal(changed = false) {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const cards = [...list.querySelectorAll('.place-card')].slice(0,4);
+      const signature = cards.map(card => card.id).join(',');
+      if (motion.matches && (changed || signature !== last)) {
+        cards.forEach((card,i) => card.animate?.(
+          [{opacity:.63,translate:'0 6px'},{opacity:1,translate:'0 0'}],
+          {duration:190,delay:i*28,easing:'ease-out',fill:'backwards'}));
+      }
+      last = signature;
+    });
+  }
+  function apply(compact) {
+    list.classList.toggle('is-compact',compact);
+    bar.querySelector('#compactView').setAttribute('aria-pressed',String(compact));
+    bar.querySelector('#cardView').setAttribute('aria-pressed',String(!compact));
+  }
+  let compact = false;
+  try { compact = localStorage.getItem(key) === 'compact'; } catch {}
+  apply(compact);
+  bar.hidden = false;
+  bar.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    const next = button.id === 'compactView';
+    apply(next);
+    try { localStorage.setItem(key,next ? 'compact' : 'card'); } catch {}
+    reveal(true);
+  });
+  new MutationObserver(() => reveal()).observe(list,{childList:true});
+  reveal();
+})();

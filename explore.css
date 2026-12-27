@@ -82,11 +82,6 @@
  #main #cardList .postcard-row dd{font-size:14px}
 }
 @media(prefers-reduced-motion:no-preference){
- @keyframes localReveal{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:none}}
- #main #cardList .place-card:nth-child(-n+4){animation:localReveal .24s ease-out backwards}
- #main #cardList .place-card:nth-child(2){animation-delay:45ms}
- #main #cardList .place-card:nth-child(3){animation-delay:90ms}
- #main #cardList .place-card:nth-child(4){animation-delay:135ms}
  #main #cardList .card-actions a:active{transform:scale(.98)}
 }
 
@@ -197,3 +192,56 @@ body[data-page=shops]{background:linear-gradient(#eff7f4,white 600px)!important}
  #main #cardList{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:980px) and (max-width:1044px){#main #cardList{grid-template-columns:minmax(0,1fr)}}
+
+/* Result density and editorial cards */
+#resultViews:not([hidden]){display:flex;background:#e7efec;padding:4px;gap:4px;border-radius:14px;margin:12px 0 8px}
+#resultViews button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:none;background:transparent;color:#3a5656;min-height:44px;cursor:pointer;font:inherit;font-size:15px;font-weight:700;border-radius:11px;padding:5px 2px}
+#resultViews svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+#resultViews button[aria-pressed=true]{background:#105c52;color:white;box-shadow:0 2px 4px #10373722}
+#resultViews button:focus-visible{outline:3px solid #ab6500;outline-offset:1px}
+#main #cardList .place-card .place-state{font-weight:700;line-height:1.5;padding:4px 9px}
+#main #cardList .place-state.is-open{background:#dbf6e5;color:#105938}
+#main #cardList .place-state.is-closed{background:#fcebe1;color:#8c4116}
+#main #cardList .place-state.is-unknown{background:#edf1f5;color:#435466}
+#main #cardList .place-card .place-preview dd{color:#28464a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#main #cardList:not(.is-compact) .listing-photo:not(:has(.mall-photo)){order:-2;margin:-15px -15px 0}
+#main #cardList:not(.is-compact) .listing-photo:not(:has(.mall-photo)) img{border-radius:0;aspect-ratio:2.45;max-height:210px}
+#main #cardList:not(.is-compact) .listing-photo:not(:has(.mall-photo)) figcaption{padding:0 14px;background:#f4f8f7}
+#main #cardList:not(.is-compact) .place-card .place-preview{border:none;padding:0}
+#main #cardList:not(.is-compact) .place-card .place-preview dt{color:var(--tone)}
+#main #cardList:not(.is-compact) .place-card .art-stamp{transform:none;border:0;margin:0;border-radius:14px;box-shadow:none}
+#main #cardList:not(.is-compact) .place-card .postcard-row{align-items:center}
+#main #cardList:not(.is-compact) .place-card .card-title{margin-top:5px}
+#main #cardList .place-card .fav-btn{position:relative}
+@media(prefers-reduced-motion:no-preference){
+ #resultViews button{transition:background-color .15s,color .15s}
+ #main #cardList .fav-btn.pop[aria-pressed=true]:after{content:"";position:absolute;inset:5px;border:2px solid #c18a20;border-radius:50%;animation:starWave .38s ease-out both;pointer-events:none}
+ @keyframes starWave{from{opacity:.9;transform:scale(.65)}to{opacity:0;transform:scale(1.55)}}
+}
+#main #cardList.is-compact{gap:8px;align-items:start}
+#main #cardList.is-compact .place-card{position:relative;gap:4px;padding:12px!important;border-radius:14px!important;box-shadow:none!important;background:white!important}
+#main #cardList.is-compact .place-card .place-top{margin:0;padding:0;background:none;border:none;gap:3px}
+#main #cardList.is-compact .place-card .place-labels{gap:3px 7px}
+#main #cardList.is-compact .place-card .place-state{padding:2px 7px;font-size:12px}
+#main #cardList.is-compact .place-card .card-title{margin:3px 0 0}
+#main #cardList.is-compact .place-card .card-title a{font-size:17px;letter-spacing:0}
+#main #cardList.is-compact .place-card .card-title a:after{content:"";position:absolute;inset:0;z-index:1}
+#main #cardList.is-compact .place-card :is(.fav-btn,.listing-photo,.shop-update){z-index:2}
+#main #cardList.is-compact .place-card .postcard-row{display:block}
+#main #cardList.is-compact .place-card .place-preview{border:0;padding:0;gap:2px}
+#main #cardList.is-compact .place-card .place-preview dd{font-size:14px;line-height:1.5}
+#main #cardList.is-compact .place-card .place-preview div:has(dt[aria-label="電話"]),
+#main #cardList.is-compact .place-card :is(.card-actions,.p2-badge-row){display:none!important}
+#main #cardList.is-compact .place-card{padding-left:91px!important}
+#main #cardList.is-compact .place-card .art-stamp{position:absolute;top:14px;left:11px;width:68px;transform:none;border:0;margin:0;box-shadow:none;border-radius:10px}
+#main #cardList.is-compact .listing-photo{display:block;position:static;margin:0;order:1;background:transparent;padding:0}
+#main #cardList.is-compact .listing-photo a[data-place]{position:absolute;top:14px;left:11px;width:68px}
+#main #cardList.is-compact .listing-photo img{width:68px;height:68px;border-radius:10px}
+#main #cardList.is-compact .place-card{min-height:96px}
+#main #cardList.is-compact .place-card .mall-photo{font-size:13px}
+#main #cardList.is-compact .listing-photo summary{text-align:left;padding:5px 0}
+#main #cardList.is-compact .listing-photo figcaption{min-width:0;overflow-wrap:anywhere}
+@media(max-width:359px){
+ #main #cardList.is-compact .place-card:not([data-art=photo]){padding-left:12px!important}
+ #main #cardList.is-compact .art-stamp{display:none}
+}
