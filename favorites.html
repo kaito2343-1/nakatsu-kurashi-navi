@@ -20,7 +20,7 @@
 <script defer src="analytics.js?v=2"></script>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=6">
 <link rel="preload" as="script" href="catalog-runtime.js?v=4">
-</head><body data-page="favorites" id="top">
+<link rel="stylesheet" href="saved.css?v=1"></head><body data-page="favorites" id="top">
 <a href="#main" class="skip-town">本文へ移動</a>
 <!-- frame -->
 <header class="mast"><div class="mast-inner">
@@ -50,6 +50,8 @@
       <button type="submit" id="searchBtn">検索</button>
     </form>
 
+    <div class="saved-filters"><label><input type="checkbox" id="openNowToggle">営業中の目安</label><label><input type="checkbox" id="reviewOnly">確認日あり</label></div>
+    <p class="search-help">臨時休業や年末年始の変更は、各施設の案内をご確認ください。</p>
     <button type="button" id="resetBtn" class="reset-btn">検索をクリア</button>
   </section>
 
@@ -59,7 +61,7 @@
     <p class="art-note">イラストは施設の種類を表しています。</p><div id="cardList" class="card-list"></div>
 
     <p id="noResult" class="no-result" hidden>
-      条件に合う施設が見つかりませんでした。カテゴリを「すべて」に戻すか、別のキーワードで検索してください。
+      表示できるお気に入りがありません。検索をクリアするか、<a href="shops.html">お店・施設を探す</a> で星をタップして保存できます。
     </p>
   </main>
 

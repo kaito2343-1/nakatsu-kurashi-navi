@@ -1,0 +1,4 @@
+#main .saved-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#main .saved-filters label{display:inline-flex;align-items:center;gap:7px;border:1px solid #9ebcb6;border-radius:12px;background:white;color:#154e45;min-height:46px;padding:6px 12px;font-weight:700;cursor:pointer}
+#main .saved-filters label:has(:checked){background:#def3eb;border-color:#16594b}
+#main .saved-filters input{width:20px;height:20px;accent-color:#14594b}

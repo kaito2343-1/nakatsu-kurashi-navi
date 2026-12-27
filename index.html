@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="town.css?v=4">
 <link rel="stylesheet" href="day.css?v=1">
-<link rel="stylesheet" href="journal.css?v=10">
+<link rel="stylesheet" href="journal.css?v=11">
 <link rel="stylesheet" href="place-detail.css?v=3">
 <link rel="stylesheet" href="postcards.css?v=3">
 <script defer src="town.js?v=4"></script>
@@ -23,11 +23,15 @@
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
 <link rel="stylesheet" href="today.css?v=2">
-<script defer src="journal.js?v=14"></script>
-<script defer src="today.js?v=2"></script>
+<script defer src="journal.js?v=15"></script>
+<script defer src="today.js?v=3"></script>
 <link rel="preload" as="script" href="catalog-runtime.js?v=4">
 <link rel="preload" as="script" href="core-upgrade.js?v=17">
 <link rel="preload" as="script" href="place-detail.js?v=7">
+<link rel="preload" as="script" href="supabase-config.js?v=3">
+<link rel="preload" as="script" href="shop-profile-public.js?v=6">
+<link rel="preload" as="script" href="dynamic-facilities-extra.js?v=8">
+<link rel="preload" as="script" href="photo-catalog.js?v=3">
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
 <!-- frame -->
@@ -82,6 +86,7 @@
  <section id="events" class="j-section">
  <div class="j-title"><h2>中津のイベント</h2><time id="localDay"></time></div>
  <div class="day-picks"><button data-offset="0">今日</button><button data-offset="1">明日</button><button data-offset="weekend">今週末</button><button data-offset="next">来週末</button><button id="allDates">全日程</button></div>
+ <label class="event-search">催し・会場を検索<input type="search" id="eventWord" maxlength="80" placeholder="例　鉄道、小祝漁港"></label>
  <div id="eventFilters" role="group" aria-label="イベントの条件">
  <button aria-pressed="false">無料</button><button aria-pressed="false">子ども向け</button><button aria-pressed="false">屋内</button><button id="clearEvent" hidden>条件を解除</button></div>
  <div id="eventCount" role="status"></div>
@@ -104,9 +109,10 @@
  <div class="j-title"><h2>開店・閉店のお知らせ</h2><a href="changes.html">一覧を見る →</a></div>
  <div class="t-stores">
  <a href="shops.html?q=イオンモール三光"><b>店舗一覧</b> 三光エリア<strong>イオンモール三光</strong>フロア・営業時間・電話を調べる →</a>
+ <a href="changes.html#change-5"><b>開店情報</b><time datetime="2026-12-05">2026年12月5日</time><strong>Secret♡（上宮永）</strong>昼はスイーツ、夜はバー。出典・詳細を見る →</a>
  <a href="places/6004.html"><b>開店</b><time datetime="2026-12-03">2026年12月3日</time><strong>アエナ イオンモール三光店</strong>1階のコスメ・食品・雑貨店。営業時間と地図を見る →</a>
  </div>
- <p>2026年12月24日確認　<a href="https://www.aena.co.jp/news/detail/8102/">アエナ公式発表 ↗</a>　<a href="https://sankoh.aeonmall.jp/news?tab=renewal">三光の新店・リニューアル ↗</a></p>
+ <p>三光の情報（12月24日確認）　<a href="https://www.aena.co.jp/news/detail/8102/">アエナ公式発表 ↗</a>　<a href="https://sankoh.aeonmall.jp/news?tab=renewal">三光の新店・リニューアル ↗</a></p>
  <div id="storeWire"></div>
 </section>
 <section id="cityUpdates" class="j-section">
@@ -138,6 +144,8 @@
  <div class="j-title"><h2>今日の暮らし</h2><a href="changes.html">開店・閉店へ →</a></div>
  <a id="tAlert" hidden></a>
  <a id="winterInfo" hidden href="https://www.city-nakatsu.jp/doc/2026111100017/file_contents/0812.pdf#page=15">年末年始の休み　市立図書館は12/29〜1/5、歴史博物館は12/28〜1/4。ごみ収集など市の案内を見る（PDF）</a>
+ <a id="winterWaste" hidden href="https://www.city-nakatsu.jp/doc/2014041600288/">ごみの持ち込み　中津市クリーンプラザは12/31〜1/3休業。地区別の収集日は市のカレンダーへ ↗</a>
+ <a id="winterTown" hidden href="https://www.city-nakatsu.jp/doc/2015042700137/">城下町さんぽ　南部まちなみ交流館は12/29〜1/3休館 ↗</a>
  <a id="tPay" hidden href="shops.html?q=なかつpay">なかつpay 電子券は1月3日まで　市の8月リストから25店を見る →</a>
  <div class="t-links">
  <a href="https://www.city-nakatsu.jp/doc/2025051900015/">休日当番医</a>

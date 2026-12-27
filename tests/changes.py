@@ -27,14 +27,14 @@ with Server(("127.0.0.1",0),Handler) as server,sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(origin+'changes.html')
     el=p.locator
-    expect(el('#total')).to_have_text("5件")
+    expect(el('#total')).to_have_text("6件")
     expect(el('#wire a')).to_have_count(2)
     assert not el('#wire img').count()
     if os.getenv('SHOTS'):p.screenshot(path='/tmp/news23.png')
     for width in [320,375,768,1440]:
         p.set_viewport_size(dict(width=width,height=800))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-    for btn,n in zip(el('#types button').all(),[5,1,0,1,2,1]):
+    for btn,n in zip(el('#types button').all(),[6,2,0,1,2,1]):
         btn.click()
         expect(el('#entries article:visible')).to_have_count(n)
     el('#word').fill('あいう')
@@ -45,7 +45,7 @@ with Server(("127.0.0.1",0),Handler) as server,sync_playwright() as pw:
     el('#sort').select_option('asc')
     expect(el('#entries article').first).to_contain_text("オーリック")
     el('#sort').select_option('post')
-    expect(el('#entries article').first).to_contain_text("アエナ")
+    expect(el('#entries article').first).to_contain_text("Secret")
     el('[name=shop]').fill('サンプル')
     el('[name=source]').fill('javascript:bad')
     el('#draft button').first.click()

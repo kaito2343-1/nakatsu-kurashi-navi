@@ -202,3 +202,9 @@ body[data-page=home]{background:linear-gradient(#f7f2e7,#fffcf7 740px,#fff 1240p
  @keyframes arriveHome{from{opacity:.8;translate:0 5px}}
  .journal .story-switch:not([hidden]){animation:arriveHome .18s ease-out}
 }
+
+.event-search{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:#174f48;font-size:16px;font-weight:700;margin:14px 0}
+#eventWord,#dates>button{min-height:46px;border:1px solid #8eaea9;border-radius:12px;background:#fff;padding:9px 14px;font:inherit;color:#123b40}
+#eventWord{min-width:0;flex:1 1 240px;font-weight:400}
+#dates>button{display:block;margin-top:12px;cursor:pointer;color:white;background:#15594e;font-weight:700}
+#winterWaste[hidden],#winterTown[hidden]{display:none!important}

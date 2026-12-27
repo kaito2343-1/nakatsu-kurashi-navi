@@ -43,6 +43,9 @@
   const list = document.querySelector("#dates");
   const today = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
   const picks = document.querySelectorAll(".day-picks button");
+  const word=document.getElementById('eventWord');
+  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+  word.addEventListener('input',()=>draw());
   let mode = "0";
   const shifted = (iso,n) => new Date(Date.parse(iso+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
   const short = iso => iso.slice(5).replace("-","/");
@@ -82,9 +85,12 @@
     list.replaceChildren();
     const rows = [];
     const active=filters.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent);
-    clear.hidden=!active.length;
+    const terms=normalize(word.value).trim().split(/\s+/).filter(Boolean);
+    clear.hidden=!active.length && !terms.length;
     for (const [start,end,title,venue,source,museum,autoTags,checked] of events) {
-      const tags=autoTags||[];
+      const haystack=normalize(title+' '+venue);
+      if(!terms.every(term=>haystack.includes(term)))continue;
+      const tags=autoTags ? [...autoTags] : [];
       if(!autoTags && (museum||venue.includes('タウンホール')||venue.includes('中津文化会館')||title==='国際交流ボードゲーム'))tags.push('屋内');
       if(title==='新春・鉄道おもちゃパーク')tags.push('子ども向け','屋内');
       if(!active.every(t=>tags.includes(t)))continue;
@@ -119,14 +125,22 @@
       rows.push(more);
     }
     list.append(...rows);
-    if (!rows.length) list.textContent = "該当する掲載はありません。日程や条件を変えてお試しください。";
+    if (!rows.length) {
+      list.textContent='該当する掲載はありません。';
+      if(mode!=='all'){
+        const retry=document.createElement('button');
+        retry.textContent='条件を保って全日程で探す';
+        retry.onclick=()=>{mode='all';draw();document.getElementById('allDates').focus();};
+        list.append(retry);
+      }
+    }
   }
   filters.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));draw();});
-  clear.onclick=()=>{filters.forEach(b=>b.setAttribute('aria-pressed','false'));filters[0].focus();draw();};
-  for(const id of ['weekLink','tEvents'])document.getElementById(id).addEventListener('click',()=>filters.forEach(b=>b.setAttribute('aria-pressed','false')),true);
+  clear.onclick=()=>{word.value="";filters.forEach(b=>b.setAttribute('aria-pressed','false'));filters[0].focus();draw();};
+  for(const id of ['weekLink','tEvents'])document.getElementById(id).addEventListener('click',()=>{word.value='';filters.forEach(b=>b.setAttribute('aria-pressed','false'));},true);
   let last=today();
   setInterval(()=>{if(last!==today()){last=today();draw();}},30000);
-  field.addEventListener("change", () => { mode="date"; draw(); });
+  field.addEventListener("change", () => { mode=field.value?"date":"all"; draw(); });
   picks.forEach(button => button.onclick=()=>{ mode=button.dataset.offset || "all"; draw(); });
   document.addEventListener("nakatsu:app-ready",draw);
   window.addEventListener("pageshow",draw);

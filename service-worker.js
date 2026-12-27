@@ -1,6 +1,6 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v50";
+const CACHE = PREFIX + "v51";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
   "changes.html","day.html","station.html","family.html","karaage.html","yabakei.html"
@@ -14,7 +14,7 @@ const assets = [
   "photo-catalog.js?v=3","articles.css?v=1","place-detail.js?v=7","place-detail.css?v=3",
   "photos/landmarks/hall.webp","photos/landmarks/bridge.webp","photos/landmarks/tunnel.webp",
   "photos/aeon.webp","photos/cinema.webp","photos/karaage.webp","photos/road.webp","photos/station.webp","photos/youme.webp",
-  "journal.css?v=10","journal.js?v=14","today.js?v=2","today.css?v=2","postcards.css?v=3","postcards.webp","shops-art.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
+  "saved.css?v=1","journal.css?v=11","journal.js?v=15","today.js?v=3","today.css?v=2","postcards.css?v=3","postcards.webp","shops-art.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
   "icons/icon-192.png","icons/icon-512.png","icons/icon-192-maskable.png","icons/icon-512-maskable.png","icons/apple-touch-icon.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
@@ -25,8 +25,8 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse unchanged assets on the v49 → v50 upgrade.
-    const oldName = PREFIX + "v49";
+    // Reuse unchanged assets on the v50 → v51 upgrade.
+    const oldName = PREFIX + "v50";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {
