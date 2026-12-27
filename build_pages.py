@@ -1,0 +1,45 @@
+"""Cloudflare Pages: python3 build_pages.py ; output dist. Keep previews out of search."""
+import json, os, re, shutil, tempfile
+from pathlib import Path
+from build_host import build
+
+def render(dest, origin, preview):
+    if dest.exists():
+        raise ValueError('Choose an empty destination')
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)/'stage'
+        build(stage, origin)
+        shutil.copytree(stage/'public',dest)
+    (dest/'_redirects').unlink()
+    (dest/'404.html').write_text('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ページが見つかりません｜中津暮らしナビ</title><h1>ページが見つかりません</h1><a href="/">中津暮らしナビへ戻る</a></html>')
+    if preview:
+        with (dest/'_headers').open('a') as headers:
+            headers.write('  X-Robots-Tag: noindex, nofollow\n')
+    (dest/'robots.txt').write_text('User-agent: *\n'+('Disallow: /\n' if preview else 'Allow: /\nSitemap: '+origin+'/sitemap.xml\n'))
+    for p in [*dest.rglob('*.html'),dest/'sitemap.xml',dest/'sitemap.txt']:
+        text=p.read_text()
+        text=re.sub(re.escape(origin)+r'/([A-Za-z0-9/_-]+)\.html',lambda m:origin+'/'+m[1].removesuffix('index') if m[1] in ('index','places/index') else origin+'/'+m[1],text)
+        text=re.sub(r'href="((?:\.\./)?(?:places/)?)([a-z0-9-]+)\.html(?=["?#])',lambda m:'href="'+(m[1] or './') if m[2]=='index' else 'href="'+m[1]+m[2],text)
+        p.write_text(text)
+    p=dest/'manifest.webmanifest'
+    manifest=json.loads(p.read_text())
+    manifest['start_url']='/?source=pwa'
+    p.write_text(json.dumps(manifest,ensure_ascii=False))
+    p=dest/'analytics.js'
+    text=p.read_text().replace('const route = location.pathname.slice(scope.length);','''const asFile = path => path && !path.endsWith("/") && !path.endsWith(".html") ? path + ".html" : path;
+  const route = asFile(location.pathname.slice(scope.length));''').replace('exec(prior.pathname.slice(scope.length))','exec(asFile(prior.pathname.slice(scope.length)))')
+    p.write_text('' if preview else text)
+    p=dest/'service-worker.js'
+    text=p.read_text().replace('const key = url.href === self.registration.scope', '''if (url.origin === self.location.origin && /^\\/(?:[a-z-]+|places\\/\\d+)$/.test(url.pathname) && url.pathname !== "/places") url.pathname += ".html";
+  const key = url.href === self.registration.scope''')
+    p.write_text(text)
+    for path in (dest/'sitemap.txt').read_text().splitlines():
+        relative = path.removeprefix(origin+'/')
+        assert path.startswith(origin+'/') and not relative.endswith('.html')
+        assert (dest/(relative+'index.html' if not relative or relative.endswith('/') else relative+'.html')).is_file(),relative
+
+if __name__=='__main__':
+    project=os.environ.get('CF_PAGES_PROJECT','nakatsu-navi')
+    if not re.fullmatch('[a-z0-9-]+',project):
+        raise ValueError('Invalid project')
+    render(Path('dist'),'https://'+project+'.pages.dev',os.environ.get('CF_PAGES_BRANCH')!='main')
