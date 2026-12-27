@@ -1,12 +1,12 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v58";
+const CACHE = PREFIX + "v59";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
-  "changes.html","day.html","station.html","family.html","karaage.html","yabakei.html"
+  "changes.html","day.html","cafe.html","nakadono.html","station.html","family.html","karaage.html","yabakei.html"
 ];
 const assets = [
-  "analytics.js?v=6","business.css?v=1","analytics.js?v=5",
+  "analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
   "changes.css?v=1","changes.js?v=2",
   "day.css?v=1","analytics.js?v=4","town.css?v=5","town.js?v=5","guide.css?v=1","directory-search.css?v=1","analytics.js?v=2","directory.css?v=3","directory-groups.css?v=1",
   "app-shell.js?v=42","explore.css?v=7", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=7","catalog-runtime.js?v=6"] : ["catalog.js?v=15"]),
@@ -26,8 +26,8 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse unchanged assets on the v57 → v58 upgrade.
-    const oldName = PREFIX + "v57";
+    // Reuse unchanged assets on the v58 → v59 upgrade.
+    const oldName = PREFIX + "v58";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {

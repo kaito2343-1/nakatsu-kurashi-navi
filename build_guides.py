@@ -23,13 +23,31 @@ GUIDES = {
         ('午前と午後で時間を選ぶ',None,'教育福祉センター内の桜っ子広場は9時30分〜12時と13時〜16時。火曜・日曜・祝日が休みです。','桜っ子広場の案内'),
         ('平日の午前中に',None,'如水こども園内の「なずな」と、いずみの園サマリア館内の「ポール」は9時〜14時。土日・祝日が休みです。','支援センターの行事予定')]),
 }
+# Keep the two time-based guides usable without JavaScript.
+TIME_GUIDES = {
+    'cafe':('中津市のカフェ・喫茶店4選｜朝7時から夕方まで','中津駅での待ち合わせ、牛神での甘味、買い物の合間の休憩。朝から開く店と午後に寄れる店を、住所と通常営業時間で比較できます。','カフェ',[
+        ('朝7時、車で集まるなら',601,'金谷森ノ丁のコメダは駐車場があり、電源と無料Wi-Fiの案内もあります。掲載4店の中でいちばん早く開く店です。'),
+        ('朝8時、中津駅南口から歩くなら',605,'東本町のスターバックスまでは南口から徒歩約8分。列車に乗る前なら、駅に戻る時間も忘れずに。'),
+        ('10時から、ゆめタウンでひと休み',6003,'珈琲館はゆめタウン中津の2階です。ラストオーダーは18時30分。夕方の待ち合わせは注文できる時刻を目安に。'),
+        ('11時から、牛神で甘味を楽しむなら',612,'武蔵屋は菓子の販売と店内の甘味処で時間が違います。菓子店は9時、菓寮は11時から。席で食べたい日は菓寮の時間を確認しましょう。')]),
+    'nakadono':('中津市の中殿町・下池永で朝食と深夜の食事｜4店の営業時間','中津市で朝早く、または夜勤明けに食事をしたい人へ。中殿町と下池永の4店を、午前3時台の休業や店内とドライブスルーの違いまで比較します。','中殿町',[
+        ('午前3時台は下池永のうどん店へ',2010,'資さんうどんは通常24時間営業。すき家の休業時間に重なるなら、こちらも候補です。臨時の設備点検などは公式案内をご確認ください。'),
+        ('午前4時から中殿町で牛丼を',2007,'すき家の213号中津店は翌朝3時で一度閉まります。午前3時から4時までは休業なので、出発前に時計を確認してください。'),
+        ('朝5時以降、店内で食べるなら',2025,'マクドナルドの下記時間は店内用です。朝マックは通常10時30分まで。ドライブスルーは別の時間で、日曜深夜から月曜早朝にはメンテナンス休業の案内があります。'),
+        ('遅めの夕食は21時30分の注文までに',2009,'かつやの閉店は22時ですが、ラストオーダーはその30分前です。21時30分を過ぎる場合は、上の牛丼やうどんの営業時間を見比べてください。')])
+}
+GUIDES.update(TIME_GUIDES)
+
 def generate_guides(root,rows):
     from urllib.parse import quote
     by_id = {f['id']:f for f in rows if f.get('reviewed')}
     for slug,(title,desc,query,items) in GUIDES.items():
         path = slug+'.html'
         url = BASE+path
-        entries,links=[],[]
+        entries,links,summary=[],[],[]
+        timed=slug in TIME_GUIDES
+        date='2026年12月27日' if timed else '2026年12月24日'
+        analytics=7 if timed else 4
         for heading,number,text,*extra in items:
             f = by_id[number] if number else None
             source = 'https://www.city-nakatsu.jp/doc/2020090400021/' if extra else f['officialUrl']
@@ -40,7 +58,14 @@ def generate_guides(root,rows):
             if not extra:
                 facts = f'<p>{escape(f["address"])}<br>通常時間　{escape(f["hours"])}</p>'
             note = '<a href="places/2034.html">建物の住所と地図を見る</a>' if extra and f else ''
-            links.append(f'<section class="guide-panel"><h2>{heading}</h2><p>{text}</p>{facts}<a class="guide-link" href="{target}">{name} →</a>{note}</section>')
+            anchor=ref=''
+            if timed:
+                anchor=f' id="shop-{number}" style="scroll-margin-top:90px"'
+                summary.append(f'<a href="#shop-{number}">{escape(name)}<span>{escape(f["hours"])}</span></a>')
+                if source.startswith('https://'):
+                    ref=f'<a href="{escape(source,quote=True)}">店舗・観光協会の案内で確認 ↗</a>'
+            links.append(f'<section class="guide-panel"{anchor}><h2>{heading}</h2><p>{text}</p>{facts}<a class="guide-link" href="{target}">{name} →</a>{note}{ref}</section>')
+        overview=('<h2>通常営業時間の早見表</h2><p>年末年始などは時間が変わることがあります。店名を選ぶと詳しい案内に移動します。</p><nav class="guide-list" aria-label="店名と通常営業時間">'+''.join(summary)+'</nav>') if timed else ''
         related=''.join(f'<a href="{k}.html">{v[0]}</a>' for k,v in GUIDES.items() if k!=slug)
         schema=json.dumps({'@context':'https://schema.org','@type':'ItemList','name':title,'url':url,'itemListElement':entries},ensure_ascii=False).replace('<',r'\u003c')
         (root/path).write_text(f'''<!DOCTYPE html>
@@ -50,13 +75,13 @@ def generate_guides(root,rows):
 <meta property="og:title" content="{title}｜中津くらしナビ"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{BASE}icons/icon-512.png">
 <link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="town.css?v=5"><link rel="stylesheet" href="guide.css?v=1">
-<script defer src="town.js?v=5"></script><script defer src="analytics.js?v=4"></script>
+<script defer src="town.js?v=5"></script><script defer src="analytics.js?v={analytics}"></script>
 <script type="application/ld+json">{schema}</script></head>
 <body data-page="guide"><a href="#guide" class="skip-town">本文へ移動</a>
 {frame(slug)}
 <main id="guide" class="guide-main"><a href="index.html">ホーム</a> ／ 地域ガイド
-<h1>{title}</h1><p class="guide-intro">{desc}</p>{''.join(links)}
-<p>2026年12月24日編集。休業や利用条件の変更は、各施設の公式案内をご確認ください。</p>
+<h1>{title}</h1><p class="guide-intro">{desc}</p>{overview}{''.join(links)}
+<p>{date}編集。休業や利用条件の変更は、各施設の公式案内をご確認ください。</p>
 <a class="guide-action" href="shops.html?q={quote(query)}">「{query}」でもっと探す</a>
 <h2>あわせて読む</h2><a href="day.html">ランチ・親子の遊び場・居酒屋を時間で比較 →</a><nav class="guide-chips">{related}</nav>
 </main><footer class="site-footer"><a href="business.html">掲載・情報修正のご連絡</a></footer></body></html>

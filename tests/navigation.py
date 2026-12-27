@@ -38,7 +38,7 @@ def offline(browser, origin):
             expect(page.locator("#dynamicFacilitiesStatus button")).to_be_visible()
             page.locator("#keywordInput").fill("村上医家")
             expect(page.locator("#cardList")).to_contain_text("最終入館16:30")
-    for path in ("family.html", "station.html", "karaage.html", "yabakei.html"):
+    for path in ("cafe.html", "nakadono.html", "family.html", "station.html", "karaage.html", "yabakei.html"):
         response = page.goto(origin + path)
         assert response.ok and response.from_service_worker
         expect(page.locator("h1")).to_be_visible()
