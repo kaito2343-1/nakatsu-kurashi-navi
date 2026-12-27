@@ -231,7 +231,7 @@
     window.renderCategoryNav();
     window.renderFavOnlyButton();
 
-    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, state.radius, document.getElementById("directPhoto")?.checked, document.getElementById("pictures")?.getAttribute("aria-pressed"), document.getElementById("reviewOnly")?.checked, p2]);
+    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, state.originId, state.radius, document.getElementById("directPhoto")?.checked, document.getElementById("pictures")?.getAttribute("aria-pressed"), document.getElementById("reviewOnly")?.checked, p2]);
     if (previousFilters !== filters) {
       limit = Number.isSafeInteger(restored?.limit) && restored.limit >= pageSize
         ? restored.limit : pageSize;
@@ -475,9 +475,20 @@
     }
 
     addStyle();
+    const savedButtons = new Set();
     document.getElementById("cardList")?.addEventListener("click", event => {
       const button = event.target.closest(".fav-btn");
-      if (button) toggleFavorite(Number(button.dataset.id), button);
+      if (!button) return;
+      const id = Number(button.dataset.id);
+      toggleFavorite(id, button);
+      // 保存に成功した場合だけ、一覧の再描画を待たずに状態を読み上げる。
+      if (button.classList.contains("pop")) {
+        button.classList.remove("pop");
+        const saved = state.favorites.includes(id);
+        button.setAttribute("aria-pressed", String(saved));
+        if (saved) savedButtons.add(id);
+        else savedButtons.delete(id);
+      }
     });
     extendCardHtml();
     hookFilter();
@@ -486,7 +497,17 @@
 
     /* render をチェーン対応版に置き換え（phase1の距離バッジ処理は維持） */
     window.render = function () {
+      const focused = document.activeElement?.closest("#cardList .fav-btn");
       chainAwareRender();
+      // 直後に置き換わる古いカードではなく、表示が確定した星だけを強調する。
+      for (const id of savedButtons) {
+        document.getElementById("facility-"+id)?.querySelector('.fav-btn[aria-pressed="true"]')?.classList.add("pop");
+      }
+      savedButtons.clear();
+      if (focused && !focused.isConnected) {
+        const next = document.getElementById("facility-"+focused.dataset.id)?.querySelector(".fav-btn");
+        (next || document.querySelector("#cardList .fav-btn") || document.getElementById("keywordInput"))?.focus({preventScroll:true});
+      }
       /* phase1 が定義した距離バッジ関数があれば適用される（renderのwrap経由ではなく直接） */
       document.dispatchEvent(new CustomEvent("nakatsu:rendered"));
     };

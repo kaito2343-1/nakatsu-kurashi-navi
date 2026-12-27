@@ -2,25 +2,26 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>お気に入り｜中津くらしナビ</title>
-<meta name="description" content="中津市で気になるお店・施設をこのブラウザに保存して、後で見返せます。">
+<meta name="description" content="中津市で気になるお店・施設やイベントの予定をこのブラウザに保存して、後で見返せます。">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://kaito2343-1.github.io/nakatsu-kurashi-navi/favorites.html">
-<meta property="og:title" content="お気に入り｜中津くらしナビ"><meta property="og:description" content="中津市で気になるお店・施設をこのブラウザに保存して、後で見返せます。">
+<meta property="og:title" content="お気に入り｜中津くらしナビ"><meta property="og:description" content="中津市で気になるお店・施設やイベントの予定をこのブラウザに保存して、後で見返せます。">
 <meta property="og:url" content="https://kaito2343-1.github.io/nakatsu-kurashi-navi/favorites.html"><meta property="og:image" content="https://kaito2343-1.github.io/nakatsu-kurashi-navi/icons/icon-512.png">
 <meta property="og:locale" content="ja_JP"><meta property="og:type" content="website">
 <meta property="og:site_name" content="中津くらしナビ"><meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#123b45">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="town.css?v=4">
+<link rel="stylesheet" href="town.css?v=5">
 <link rel="stylesheet" href="directory-search.css?v=1">
-<link rel="stylesheet" href="place-detail.css?v=3">
+<link rel="stylesheet" href="place-detail.css?v=4">
 <link rel="stylesheet" href="postcards.css?v=3">
-<script defer src="town.js?v=4"></script>
+<script defer src="plans.js?v=1"></script>
+<script defer src="town.js?v=5"></script>
 <script defer src="analytics.js?v=2"></script>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=6">
-<link rel="preload" as="script" href="catalog-runtime.js?v=4">
-<link rel="stylesheet" href="saved.css?v=1"></head><body data-page="favorites" id="top">
+<link rel="preload" as="script" href="catalog-runtime.js?v=5">
+<link rel="stylesheet" href="saved.css?v=2"></head><body data-page="favorites" id="top">
 <a href="#main" class="skip-town">本文へ移動</a>
 <!-- frame -->
 <header class="mast"><div class="mast-inner">
@@ -36,23 +37,33 @@
 </div></header>
 <nav id="bottomNav" aria-label="下部メニュー"><a href="index.html" data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>ホーム</span></a><a href="shops.html" data-nav="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>探す</span></a><a href="index.html#events" data-nav="events"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>イベント</span></a><a href="favorites.html" aria-current="page" data-nav="fav"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="m12 3 2.85 5.9 6.6.9-4.8 4.6 1.18 6.5L12 17.8l-5.83 3.1 1.18-6.5-4.8-4.6 6.6-.9Z"/></svg><span>お気に入り</span></a></nav>
 <!-- /frame -->
-<div id="main"><section class="hero-search" aria-label="検索とカテゴリ絞り込み">
+<div id="main"><header class="collection">
     <h1 class="hero-search-title">お気に入り</h1>
-    <p class="search-help">このブラウザに保存したお店・施設です。星をタップすると解除できます。</p>
+    <p class="search-help">このブラウザだけに保存されます。</p>
+    <nav aria-label="保存したもの"><a href="#myPlaces" aria-controls="savedDirectory">お店・施設 <b id="placeTotal"></b></a><a href="#myPlans" aria-controls="myPlans">予定 <b id="planTotal"></b></a></nav>
+    </header>
+    <section id="myPlans" aria-labelledby="agendaTitle">
+     <div class="collection-title"><h2 id="agendaTitle" tabindex="-1">行きたいイベント</h2><a href="index.html#events">予定を探す →</a></div>
+     <div id="agenda"></div>
+     <p id="planNote" class="search-help">保存時の情報です。カレンダーには選んだ日を終日の予定として追加します。開催・申込状況は主催者の案内へ。</p>
+     <noscript>予定の表示にはJavaScriptを有効にしてください。</noscript>
+    </section>
+    <div id="savedDirectory">
+    <section id="myPlaces" class="hero-search" aria-label="保存したお店・施設の検索">
+    <div class="collection-title"><h2>お店・施設</h2><a href="shops.html">お店を探す →</a></div>
     <form class="search-row" id="searchForm">
       <label for="keywordInput" class="visually-hidden">キーワード検索</label>
       <input
         type="text"
         id="keywordInput" maxlength="120"
-        placeholder="お気に入りの中から検索"
+        placeholder="保存したお店・施設を検索"
         autocomplete="off"
       >
       <button type="submit" id="searchBtn">検索</button>
     </form>
 
-    <div class="saved-filters"><label><input type="checkbox" id="openNowToggle">営業中の目安</label><label><input type="checkbox" id="reviewOnly">確認日あり</label></div>
-    <p class="search-help">臨時休業や年末年始の変更は、各施設の案内をご確認ください。</p>
-    <button type="button" id="resetBtn" class="reset-btn">検索をクリア</button>
+    <div class="saved-filters"><label><input type="checkbox" id="openNowToggle">営業中の目安</label><label><input type="checkbox" id="reviewOnly">確認日あり</label><button type="button" id="resetBtn" class="reset-btn">クリア</button></div>
+    <p class="search-help">臨時休業や年末年始の変更は各施設の案内へ。</p>
   </section>
 
   <main>
@@ -63,11 +74,16 @@
     <p id="noResult" class="no-result" hidden>
       表示できるお気に入りがありません。検索をクリアするか、<a href="shops.html">お店・施設を探す</a> で星をタップして保存できます。
     </p>
+    <nav class="starters" aria-label="お気に入り候補を探す" hidden>
+      <a href="shops.html?category=飲食店">食事するところ</a><a href="shops.html?category=カフェ">カフェでひと休み</a>
+      <a href="shops.html?category=公園">公園・広場</a><a href="shops.html?category=観光">観光スポット</a>
+    </nav>
   </main>
+  </div>
 
   </div><footer class="site-footer"><nav aria-label="関連ページ">
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津くらしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=37"></script>
+<script src="app-shell.js?v=38"></script>
 </body></html>

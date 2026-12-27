@@ -5,13 +5,13 @@
   const listings = ["home","shops","favorites","rankings"].includes(page);
   const SCRIPTS = listings ? [
     "catalog.js?v=14", "supabase-config.js?v=3", "shop-profile-public.js?v=6",
-    "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=3", "core-upgrade.js?v=17"
+    "dynamic-facilities-extra.js?v=8", "photo-catalog.js?v=3", "core-upgrade.js?v=18"
   ] : [];
   if (page === "shops" || page === "favorites") {
-    SCRIPTS.push("phase2-features.js?v=8", "search-ux-upgrade.js?v=7");
-    if (page === "shops") SCRIPTS.push("nearby.js?v=3","explore.js?v=3");
+    SCRIPTS.push("phase2-features.js?v=9", "search-ux-upgrade.js?v=8");
+    if (page === "shops") SCRIPTS.push("nearby.js?v=4","explore.js?v=4");
   }
-  if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=7");
+  if (["home","shops","favorites"].includes(page)) SCRIPTS.push("place-detail.js?v=8");
   if (page === "rankings") SCRIPTS.push("ranking.js?v=2");
 
   function getBasePath() {
@@ -53,7 +53,7 @@
         const rows = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).json();
         if (!Array.isArray(rows) || !rows.length) throw Error("empty");
         window.nakatsuReadyRows = rows;
-        await loadScripts(["catalog-runtime.js?v=4"]);
+        await loadScripts(["catalog-runtime.js?v=5"]);
         if (typeof facilities !== "undefined") SCRIPTS.shift();
         delete window.nakatsuReadyRows;
       } catch { /* Use the complete catalog when offline or unsupported. */ }
@@ -96,6 +96,7 @@
   // Their execution order is still controlled by loadScripts.
   if (listings && typeof DecompressionStream === "function") {
     for (const src of SCRIPTS.slice(1)) {
+      if (document.querySelector('link[rel="preload"][href="'+src+'"]')) continue;
       const hint = document.createElement("link");
       hint.rel = "preload";
       hint.as = "script";

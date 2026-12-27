@@ -12,22 +12,25 @@
 <meta name="theme-color" content="#123b45">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="town.css?v=4">
+<link rel="preload" as="image" href="castle-small.webp" media="(max-width:700px)" fetchpriority="high">
+<link rel="preload" as="image" href="castle.webp" media="(min-width:701px)" fetchpriority="high">
+<link rel="stylesheet" href="town.css?v=5">
 <link rel="stylesheet" href="day.css?v=1">
-<link rel="stylesheet" href="journal.css?v=11">
-<link rel="stylesheet" href="place-detail.css?v=3">
+<link rel="stylesheet" href="journal.css?v=12">
+<link rel="stylesheet" href="place-detail.css?v=4">
 <link rel="stylesheet" href="postcards.css?v=3">
-<script defer src="town.js?v=4"></script>
+<script defer src="town.js?v=5"></script>
 <script defer src="analytics.js?v=2"></script>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=6">
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津くらしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
-<link rel="stylesheet" href="today.css?v=2">
-<script defer src="journal.js?v=15"></script>
-<script defer src="today.js?v=3"></script>
-<link rel="preload" as="script" href="catalog-runtime.js?v=4">
-<link rel="preload" as="script" href="core-upgrade.js?v=17">
-<link rel="preload" as="script" href="place-detail.js?v=7">
+<link rel="stylesheet" href="today.css?v=3">
+<script defer src="plans.js?v=1"></script>
+<script defer src="journal.js?v=16"></script>
+<script defer src="today.js?v=4"></script>
+<link rel="preload" as="script" href="catalog-runtime.js?v=5">
+<link rel="preload" as="script" href="core-upgrade.js?v=18">
+<link rel="preload" as="script" href="place-detail.js?v=8">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
 <link rel="preload" as="script" href="shop-profile-public.js?v=6">
 <link rel="preload" as="script" href="dynamic-facilities-extra.js?v=8">
@@ -50,13 +53,8 @@
 <!-- /frame -->
 
 <main id="homeMain" class="journal">
-<section class="find" aria-label="目的から探す">
- <form action="shops.html" role="search" class="j-search">
- <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><input id="homeKeyword" name="q" type="search" maxlength="120" placeholder="店名・地域・キーワードで探す" aria-label="お店や施設を検索"><button>検索</button>
- </form>
- <nav class="j-nav" aria-label="よく使う項目"><a href="shops.html?open=1"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></svg><span>営業中</span></a><a href="shops.html?category=飲食店"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-5 2-5 11h5"/></svg><span>グルメ</span></a><a href="#events"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>イベント</span></a><a href="#life"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18ZM9 4q7 0 3 4M8 11v1m8-1v1M9 15q3 3 6 0"/></svg><span>子育て</span></a><a href="shops.html?category=病院"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 12h18M12 3v18M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/></svg><span>病院</span></a><a href="tourism.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M2 19 10 5l5 9 3-5 5 10ZM7 11l3 2 3-2M17 4h1"/></svg><span>観光</span></a></nav>
-</section>
-<div class="lead">
+<div class="front">
+ <div class="discover">
  <div class="stories">
  <a class="cover" href="#walk">
  <picture><source media="(max-width:700px)" srcset="castle-small.webp"><img src="castle.webp" width="960" height="720" alt="青空の下の中津城天守" fetchpriority="high"></picture>
@@ -65,6 +63,14 @@
  <div class="story-switch" hidden><button aria-label="前の特集">‹</button><output aria-live="polite">1 / 3</output><button aria-label="次の特集">›</button></div>
  <details class="rights"><summary>写真の出典</summary>「<a href="https://commons.wikimedia.org/wiki/File:中津城天守.jpg">中津城天守</a>」ほっきー、2022年5月22日撮影。<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。縮小・WebP化・トリミング。</details>
  </div>
+<section class="find" aria-label="目的から探す">
+ <form action="shops.html" role="search" class="j-search">
+ <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><input id="homeKeyword" name="q" type="search" maxlength="120" placeholder="店名・施設名・エリア" aria-label="お店や施設を検索"><button>検索</button>
+ </form>
+ <nav class="j-nav" aria-label="よく使う項目"><a href="shops.html#nearby"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M12 22s7-8 7-13a7 7 0 1 0-14 0c0 5 7 13 7 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span>周辺</span></a><a href="shops.html?category=飲食店"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-5 2-5 11h5"/></svg><span>グルメ</span></a><a href="#events"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>イベント</span></a><a href="#life"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18ZM9 4q7 0 3 4M8 11v1m8-1v1M9 15q3 3 6 0"/></svg><span>子育て</span></a><a href="shops.html?category=病院"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 12h18M12 3v18M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/></svg><span>病院</span></a><a href="tourism.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M2 19 10 5l5 9 3-5 5 10ZM7 11l3 2 3-2M17 4h1"/></svg><span>観光</span></a></nav>
+</section>
+</div>
+ <div class="brief">
 <section id="today" aria-labelledby="todayName">
  <div class="t-sky">
   <svg viewBox="0 0 240 130" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -75,25 +81,51 @@
    <path fill="#14545a" d="M0 130Q100 105 240 94V130H212a17 17 0 0 0-34 0h-7a15 15 0 0 0-30 0h-8a12 12 0 0 0-24 0Z"/>
    <path d="M115 38q7-2 10 3 2-7 10-7m-37-6q5-1 8 2 2-5 7-5" stroke="#275865" stroke-width="2" fill="none"/>
   </svg>
-  <div><h2 id="todayName">今日の中津</h2><time id="tDate"></time></div>
-  <div><strong id="tTemp">中津の気温</strong><small id="tObs"></small></div>
+  <div class="today-head"><h2 id="todayName">きょうの中津</h2><time id="tDate"></time></div>
+  <div class="observation"><strong id="tTemp">中津の気温</strong><small id="tObs"></small></div>
   <div id="tForecast">大分県北部の予報</div>
  </div>
  <div class="t-rain"><span id="tPop">降水確率を確認中</span><a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=440000">気象庁 ↗</a></div>
- <nav aria-label="今日のおすすめ"><a href="#events" id="tEvents">今日の催し</a><a href="#events" id="weekLink">今週末の催し</a><a href="shops.html?open=1" id="tOpen">営業中の目安</a><a href="#changes">開店・閉店</a><a href="#cityUpdates">地域ニュース</a><a href="#localDesk">暮らしの情報</a></nav>
+ <nav class="live-counts" aria-label="今日のおすすめ"><a href="#events" id="tEvents">今日の催し</a><a href="#events" id="weekLink">今週末の催し</a><a href="shops.html?open=1" id="tOpen">営業中の目安</a></nav>
 </section>
+<nav class="daily" aria-label="生活の早見表"><a href="https://www.city-nakatsu.jp/doc/2025051900015/" aria-label="休日当番医（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>当番医</a><a href="https://www.city-nakatsu.jp/doc/2026011900120/" aria-label="地区別ごみ収集（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>ごみ収集</a><a href="https://www.city-nakatsu.jp/doc/2012042300039/" aria-label="バスの時刻表（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M5 18V6q0-3 7-3t7 3v12H5Zm0-11h14M5 13h14M8 16h1m6 0h1M7 19v2m10-2v2"/></svg>バス時刻</a><a href="https://www.pref.oita.jp/soshiki/18700/dourokisei.html" aria-label="道路の通行規制（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 20 8 4m13 16L16 4M12 5v2m0 4v2m0 4v3"/></svg>道路規制</a></nav>
+<nav class="sections" aria-label="中津の情報"><a href="#cityUpdates">地域ニュース</a><a href="#changes">開店・閉店</a><a href="#localDesk">暮らし</a><a href="#areas">特集</a></nav>
+ </div>
 </div>
+<a hidden id="nextPlan" href="favorites.html#myPlans"></a>
+<div class="bulletin">
  <section id="events" class="j-section">
- <div class="j-title"><h2>中津のイベント</h2><time id="localDay"></time></div>
+ <div class="j-title"><h2>イベント</h2><time id="localDay"></time></div>
  <div class="day-picks"><button data-offset="0">今日</button><button data-offset="1">明日</button><button data-offset="weekend">今週末</button><button data-offset="next">来週末</button><button id="allDates">全日程</button></div>
- <label class="event-search">催し・会場を検索<input type="search" id="eventWord" maxlength="80" placeholder="例　鉄道、小祝漁港"></label>
+ <label class="event-search"><span class="visually-hidden">催し・会場を検索</span><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="eventWord" maxlength="80" placeholder="催し・会場を検索"></label>
  <div id="eventFilters" role="group" aria-label="イベントの条件">
  <button aria-pressed="false">無料</button><button aria-pressed="false">子ども向け</button><button aria-pressed="false">屋内</button><button id="clearEvent" hidden>条件を解除</button></div>
- <div id="eventCount" role="status"></div>
+ <div class="match-bar"><div id="eventCount" role="status"></div><a href="favorites.html#myPlans" id="planCount">保存した予定を見る →</a></div>
  <div id="dates" aria-live="polite"></div>
  <div class="j-tools"><label>日付で探す <input type="date" id="eventDay"></label><a href="https://www.city-nakatsu.jp/categories/kijikubun/event/more%40docs_1_image.html">市の案内 ↗</a></div>
- <p>開催日を表示しています。条件は確認できたものだけを掲載。休止・申込状況は主催者の案内でご確認ください。</p>
+ <p>星で行きたい日を保存できます。休止・申込状況は各主催者へ。</p>
  </section>
+
+<section id="localDesk" class="j-section">
+ <div class="j-title"><h2>暮らしの案内</h2><a href="#life">子育て・窓口 →</a></div>
+ <a id="tAlert" hidden></a>
+ <a id="winterInfo" hidden href="https://www.city-nakatsu.jp/doc/2026111100017/file_contents/0812.pdf#page=15">年末年始の休み　市立図書館は12/29〜1/5、歴史博物館は12/28〜1/4。ごみ収集など市の案内を見る（PDF）</a>
+ <a id="winterWaste" hidden href="https://www.city-nakatsu.jp/doc/2014041600288/">ごみの持ち込み　中津市クリーンプラザは12/31〜1/3休業。地区別の収集日は市のカレンダーへ ↗</a>
+ <a id="winterTown" hidden href="https://www.city-nakatsu.jp/doc/2015042700137/">城下町さんぽ　南部まちなみ交流館は12/29〜1/3休館 ↗</a>
+ <a id="tPay" hidden href="shops.html?q=なかつpay">なかつpay 電子券は1月3日まで　市の8月リストから25店を見る →</a>
+ <div class="t-links">
+
+
+ <a href="https://www.city-nakatsu.jp/doc/2026083100084/">なかつpay 市の案内</a>
+ <a href="https://www.izumi.jp/tenpo/nakatsu/chirashi">ゆめタウンのチラシ</a>
+ <a href="https://gogo.gs/search?ac=44203">ガソリン価格</a>
+ <a href="https://www.city-nakatsu.jp/doc/2020032700011/">市内の求人</a>
+
+ </div>
+ <p>リンク先で対象日・地域をご確認ください。ガソリン価格は投稿情報です。</p>
+ <a id="tPlan" href="station.html">中津駅周辺の食事とカフェを見る →</a>
+</section>
+</div>
 <section class="j-section" id="areas">
 <div class="j-title"><h2>中津で何する？</h2><a href="articles.html">特集を読む →</a></div>
 <nav class="day-links" aria-label="中津で過ごす、昼から夜"><a href="day.html#lunch">ランチ</a><a href="day.html#kids">親子で室内遊び</a><a href="day.html#night">駅の居酒屋</a></nav>
@@ -140,26 +172,6 @@
 <a href="shops.html?q=市役所"><b>市役所・支所に行く</b>窓口の時間と連絡先</a>
 <a href="shops.html?category=薬局"><b>薬局を探す</b>調剤薬局・ドラッグストア</a>
 </div></section>
-<section id="localDesk" class="j-section">
- <div class="j-title"><h2>今日の暮らし</h2><a href="changes.html">開店・閉店へ →</a></div>
- <a id="tAlert" hidden></a>
- <a id="winterInfo" hidden href="https://www.city-nakatsu.jp/doc/2026111100017/file_contents/0812.pdf#page=15">年末年始の休み　市立図書館は12/29〜1/5、歴史博物館は12/28〜1/4。ごみ収集など市の案内を見る（PDF）</a>
- <a id="winterWaste" hidden href="https://www.city-nakatsu.jp/doc/2014041600288/">ごみの持ち込み　中津市クリーンプラザは12/31〜1/3休業。地区別の収集日は市のカレンダーへ ↗</a>
- <a id="winterTown" hidden href="https://www.city-nakatsu.jp/doc/2015042700137/">城下町さんぽ　南部まちなみ交流館は12/29〜1/3休館 ↗</a>
- <a id="tPay" hidden href="shops.html?q=なかつpay">なかつpay 電子券は1月3日まで　市の8月リストから25店を見る →</a>
- <div class="t-links">
- <a href="https://www.city-nakatsu.jp/doc/2025051900015/">休日当番医</a>
- <a href="https://www.city-nakatsu.jp/doc/2026011900120/">地区別ごみ収集</a>
- <a href="https://www.pref.oita.jp/soshiki/18700/dourokisei.html">道路の通行規制</a>
- <a href="https://www.city-nakatsu.jp/doc/2026083100084/">なかつpay 市の案内</a>
- <a href="https://www.izumi.jp/tenpo/nakatsu/chirashi">ゆめタウンのチラシ</a>
- <a href="https://gogo.gs/search?ac=44203">ガソリン価格</a>
- <a href="https://www.city-nakatsu.jp/doc/2020032700011/">市内の求人</a>
- <a href="https://www.city-nakatsu.jp/doc/2012042300039/">バスの時刻表</a>
- </div>
- <p>リンク先で対象日・地域をご確認ください。ガソリン価格は投稿情報です。</p>
- <a id="tPlan" href="station.html">中津駅周辺の食事とカフェを見る →</a>
-</section>
 <section class="j-section"><div class="j-title"><h2>お店・施設を探す</h2><a href="places/">全掲載施設の一覧 →</a></div>
 <nav id="homeCategoryRail" aria-label="カテゴリ別の件数"><a href="shops.html">店舗・施設一覧へ</a></nav>
 <div id="homeFeaturedGrid"></div></section>
@@ -185,5 +197,5 @@
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津くらしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=37"></script>
+<script src="app-shell.js?v=38"></script>
 </body></html>

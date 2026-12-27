@@ -346,7 +346,7 @@
       (credit?.building ? '<span class="mall-photo">入居施設　'+safeText(credit.building)+'</span>' : '') +
       (credit ? '<figcaption><details><summary>写真の出典 ・ '+safeText(credit.date.slice(0,4))+'年撮影</summary>' + window.nakatsuPhotoCredit(credit) + '</details></figcaption>' : "") + '</figure>' : "";
     const km = state.distances?.get(f.id);
-    const proximity = km === undefined ? "" : row("pin","直線距離","現在地から約" + (km < 1 ? Math.max(10, Math.round(km*100)*10) + "m" : km.toFixed(1) + "km"));
+    const proximity = km === undefined ? "" : row("pin","直線距離",(state.originId ? "出発地" : "現在地") + "から" + (km < .05 ? "50m未満" : "約" + (km < 1 ? Math.round(km*100)*10 + "m" : km.toFixed(1) + "km")));
     const preview = proximity + row("clock", f.civic?.kind==="hospital" ? "受付時間" : "営業時間", hours) + row("pin", "住所", address.replace(/^大分県中津市/, "")) +
       row("call", "電話", phone);
     const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
@@ -425,7 +425,8 @@
     const active = state.favoritesOnly;
     btn.setAttribute("aria-pressed", String(active));
     btn.classList.toggle("active", active);
-    btn.textContent = active ? "お気に入り表示中" : "お気に入りのみ";
+    btn.textContent = "お気に入り";
+    btn.setAttribute("aria-label","お気に入りのみ");
   };
 
   window.render = function () {

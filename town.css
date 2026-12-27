@@ -1,4 +1,4 @@
-:root{--sea:#006c63;--deep:#123b45;--muted:#50686e;--line:#dce5e3;--accent:#dd5129;--paper:#fff;--pale:#eff7f4}
+:root{--deep:#132f40;--sea:#006454;--muted:#4c666e;--paper:#fff;--line:#dce6e4;--accent:#db642f;--pale:#eaf5f1;--kinari:#faf6ec;--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
 html{scroll-padding-top:14px;-webkit-text-size-adjust:100%}
 body[data-page]{margin:0!important;padding:0 0 calc(82px + env(safe-area-inset-bottom))!important;background:#fff!important;color:var(--deep);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;overflow-wrap:anywhere}
 body[data-page] *{box-sizing:border-box}
@@ -72,27 +72,39 @@ body[data-page] #dynamicFacilitiesStatus{font-size:14px;color:var(--muted);paddi
   }
 }
 
-/* 中津の城下町と耶馬溪を基調にした共通配色 */
-:root{--deep:#16283f;--sea:#236b5c;--line:#e4dcc8;--accent:#c9a227;--kinari:#f7f2e7;--mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
-body[data-page] .mast{background:var(--deep);border-bottom:2px solid var(--accent)}
-.mast-inner>a,.mast-inner>nav a,.mast .save-link,.mast .town-menu summary,.mast .town-menu[open] summary{color:#fff}
-.mast-inner>a:is(:hover,[aria-current]),.mast-inner>nav a:is(:hover,[aria-current]){color:#ffe393}
-.mast .signature strong{font-family:var(--mincho);letter-spacing:.035em}
-.signature svg path:first-of-type{fill:var(--kinari)}
-.signature svg path:nth-of-type(2){stroke:var(--kinari)}
-.signature svg path:last-child{stroke:#8ed7c4}
-.signature circle{fill:#efac44}
-body[data-page] .mast-inner>:focus-visible,.mast-inner>nav a:focus-visible,.mast summary:focus-visible{outline-color:#ffe393!important}
-#bottomNav a[aria-current=page]{color:var(--deep);background:linear-gradient(var(--accent),var(--accent)) center top/32px 3px no-repeat}
 @media(prefers-reduced-motion:no-preference){
- .fav-btn.pop{position:relative}
- .fav-btn.pop[aria-pressed=false]::after{content:"";position:absolute;inset:1px;border:2px solid var(--accent);border-radius:50%;pointer-events:none;animation:saveRipple .16s ease-out both}
- @keyframes saveRipple{from{opacity:.8;transform:scale(.7)}to{opacity:0;transform:scale(1.24)}}
+ #cardList .fav-btn.pop[aria-pressed=true]{animation:saveRipple .16s ease-out}
+ @keyframes saveRipple{
+   from{filter:drop-shadow(0 0 0 #fc932b);scale:.92}
+   55%{filter:drop-shadow(0 0 6px #fc932b);scale:1.07}
+   to{filter:drop-shadow(0 0 10px transparent);scale:1}
+ }
 }
 
+/* 山国川の青緑と、城に昇る朝日の朱色 */
+.mast .signature strong{font:800 clamp(19px,3.7vw,24px)/1.3 var(--mincho);letter-spacing:.035em}
+.signature circle{fill:#ef842b}
+.signature svg path:last-child{stroke:#00937c}
+.mast-inner{min-height:70px}
+.mast a[aria-current]{text-decoration-thickness:2px;text-decoration-color:#e67935}
+.mast a.signature{color:var(--deep);text-decoration:none}
+.mast .save-link{border-radius:22px;background:#e9f5f0;padding:0 15px;gap:8px}
+.mast-inner>.save-link[aria-current] svg{fill:#ffda84;stroke:#8d5109}
+#bottomNav{box-shadow:0 -4px 24px #102d420c;background:#fffffff7;padding-inline:5px}
+#bottomNav a{justify-content:center;position:relative;min-height:54px;line-height:1.45;gap:3px;font-size:13px}
+#bottomNav a[aria-current]::before{content:"";position:absolute;width:48px;top:-5px;height:3px;background:var(--sea);border-radius:0 0 8px 8px}
+#bottomNav a[aria-current] svg{fill:#cbeee3;stroke-width:2.2}
+#bottomNav a:focus-visible{outline-offset:-3px}
+html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 @media(max-width:960px){
- #bottomNav{box-shadow:0 -4px 18px #102d4210;padding-inline:6px;gap:3px}
- #bottomNav a{justify-content:center;min-height:56px;border-radius:12px;line-height:1.4}
- #bottomNav a[aria-current=page]{background:#e2f2ed;color:#155949;box-shadow:inset 0 3px #277461}
- #bottomNav a:focus-visible{outline-offset:-3px}
+ .mast-inner{min-height:59px;gap:8px}
+ .mast .save-link{padding:0}
+ .mast .signature strong{font-size:20px}
+ .signature svg{width:37px}
+}
+@media(max-width:360px){.mast-inner{gap:3px}.mast .signature strong{font-size:18px}}
+@media(min-width:961px){html{scroll-padding-bottom:10px}}
+@media(max-width:1050px){.mast-inner>nav{gap:14px}}
+@media(prefers-reduced-motion:no-preference){
+ #bottomNav a[aria-current]::before{animation:nakatsuRule .19s ease-out}
 }

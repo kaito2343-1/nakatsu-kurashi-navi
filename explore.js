@@ -94,7 +94,7 @@
   }
   function refresh(force=false) {
     const next=getFilteredFacilities().filter(f=>f.point && Number.isFinite(f.point.lat) && Number.isFinite(f.point.lng));
-    toggle.querySelector('span').textContent=(panel.hidden?'地図で探す':'地図を閉じる')+' '+next.length+'件';
+    toggle.querySelector('span').textContent=(panel.hidden?'地図':'閉じる')+' '+next.length+'件';
     if(panel.hidden)return;
     const key=next.map(f=>f.id).join(',');
     if(!force && key===previous)return;
@@ -154,7 +154,8 @@
   function expand(open) {
     nav.classList.toggle('expanded', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'カテゴリを閉じる' : 'カテゴリをすべて見る';
+    toggle.textContent = open ? '閉じる' : '一覧';
+    toggle.setAttribute('aria-label',open ? 'カテゴリを閉じる' : 'カテゴリをすべて見る');
     const selected = nav.querySelector('.active');
     if (!open && selected) {
       const delta = selected.getBoundingClientRect().left - nav.getBoundingClientRect().left;

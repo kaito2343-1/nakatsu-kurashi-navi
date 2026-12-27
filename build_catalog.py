@@ -74,10 +74,18 @@ if __name__ == "__main__":
     (ROOT/'listings.bin').write_bytes(gzip.compress(raw, mtime=0))
     source = (ROOT/'script.js').read_text()
     reviews = (ROOT/'data/local-reviews.js').read_text()
-    runtime = source[:source.index('const facilities = [')] + """
+    # The production shell owns rendering, search and DOM events. Do not ship
+    # a second renderer or attach the older DOMContentLoaded handlers.
+    def function(name):
+        start = source.index('function ' + name + '(')
+        return source[start:source.index('\n}', start)+2] + '\n'
+    runtime = """
 const facilities = window.nakatsuReadyRows;
 delete window.nakatsuReadyRows;
-""" + source[source.index('const state = {'):]
+""" + source[source.index('const state = {'):source.index('const FAVORITES_KEY =')].strip() + '\n'
+    runtime += source[source.index('const FAVORITES_KEY ='):source.index('function toggleFavorite(')]
+    for name in ('toggleFavorite', 'getMapUrl', 'getInstagramUrl', 'getFacilityImageUrl'):
+        runtime += function(name)
     runtime += "\n;\n(() => {\n"
     # Derive legacy ID mappings from the actual full build, including retired records.
     metadata = program.replace("  window.nakatsuListings = {", "  window.buildAliases = [...aliases]; window.nakatsuListings = {").replace('JSON.stringify(facilities)', '''JSON.stringify({

@@ -9,7 +9,9 @@
   function counts(){
     if(typeof facilities==='undefined'||!window.getOpenStatus)return;
     const n=facilities.filter(f=>getOpenStatus(f).state==='open').length;
-    el('tOpen').textContent='営業中の目安 '+n+'件';
+    const strong=document.createElement('strong');
+    strong.textContent=n+'件';
+    el('tOpen').replaceChildren('営業中の目安 ',strong);
   }
   function calendar(){
     const d=date(), t=el('tDate');

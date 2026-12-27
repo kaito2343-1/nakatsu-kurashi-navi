@@ -67,13 +67,19 @@
     return !museum || window.nakatsuHours?.evaluate(rule,new Date(day+"T12:00:00Z"))?.state !== "closed";
   }
   document.addEventListener('town:date',draw);
+  function countLink(id,title,count){
+    const el=document.getElementById(id);
+    const n=document.createElement('strong');
+    n.textContent=count+'件';
+    el.replaceChildren(title+' ',n);
+  }
   function draw() {
     const now = today();
     const count = events.filter(([s,e,,, ,museum])=>matches(now,s,e,museum)).length;
-    document.querySelector('#tEvents').textContent='今日の催し '+count+'件';
+    countLink('tEvents','今日の催し',count);
     const weekend=days('weekend');
     const total=events.filter(([s,e,,,,museum])=>weekend.some(day=>matches(day,s,e,museum))).length;
-    document.getElementById('weekLink').textContent='今週末の催し '+total+'件';
+    countLink('weekLink','今週末の催し',total);
     field.min = now;
     if (mode === "date" && (!field.value || field.value < now)) mode="0";
     const selected = days();
@@ -82,6 +88,9 @@
     local.dateTime = selected[0] || now;
     local.textContent = selected.length ? selected.map(day => short(day)+"（"+"日月火水木金土"[new Date(day).getUTCDay()]+"）").join("・") : "本日以降";
     picks.forEach(b => b.setAttribute("aria-pressed",String(mode === (b.dataset.offset || "all"))));
+    const expanded=list.querySelector('details')?.open && mode===list.dataset.mode;
+    const focused=list.contains(document.activeElement) && document.activeElement.getAttribute('aria-label');
+    list.dataset.mode=mode;
     list.replaceChildren();
     const rows = [];
     const active=filters.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent);
@@ -100,9 +109,15 @@
       const link = document.createElement("a");
       link.href = source.startsWith("https://") ? source : "https://www.city-nakatsu.jp/doc/" + source + "/";
       const time = document.createElement("time");
-      time.dateTime = end;
-      time.textContent = selected.length > 1 ? matching.map(short).join("・") :
-        (start === end ? short(end) : (start > now ? short(start) : "") + "〜" + short(end));
+      const period=selected.length>1?matching:start===end||start<=now?[end]:[start,end];
+      time.dateTime=period[0];
+      time.textContent=short(period[0]);
+      if(period.length>1 || (start!==end&&start<=now&&selected.length<=1)){
+        time.dataset.range='';
+        const suffix=document.createElement('span');
+        suffix.textContent=period.length>1?'〜'+short(period[1]):'まで';
+        time.append(suffix);
+      }
       const name=document.createElement("span"), place=document.createElement("small");
       name.textContent=title;
       place.textContent=venue;
@@ -115,16 +130,30 @@
         name.append(note);
       }
       link.append(time,name);
-      rows.push(link);
+      const row=document.createElement('div');
+      row.className='event-row';
+      row.append(link);
+      if(window.nakatsuPlanButton && (museum!==true||window.nakatsuHours)){
+        // 選択日のみ。全日程でも、休館日や過去の日付を予定に入れない。
+        if(!selected.length){
+          for(let d=start>now?start:now;d<=end;d=shifted(d,1)){
+            if(matches(d,start,end,museum))matching.push(d);
+          }
+        }
+        if(matching.length)row.append(nakatsuPlanButton(title,venue,link.href,matching));
+      }
+      rows.push(row);
     }
     document.getElementById('eventCount').textContent=(active.length?active.join('・')+'　':'')+rows.length+'件';
     if (rows.length > 3 && mode !== "all") {
       const more=document.createElement("details"), summary=document.createElement("summary");
       summary.textContent = "ほか"+(rows.length-3)+"件を見る";
+      more.open=!!expanded;
       more.append(summary,...rows.splice(3));
       rows.push(more);
     }
     list.append(...rows);
+    if(focused)[...list.querySelectorAll('.plan-star')].find(b=>b.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
     if (!rows.length) {
       list.textContent='該当する掲載はありません。';
       if(mode!=='all'){

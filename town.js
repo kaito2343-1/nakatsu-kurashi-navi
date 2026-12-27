@@ -30,7 +30,7 @@
     effect.onfinish = effect.oncancel = () => running.delete(effect);
   }
   function dates() {
-    document.querySelectorAll('#dates > a:nth-child(-n+4)').forEach((a,i) =>
+    document.querySelectorAll('#dates > .event-row:nth-child(-n+4)').forEach((a,i) =>
       play(a,[{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],240,i*36));
   }
   document.querySelector('.day-picks')?.addEventListener('click', e => {
@@ -65,4 +65,25 @@
   });
   document.querySelectorAll('.journal .j-title, .t-stores a, #cityFeed h3').forEach(el => observer.observe(el));
   motion.addEventListener?.('change',()=>observer.disconnect(),{once:true});
+})();
+
+// イベントを読んでいるときも下部ナビの現在位置を示す。
+(() => {
+  const events=document.getElementById('events');
+  const tabs=document.getElementById('bottomNav');
+  if(!events || !tabs || !window.IntersectionObserver)return;
+  const home=tabs.querySelector('[data-nav="home"]'),agenda=tabs.querySelector('[data-nav="events"]');
+  if(!home || !agenda)return;
+  let watching;
+  function observe(){
+    watching?.disconnect();
+    const h=window.innerHeight;
+    watching=new IntersectionObserver(([entry])=>{
+      (entry.isIntersecting ? home : agenda).removeAttribute('aria-current');
+      (entry.isIntersecting ? agenda : home).setAttribute('aria-current',entry.isIntersecting?'location':'page');
+    },{rootMargin:'-'+Math.floor(.14*h)+'px 0px -'+Math.floor(.58*h)+'px'});
+    watching.observe(events);
+  }
+  addEventListener('resize',observe);
+  observe();
 })();

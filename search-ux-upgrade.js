@@ -63,6 +63,7 @@
     if ($("#pictures")?.getAttribute("aria-pressed")==="true") conditions.push({text:"写真あり",type:"extra"});
     if ($("#rangeKm")?.value) conditions.push({text:$("#rangeKm").selectedOptions[0].textContent,type:"extra"});
     if ($("#reviewOnly")?.checked) conditions.push({text:"確認日あり", type:"extra"});
+    if ($("#landmark")?.getAttribute("aria-pressed")==="true") conditions.push({text:"出発地順",type:"extra"});
     if ($("#nearby")?.getAttribute("aria-pressed")==="true") conditions.push({text:"近い順", type:"extra"});
     var input = $("#keywordInput");
     var keyword = input ? input.value.trim() : "";
@@ -164,6 +165,7 @@
   function reduceOne() {
     if ($("#rangeKm")?.value) { const r=$("#rangeKm"); r.value=""; r.dispatchEvent(new Event("change",{bubbles:true})); return; }
     if ($("#pictures")?.getAttribute("aria-pressed")==="true") return $("#pictures").click();
+    if ($("#clearOrigin")) return $("#clearOrigin").click();
     if ($("#nearby")?.getAttribute("aria-pressed")==="true") return $("#nearby").click();
     if ($("#reviewOnly")?.checked) return $("#reviewOnly").click();
     var openNow = $("#openNowToggle");
@@ -200,9 +202,9 @@
     var noResult = $("#noResult");
     if (!noResult || noResult.hidden || $(".no-result-upgrade", noResult)) return;
 
-    if (document.body.dataset.page === "favorites" && !$("#keywordInput").value.trim()) {
+    if (document.body.dataset.page === "favorites" && !$("#keywordInput").value.trim() && !$("#openNowToggle").checked && !$("#reviewOnly").checked) {
       noResult.innerHTML = '<span class="no-result-upgrade"><strong>表示できるお気に入りはありません</strong>' +
-        '<span>店舗の♡や☆を押すと、ここから開けます。</span><a href="shops.html">お店を探す</a></span>';
+        '<span>お店や施設の星を押すと、ここから開けます。</span><a href="shops.html">お店を探す</a></span>';
       return;
     }
     noResult.innerHTML =
@@ -286,7 +288,7 @@
     if (!target) return;
 
     setTimeout(function () {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     }, 80);
   }
 

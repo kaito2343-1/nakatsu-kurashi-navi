@@ -196,6 +196,7 @@
             '<p class="sheet-description">' + esc(f.description) + '</p>' : "") +
           (tags.length ? '<ul class="sheet-tags">' + tags.slice(0, 5).map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : "") +
           surroundings(f) +
+          (f.point && !f.dynamicSource ? '<a class="search-near" href="shops.html?around='+Number(f.id)+'">ここから近い順ですべて見る　→</a>' : '') +
           '<div class="sheet-source">' + date + evidence + nearby + more + '<p>' + esc(heading) + '</p>' +
             '<a href="business.html">掲載情報の修正を依頼する</a></div>' +
         '</div></div>' +
