@@ -254,8 +254,54 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
  @keyframes starSaved{from{transform:scale(.65) rotate(-25deg)}65%{transform:scale(1.16)}}
 }
 
-.journal .walk-lead{display:grid;align-items:center;grid-template-columns:44% 1fr;gap:5%;background:#eef5ef;overflow:hidden;border-radius:16px;font-size:14px;font-weight:650;color:#12604f}
-.walk-lead img{width:100%;height:100%;min-height:172px;max-height:300px;object-fit:cover;object-position:40% 50%}
-.walk-lead span{padding:16px 10px 16px 0}
-.walk-lead strong{display:block;font:700 clamp(18px,2.6vw,32px)/1.6 var(--mincho);margin:10px 0;color:var(--deep)}
-@media(max-width:600px){.journal .walk-lead{grid-template-columns:1fr;gap:0}.walk-lead img{aspect-ratio:1.85;height:auto;min-height:0;object-position:center 38%}.walk-lead span{padding:15px 18px}.walk-lead strong{margin:5px 0}}
+
+/* Seasonal cover */
+.stories{--leaf:#b7ebff}
+.stories[data-season="春"]{--leaf:#ffc5cd}
+.stories[data-season="夏"]{--leaf:#97f4d0}
+.stories[data-season="秋"]{--leaf:#ffc171}
+.stories .cover{touch-action:pan-y pinch-zoom;background:#092b3c}
+.stories .cover picture{left:24%;width:76%;mask-image:linear-gradient(90deg,transparent,#000 48%)}
+.stories .cover:after{background:linear-gradient(90deg,#092b3c99,transparent 95%),linear-gradient(0deg,#062032d4,transparent 75%)}
+.stories .cover span{font-size:13px;letter-spacing:.055em;color:var(--leaf);gap:7px}
+.stories .cover span:before{background:currentColor;width:17px}
+.stories .cover b{border-color:var(--leaf);color:white}
+.stories .cover>div{padding-top:40px}
+.stories .story-switch:not([hidden]){top:auto;bottom:41px;right:15px;background:#092b3ce6}
+.stories .rights:not([open]){bottom:auto;top:12px;right:13px}
+@media(max-width:700px){
+ .stories{min-height:clamp(243px,61vw,324px)}
+ .stories .cover>div{padding:16px 18px 62px}
+ .stories .story-switch:not([hidden]){bottom:37px;right:12px}
+ .stories .cover h1{margin:9px 0 13px}
+ .stories .cover span{font-size:12px}
+ .stories .cover b{font-size:13px}
+}
+@media(max-width:370px){
+ .stories .cover>div{padding:12px 12px 65px}
+ .stories .story-switch:not([hidden]){bottom:33px;right:8px}
+ .stories .cover span{letter-spacing:0}
+ .stories .cover span:before{display:none}
+}
+/* Local walks */
+.spot-head,.spot-head div:not([hidden]){display:flex;align-items:center;gap:8px}
+.spot-head{justify-content:space-between;margin:12px 0}
+.spot-head h3{font:700 clamp(17px,2vw,22px)/1.5 var(--mincho);margin:0}
+.spot-head button{width:44px;height:44px;border:1px solid #bed3cb;color:#10584e;background:white;border-radius:50%;font:26px/1 system-ui;cursor:pointer}
+.spot-head button:disabled{opacity:.42;cursor:default}
+#spotRail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#167566 #e0ebe8;padding-bottom:8px}
+#spotRail a{position:relative;flex:0 0 clamp(242px,74%,330px);scroll-snap-align:start;overflow:hidden;border-radius:17px;background:#133940;color:white;isolation:isolate;display:flex;align-items:end;min-height:212px}
+#spotRail img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+#spotRail span{width:100%;padding:54px 16px 17px;background:linear-gradient(transparent,#031f28ed 75%)}
+#spotRail small{font:600 13px/1.6 system-ui;letter-spacing:.07em;color:#ffda9e}
+#spotRail strong{display:block;font:700 19px/1.55 var(--mincho);margin-top:4px}
+#spotRail a:focus-visible{outline:3px solid #ffcb7a;outline-offset:-4px}
+@media(min-width:1100px){#spotRail a{flex-basis:calc((100% - 42px)/4)}}
+/* Local news */
+#newsSearch:not([hidden]){display:flex;gap:6px;margin:14px 0 10px}
+#newsSearch input{font:inherit;font-size:16px;min-width:0;flex:1;min-height:46px;padding:8px 13px;border:1px solid #8eafa7;border-radius:12px;background:white;color:var(--deep)}
+#newsSearch button{font-weight:700;color:#10594f;background:none;border:0;cursor:pointer}
+#cityUpdates #cityFeed h3+a{background:#eaf4f1;border-radius:15px}
+#cityUpdates #cityFeed a small{color:#10594f;font-weight:700}
+#cityUpdates #cityFeed a time{font-variant-numeric:tabular-nums}
+#cityUpdates #cityFeed .postcard{border-radius:13px}

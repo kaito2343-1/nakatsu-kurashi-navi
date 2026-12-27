@@ -213,6 +213,18 @@
   const overview=[events,['地域ニュース',groups.slice(1).flatMap(g=>g[1])]];
   const bar=document.getElementById('newsTopics'), more=document.getElementById('moreNews');
   let selected=0, limit=5;
+  const finder=document.getElementById('newsSearch');
+  const word=finder.querySelector('input'), clear=finder.querySelector('button');
+  const normalize=s=>s.normalize('NFKC').toLowerCase().trim();
+  function filterNews(){
+    limit=5;
+    clear.hidden=!word.value;
+    render(current);
+  }
+  finder.hidden=false;
+  word.addEventListener('input',e=>{if(!e.isComposing)filterNews()});
+  word.addEventListener('compositionend',filterNews);
+  clear.onclick=()=>{word.value='';filterNews();word.focus()};
   ['新着',...groups.map(g=>g[0])].forEach((label,index)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -236,6 +248,7 @@
     [...bar.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===selected)));
     more.hidden=true;
     const used = new Set();
+    const terms=normalize(word.value).split(/\s+/).filter(Boolean);
     const sections = document.createDocumentFragment();
     for (const [label,keys] of selected ? [groups[selected-1]] : overview) {
       const section=document.createElement('section');
@@ -244,6 +257,7 @@
       section.append(h);
       const rows=keys.flatMap(k=>Array.isArray(data[k])?data[k]:[]).filter(valid).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
       for (const row of rows) {
+        if (terms.length && !terms.every(term=>normalize(row.title).includes(term))) continue;
         if (used.has(row.id) || Date.now()-Date.parse(row.date)>(selected?180:45)*86400000) continue;
         used.add(row.id);
         if (section.children.length>limit) {more.hidden=false; continue;}
@@ -281,7 +295,7 @@
       if (sections.children.length === 2) sections.prepend(sections.lastElementChild);
       root.replaceChildren(sections);
     } else {
-      root.textContent='直近'+(selected?180:45)+'日間の掲載はありません。最新情報は市公式サイトでご確認ください。';
+      root.textContent=terms.length?'該当する見出しはありません。別の言葉や分類をお試しください。':'直近'+(selected?180:45)+'日間の掲載はありません。最新情報は市公式サイトでご確認ください。';
     }
   }
   // Embedded fallback for immediate display, including offline visits.
@@ -388,6 +402,13 @@
 (() => {
   const box=document.querySelector('.stories'), bar=box.querySelector('.story-switch');
   const cover=box.querySelector('.cover'), credit=box.querySelector('.rights');
+  const month=new Date(Date.now()+32400000).getUTCMonth()+1;
+  const season=['冬','春','夏','秋'][Math.floor(month%12/3)];
+  box.dataset.season=season;
+  function caption(){
+    const tag=cover.querySelector('span');
+    tag.textContent=season+'の中津　/　'+tag.textContent;
+  }
   const original=cover.innerHTML, attribution=credit.innerHTML;
   const stories=[
     null,
@@ -408,9 +429,25 @@
       cover.innerHTML=`<picture><img src="photos/landmarks/${file}.webp" alt="${alt}"></picture><div><span>${tag}</span><h1>${line}<br>${end}</h1><b>${cta}　→</b></div>`;
       credit.innerHTML=`<summary>写真の出典</summary><a href="https://commons.wikimedia.org/wiki/File:${source}">${alt}</a>　${author}、${date}撮影。<a href="https://creativecommons.org/licenses/by-sa/${license}/">CC BY-SA ${license}</a>。縮小・WebP化・トリミング。`;
     }
+    caption();
     bar.querySelector('output').textContent=(index+1)+' / '+stories.length;
     bar.querySelector('output').setAttribute('aria-label',cover.querySelector('h1').textContent);
   }
+  caption();
+  let start;
+  cover.addEventListener('touchstart',e=>{
+    start=e.touches.length===1?e.touches[0]:null;
+  },{passive:true});
+  cover.addEventListener('touchcancel',()=>{start=null});
+  cover.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    const dy=e.changedTouches[0].clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)<50 || Math.abs(dx)<Math.abs(dy)*1.6)return;
+    if(e.cancelable)e.preventDefault();
+    show(dx<0?1:-1);
+  },{passive:false});
   bar.hidden=false;
   bar.firstElementChild.onclick=()=>show(-1);
   bar.lastElementChild.onclick=()=>show(1);
@@ -421,4 +458,41 @@
     e.preventDefault();
     rail.scrollBy({left:(e.key==='ArrowRight'?1:-1)*(rail.firstElementChild.offsetWidth+14)});
   });
+})();
+
+// Native swiping keeps vertical scrolling and the browser's zoom gestures intact.
+(() => {
+  const rail=document.getElementById('spotRail');
+  const controls=document.getElementById('spotControls');
+  const [prev,next]=controls.querySelectorAll('button');
+  const motion=matchMedia('(prefers-reduced-motion:no-preference)');
+  function sync(){
+    controls.hidden=rail.scrollWidth<=rail.clientWidth+2;
+    prev.disabled=rail.scrollLeft<2;
+    next.disabled=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<2;
+  }
+  function move(step){
+    rail.scrollBy({left:step*(rail.children[1].offsetLeft-rail.children[0].offsetLeft),
+      behavior:motion.matches?'smooth':'instant'});
+  }
+  prev.onclick=()=>move(-1);
+  next.onclick=()=>move(1);
+  rail.onkeydown=e=>{
+    if(!['ArrowRight','ArrowLeft'].includes(e.key)||e.target!==rail)return;
+    e.preventDefault();
+    move(e.key==='ArrowRight'?1:-1);
+  };
+  rail.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync);
+  sync();
+  if(!window.IntersectionObserver)return;
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      observer.unobserve(entry.target);
+      if(motion.matches)entry.target.querySelector('span').animate?.(
+        [{opacity:.5,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
+        {duration:340,easing:'ease-out'});
+    }
+  },{threshold:.35});
+  for(const a of rail.children)observer.observe(a);
 })();
