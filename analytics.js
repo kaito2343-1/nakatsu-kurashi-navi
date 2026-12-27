@@ -14,7 +14,7 @@
 
   const panel = document.createElement("details");
   panel.style.cssText = "margin:16px auto 124px;max-width:640px;padding:14px;background:white;color:#153c32;font:14px/1.8 system-ui";
-  panel.innerHTML = '<summary style="cursor:pointer">アクセス解析の設定・プライバシーポリシー</summary><p>中津くらしナビのアクセス解析に関するプライバシーポリシー：当サイトは利用状況の把握と改善のため、同意した方に限り Google Analytics 4 を使用します。Google に閲覧ページ（検索語や URL のクエリ・ハッシュを除く）、外部参照元のサイト、対象の飲食・小売店の詳細画面を開いた際の掲載IDと操作の種類（電話・地図・掲載依頼リンクのクリック、関心を示した掲載プランの種類、日程の選択、検索の実行）、閲覧・利用状況、ブラウザ・端末等に関する情報が送信されます。氏名・問い合わせ内容・フォーム入力・電話番号・地図リンクの詳細は計測イベントに含めません。Cookie 等の識別子を利用しますが、広告用のデータ収集・パーソナライズは無効に設定しています。</p><p>Google によるデータの取り扱いについては <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> と <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a> をご覧ください。アクセス解析への同意は任意で、ここからいつでも変更・撤回できます。拒否しても通常のサイト閲覧に影響はありません。</p><button type="button">同意する</button> <button type="button">同意しない</button>';
+  panel.innerHTML = '<summary style="cursor:pointer">アクセス解析の設定・プライバシーポリシー</summary><p>中津くらしナビのアクセス解析に関するプライバシーポリシー：当サイトは利用状況の把握と改善のため、同意した方に限り Google Analytics 4 を使用します。Google に閲覧ページ（検索語や URL のクエリ・ハッシュを除く）、外部参照元のサイト、対象の飲食・小売店の詳細画面を開いた際の掲載ID、表示形式、直前の特集の種類、操作の種類（電話・地図・掲載依頼リンクのクリック、関心を示した掲載プランの種類、日程の選択、検索の実行）、閲覧・利用状況、ブラウザ・端末等に関する情報が送信されます。氏名・問い合わせ内容・フォーム入力・電話番号・地図リンクの詳細は計測イベントに含めません。Cookie 等の識別子を利用しますが、広告用のデータ収集・パーソナライズは無効に設定しています。</p><p>Google によるデータの取り扱いについては <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> と <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a> をご覧ください。アクセス解析への同意は任意で、ここからいつでも変更・撤回できます。拒否しても通常のサイト閲覧に影響はありません。</p><button type="button">同意する</button> <button type="button">同意しない</button>';
   panel.open = !choice || optedOut || !canStore;
   document.body.append(panel);
   const stop = () => { window["ga-disable-" + id] = true; };
@@ -76,9 +76,22 @@
   tag("config", id, {...page, send_page_view:false});
   tag("event", "page_view", page);
   // One event per opening. Repainting a favorite or updating hours is not a view.
+  // Only reviewed shops carry a marker. A URL alone never authorizes an ID.
+  const place = /^places\/([1-9]\d{0,8})\.html$/.exec(route);
+  const entry = {};
+  if (place && document.querySelector("main")?.dataset.listing === "n" + place[1]) {
+    entry.listing_id = "n" + place[1];
+    entry.listing_surface = "page";
+    try {
+      const prior = new URL(document.referrer);
+      const guide = /^(cafe|nakadono|family|station|yabakei|karaage)\.html$/.exec(prior.pathname.slice(scope.length));
+      if (prior.origin === origin && prior.pathname.startsWith(scope) && guide) entry.from_guide = guide[1];
+    } catch { /* direct visit */ }
+    tag("event","listing_view",entry);
+  }
   function listing(){
     const code = document.querySelector("#placeSheet[open]")?.dataset.listing;
-    return /^n[1-9][0-9]{0,8}$/.test(code || "") ? {listing_id:code} : {};
+    return /^n[1-9][0-9]{0,8}$/.test(code || "") ? {listing_id:code, listing_surface:"sheet"} : {};
   }
   document.addEventListener("nakatsu:listing-open", () => {
     if (window["ga-disable-" + id]) return;
@@ -90,7 +103,7 @@
     if (e.target.closest?.(".day-picks button")) tag("event","event_date_select");
     const a = e.target.closest?.("a");
     if (!a) return;
-    const detail = a.closest("#placeSheet .sheet-actions") ? listing() : {};
+    const detail = a.closest("#placeSheet .sheet-actions") ? listing() : entry;
     // A click is intent only. Never send the external form URL or any answers.
     if (route === "business.html" && ["profile","article","sponsor"].includes(a.dataset.interest))
       tag("event","listing_interest_click",{plan:a.dataset.interest});

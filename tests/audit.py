@@ -72,6 +72,17 @@ urls=[node.text for node in ElementTree.parse(root/'sitemap.xml').findall('.//{*
 assert len(set(urls))==len(urls)
 assert (root/'sitemap.txt').read_text().splitlines()==urls
 directory=pages[root/'places/index.html']
+# The generated pages and interactive sheets must use identical consent scope.
+detail=(root/'place-detail.js').read_text()
+allowed=set(re.search(r'const shops = new Set\("([^"]+)"',detail)[1].split())
+exceptions=json.loads(re.search(r'(\[[0-9,]+\])\.includes\(f.id\)',detail)[1])
+for f in rows:
+    if not f.get('reviewed'):
+        continue
+    html=(root/'places'/f"{f['id']}.html").read_text()
+    ids=re.findall(r'data-listing="([^"]+)"',html)
+    eligible=f['category'] in allowed or f['id'] in exceptions
+    assert ids==(['n'+str(f['id'])] if eligible else []), f['id']
 assert all(str(f['id'])+'.html' in directory.refs for f in rows if f.get('reviewed'))
 home_places=re.findall(r'data-place="(\d+)" href="places/(\d+)\.html"',(root/'index.html').read_text())
 assert len(home_places)==9 and all(a==b and (root/f'places/{b}.html').is_file() for a,b in home_places)

@@ -5,15 +5,20 @@ from urllib.parse import quote
 
 BASE = 'https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
 
+# Keep in sync with the consent scope in place-detail.js.
+SHOP_CATEGORIES = set("スーパー・コンビニ カフェ・喫茶店 ファッション 定食・ランチ ラーメン 飲食店 雑貨・買い物 居酒屋・夜ご飯 焼肉・寿司 弁当・惣菜 居酒屋 安いご飯 パン屋 カフェ スーパー 肉料理・ランチ ペット用品 からあげ 洋菓子".split())
+
 def generate(root, rows):
     folder = root / 'places'
     folder.mkdir(exist_ok=True)
     urls = ['', 'shops.html','articles.html','changes.html','tourism.html','business.html','places/']
-    from build_guides import generate_guides
+    from build_guides import generate_guides, TIME_GUIDES
     urls.extend(generate_guides(root,rows))
     photos = json.loads((root/'photo-catalog.js').read_text().split('Object.freeze(',1)[1].split(');',1)[0])
     links = []
-    def page(path, title, description, body, schema):
+    def page(path, title, description, body, schema, listing=None):
+        marker = f' data-listing="n{listing}"' if listing else ''
+        version = 8 if listing else 2
         url = BASE + path
         title = e(title) + '｜中津くらしナビ'
         data = json.dumps(schema, ensure_ascii=False).replace('<', r'\u003c')
@@ -25,9 +30,9 @@ def generate(root, rows):
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{e(description)}">
 <link rel="stylesheet" href="../directory.css?v=3">{extra_css}<link rel="icon" href="../icons/favicon-32.png">
-<script type="application/ld+json">{data}</script><meta property="og:type" content="website"><meta property="og:image" content="{BASE}icons/icon-512.png"><meta name="twitter:card" content="summary"><script defer src="../analytics.js?v=2"></script></head>
+<script type="application/ld+json">{data}</script><meta property="og:type" content="website"><meta property="og:image" content="{BASE}icons/icon-512.png"><meta name="twitter:card" content="summary"><script defer src="../analytics.js?v={version}"></script></head>
 <body><header><a href="../">中津くらしナビ</a><a href="../shops.html">施設検索</a></header>
-<main>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
+<main{marker}>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
 """,encoding='utf8')
     for f in sorted(rows,key=lambda x:x['name']):
         i = f['id']
@@ -85,13 +90,17 @@ def generate(root, rows):
         if related:
             anchors = ''.join(f'<li><a href="{r["id"]}.html">{e(r["name"])}</a></li>' for r in related[:3])
             more = f'<h2>ほかの{e(f["category"])}</h2><ul>{anchors}</ul>'
+        for slug, (title, _, _, items) in TIME_GUIDES.items():
+            if any(item[1] == i for item in items):
+                more = f'<h2>営業時間を比べる</h2><p><a href="../{slug}.html">{e(title)} →</a></p>' + more
+        eligible = f['category'] in SHOP_CATEGORIES or i in (20,21,2084)
         confirmation = e(f["sourceMemo"]) if f.get("civic") else '確認。臨時休業や特別営業時間は公式情報をご確認ください。'
         body = f"""<a href="./">お店・施設一覧へ</a>
 <h1>{name}</h1>{figure}<dl>{facts}</dl>
 <p>{note}</p>{credit}<nav><a href="{maps}">地図を見る</a><a href="{e(official)}">{info}</a></nav>
 <p class="note">{e(f['updatedAt'])} {confirmation}</p>
 <a class="primary" href="{detail}">ナビで詳細を見る・お気に入りに追加 →</a>{more}"""
-        page(path,f'{f["name"]}の所在地・利用案内',desc+'地図と公式情報を掲載。',body,schema)
+        page(path,f'{f["name"]}の所在地・利用案内',desc+'地図と公式情報を掲載。',body,schema,i if eligible else None)
     for old in folder.glob('*.html'):
         if old.stem.isdigit() and 'places/'+old.name not in urls:
             raise ValueError(f'Plan the redirect for {old} before retiring its page')
