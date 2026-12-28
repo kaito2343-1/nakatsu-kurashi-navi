@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://hhzqdnaaeseiaakhhttm.supabase.co; connect-src https://hhzqdnaaeseiaakhhttm.supabase.co wss://hhzqdnaaeseiaakhhttm.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>店舗管理ポータル｜中津暮らしナビ</title>
@@ -46,7 +47,7 @@
           <label>パスワード
             <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="8文字以上">
           </label>
-          <button id="loginSubmit" class="primary-btn" type="submit">ログインする</button>
+          <button disabled id="loginSubmit" class="primary-btn" type="submit">ログインする</button>
           <p id="loginMessage" class="form-message" aria-live="polite"></p>
         </form>
         <p class="login-note">新規登録は運営側で行います。<a href="business.html">掲載・修正のご案内</a></p>
@@ -87,8 +88,8 @@
 <div id="toast" class="toast" role="status"></div>
 
 <script src="supabase-config.js?v=3"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" crossorigin="anonymous" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"></script>
 <script src="supabase-auth.js?v=2"></script>
-<script src="shop-dashboard.js?v=6"></script>
+<script src="shop-dashboard.js?v=7"></script>
 </body>
 </html>

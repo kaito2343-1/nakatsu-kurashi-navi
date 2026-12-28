@@ -124,6 +124,7 @@
     } catch {
       formMessage.textContent = "接続できません。通信状態を確認して再度お試しください。";
     } finally {
+      $("#loginPassword").value = "";
       loginButton.disabled = false;
     }
   });
@@ -432,13 +433,28 @@
       msg.textContent = "JPEG、PNG、WebPの画像を選んでください";
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
+    if (!file.size || file.size > 15 * 1024 * 1024) {
       msg.textContent = "15MB以下にしてください";
       return;
     }
     msg.textContent = "アップロード中…";
     try {
+      const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      const prefix = String.fromCharCode(...bytes);
+      const valid = {
+        "image/jpeg": bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255,
+        "image/png": prefix.startsWith("\x89PNG\r\n\x1a\n"),
+        "image/webp": prefix.startsWith("RIFF") && prefix.slice(8) === "WEBP"
+      };
+      if (!valid[file.type]) {
+        msg.textContent = "画像の内容と形式が一致しません。別の写真を選んでください。";
+        return;
+      }
       var blob = await resize(file);
+      if (blob.type !== "image/jpeg" || !blob.size || blob.size > 5 * 1024 * 1024) {
+        msg.textContent = "変換できません。小さい写真を選んでください。";
+        return;
+      }
       if (!card.isConnected) return;
       var id = Number(card.dataset.id),
         path = id + "/" + Date.now() + ".jpg";

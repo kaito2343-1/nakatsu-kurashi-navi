@@ -1,5 +1,5 @@
 """Cloudflare Pages: python3 build_pages.py ; output dist. Keep previews out of search."""
-import json, os, re, shutil, tempfile
+import base64, hashlib, json, os, re, shutil, tempfile
 from pathlib import Path
 from build_host import build
 
@@ -38,6 +38,22 @@ def render(dest, origin, preview):
     text=p.read_text().replace('const key = url.href === self.registration.scope', '''if (url.origin === self.location.origin && /^\\/(?:[a-z-]+|places\\/\\d+)$/.test(url.pathname) && url.pathname !== "/places") url.pathname += ".html";
   const key = url.href === self.registration.scope''')
     p.write_text(text)
+    # Hash executable inline blocks after URL rewrites. JSON-LD is inert data.
+    hashes=set()
+    for html in dest.rglob('*.html'):
+        for block in re.findall(r'<script>(.*?)</script>',html.read_text(),re.S):
+            digest=base64.b64encode(hashlib.sha256(block.encode()).digest()).decode()
+            hashes.add("'sha256-"+digest+"'")
+    sdk="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+    policy=("frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+            "script-src 'self' https://www.googletagmanager.com "+sdk+" "+" ".join(sorted(hashes)))
+    assert len(policy)<1800
+    with (dest/'_headers').open('a') as headers:
+        headers.write("  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=(self)\n")
+        headers.write("  Content-Security-Policy: "+policy+"\n")
+        for page in ('shop-dashboard','owner','report'):
+            for suffix in ('','.html'):
+                headers.write('/'+page+suffix+'\n  Cache-Control: private, no-store\n')
     for path in (dest/'sitemap.txt').read_text().splitlines():
         relative = path.removeprefix(origin+'/')
         assert path.startswith(origin+'/') and not relative.endswith('.html')
