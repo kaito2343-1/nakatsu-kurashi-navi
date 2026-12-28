@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert origin+'/sitemap.xml' in (out/'robots.txt').read_text()
     b=getattr(pw,os.getenv('ENGINE','chromium')).launch(executable_path=os.getenv('BROWSER_PATH'))
     p=b.new_page(service_workers='block',viewport={'width':390,'height':844})
+    # Simulate a consenting manual visitor only in this network-isolated fixture.
+    p.add_init_script("Object.defineProperty(navigator, 'webdriver', {value:false})")
     def handle(r):
         if not r.request.url.startswith(origin+'/'):return r.abort()
         path=urlsplit(r.request.url).path

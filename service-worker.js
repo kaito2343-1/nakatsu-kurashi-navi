@@ -1,12 +1,12 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v66";
+const CACHE = PREFIX + "v67";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
   "season.html","market.html","ig.html","changes.html","day.html","cafe.html","nakadono.html","station.html","family.html","karaage.html","yabakei.html"
 ];
 const assets = [
-  "analytics.js?v=11","analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
+  "analytics.js?v=12","analytics.js?v=11","analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
   "changes.css?v=1","changes.js?v=2",
   "day.css?v=1","analytics.js?v=4","town.css?v=5","town.js?v=5","guide.css?v=1","directory-search.css?v=1","analytics.js?v=2","directory.css?v=3","directory-groups.css?v=1",
   "app-shell.js?v=46","explore.css?v=8", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=9","catalog-runtime.js?v=8"] : ["catalog.js?v=18"]),

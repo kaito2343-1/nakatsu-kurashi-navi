@@ -22,6 +22,7 @@ def render(dest, origin, preview):
     (dest/'robots.txt').write_text('User-agent: *\n'+('Disallow: /\n' if preview else 'Allow: /\nSitemap: '+origin+'/sitemap.xml\n'))
     for p in [*dest.rglob('*.html'),dest/'sitemap.xml',dest/'sitemap.txt']:
         text=p.read_text()
+        text=re.sub(r'analytics\.js\?v=\d+', 'analytics.js?v=12', text)
         text=re.sub(re.escape(origin)+r'/([A-Za-z0-9/_-]+)\.html',lambda m:origin+'/'+m[1].removesuffix('index') if m[1] in ('index','places/index') else origin+'/'+m[1],text)
         text=re.sub(r'href="((?:\.\./)?(?:places/)?)([a-z0-9-]+)\.html(?=["?#])',lambda m:'href="'+(m[1] or './') if m[2]=='index' else 'href="'+m[1]+m[2],text)
         p.write_text(text)

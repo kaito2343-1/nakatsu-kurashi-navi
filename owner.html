@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>運営者モード｜中津暮らしナビ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:#163735;font:16px/1.8 system-ui,sans-serif}
+main{max-width:520px;margin:5vh auto;padding:20px}header{font:bold 20px serif}
+section{background:white;border:1px solid #dae6df;padding:24px;border-radius:22px;margin:18px 0}
+h1{font-size:24px;margin:0}#status{padding:12px;background:#f5f4eb;border-radius:10px;font-weight:bold}
+#status.on{background:#dcf5e9;color:#075440}button{display:block;width:100%;border:0;background:#07594f;color:white;border-radius:14px;font:inherit;font-weight:bold;padding:13px;cursor:pointer}
+button:disabled{opacity:.6}a{color:#07594f}small{display:block;font-size:14px;margin-top:16px}
+</style></head><body><main>
+<header>中津暮らしナビ</header>
+<section><h1>運営者モード</h1>
+<p id="status" role="status">設定を確認しています…</p>
+<p>このブラウザからの閲覧や店舗のタップを、当サイトの Google アナリティクスの集計から除外します。</p>
+<button id="toggle" disabled>設定を読み込み中</button>
+<noscript>設定には JavaScript が必要です。</noscript>
+<small>スマホ・PC・アプリ内ブラウザごとに設定してください。閲覧データを消した場合は再設定が必要です。すでに開いているページは再読み込みしてください。</small>
+<small>有効にすると解析への同意を取り消します。解除後も、サイト下部で再び同意するまで計測されません。管理権限は付与されません。</small>
+</section><a href="./">中津暮らしナビへ戻る</a>
+</main><script>
+const ownerKey='nakatsu:owner:v1', consentKey='nakatsu:analytics:v1';
+const button=document.querySelector('#toggle'), label=document.querySelector('#status');
+let active=false;
+function fail(){
+  button.disabled=true;
+  button.textContent='設定できません';
+  label.className='';
+  label.textContent='設定を確認できません。ブラウザのサイトデータ保存を許可して再度お試しください。';
+}
+function refresh(){
+  try{
+    active=localStorage.getItem(ownerKey)==='1';
+    label.className=active?'on':'';
+    label.textContent=active?'有効 ｜ このブラウザは計測対象外です':'無効 ｜ 通常の同意設定に従います';
+    button.textContent=active?'運営者モードを解除する':'運営者モードを有効にする';
+    button.disabled=false;
+  }catch{fail()}
+}
+button.onclick=()=>{
+  try{
+    const enable=!active;
+    localStorage.setItem(consentKey,'no');
+    if(enable)localStorage.setItem(ownerKey,'1');
+    else localStorage.removeItem(ownerKey);
+    if((localStorage.getItem(ownerKey)==='1')!==enable)throw Error();
+    refresh();
+  }catch{fail()}
+};
+addEventListener('storage',refresh);
+addEventListener('pageshow',refresh);
+refresh();
+</script></body></html>

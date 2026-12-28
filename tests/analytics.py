@@ -8,6 +8,8 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p=b.new_page(service_workers='block')
     base=f'http://127.0.0.1:{server.server_port}/'
     calls=[]
+    # Simulate a consenting manual visitor only in this network-isolated fixture.
+    p.add_init_script("Object.defineProperty(navigator, 'webdriver', {value:false})")
     def route(r):
         if r.request.url.startswith(base): return r.continue_()
         calls.append(r.request.url)
@@ -15,9 +17,9 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.route('**/*',route)
     p.goto(base+'articles.html?q=private')
     assert not calls and not p.locator('details:not(.town-menu)').count()
-    p.route('**/analytics.js*',lambda r:r.fulfill(content_type='application/javascript',body=open('analytics.js').read()))
+    p.route('**/analytics.js*',lambda r:r.fulfill(content_type='application/javascript',body=open('analytics.js').read().replace('https://kaito2343-1.github.io','https://example.org')))
     # Simulate production origin with local HTML. No external requests leave the test.
-    live='https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
+    live='https://example.org/nakatsu-kurashi-navi/'
     p.route(live+'changes.html*',lambda r:r.fulfill(content_type='text/html',body='<script defer src="analytics.js?v=1"></script><main>Test</main>'))
     p.goto(live+'changes.html?q=private')
     assert not calls

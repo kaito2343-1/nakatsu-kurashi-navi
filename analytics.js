@@ -70,8 +70,10 @@
   }
   const key = "nakatsu:analytics:v1";
   const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1";
-  let choice = null, canStore = true;
-  try { choice = localStorage.getItem(key); } catch { canStore = false; }
+  const ownerKey = "nakatsu:owner:v1";
+  let choice = null, canStore = true, owner = false;
+  const automated = navigator.webdriver === true;
+  try { owner = localStorage.getItem(ownerKey) === "1"; choice = localStorage.getItem(key); } catch { canStore = false; }
 
   const panel = document.createElement("details");
   panel.style.cssText = "margin:16px auto 124px;max-width:640px;padding:14px;background:white;color:#153c32;font:14px/1.8 system-ui";
@@ -89,11 +91,12 @@
       }
     } catch { /* cookie access may be restricted; tracking still disabled */ }
   };
-  if (optedOut || !canStore) {
+  if (owner || automated || optedOut || !canStore) {
     stop();
     clearAnalyticsCookies();
     const note = document.createElement("p");
-    note.textContent = optedOut ? "ブラウザーのプライバシー設定により計測は無効です。" : "同意の保存が利用できないため計測は無効です。";
+    note.textContent = owner ? "運営者モードが有効なため計測しません。" :
+      automated ? "自動テストのため計測しません。" : optedOut ? "ブラウザーのプライバシー設定により計測は無効です。" : "同意の保存が利用できないため計測は無効です。";
     panel.append(note);
     panel.querySelectorAll("button").forEach(btn => { btn.disabled = true; });
     return;
@@ -110,10 +113,19 @@
   });
   if (choice !== "yes") { stop(); clearAnalyticsCookies(); return; }
   window.addEventListener("storage", e => {
-    if ((!e.key || e.key === key) && e.newValue !== "yes") {
+    if (e.key === ownerKey || ((!e.key || e.key === key) && e.newValue !== "yes")) {
       stop();
       clearAnalyticsCookies();
     }
+  });
+
+  window.addEventListener("pageshow", e => {
+    if (!e.persisted) return;
+    try {
+      if (localStorage.getItem(ownerKey) !== "1" && localStorage.getItem(key) === "yes") return;
+    } catch {}
+    stop();
+    clearAnalyticsCookies();
   });
 
   // External origins only: never send paths, query strings, hashes or credentials from referrers.

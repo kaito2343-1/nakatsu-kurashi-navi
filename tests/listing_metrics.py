@@ -9,6 +9,8 @@ with sync_playwright() as pw:
     b=getattr(pw,os.getenv('ENGINE','chromium')).launch(executable_path=os.getenv('BROWSER_PATH'))
     p=b.new_page(service_workers="block")
     p.set_default_timeout(12000)
+    # Simulate a consenting manual visitor only in this network-isolated fixture.
+    p.add_init_script("Object.defineProperty(navigator, 'webdriver', {value:false})")
     def route(r):
         url=r.request.url
         if url.startswith(base):
