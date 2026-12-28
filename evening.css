@@ -99,3 +99,8 @@ body#top{background:linear-gradient(#F7F2E7,#fffdf8 1250px)!important}
  #top .journal .copy h1{font-size:clamp(28px,7.7vw,40px)}
  #top .lantern>small{bottom:34px}
 }
+.lantern .copy{position:absolute;inset:0;pointer-events:none}
+.lantern .copy h1{position:absolute;top:30%;left:5%;margin:0!important;font-size:clamp(21px,6.6vw,38px)!important;text-shadow:0 1px 4px #000,0 2px 16px #091226!important}
+.lantern:after{background:linear-gradient(165deg,#081629c9,transparent 27%),linear-gradient(90deg,#09183085,transparent 74%)}
+.lantern img,#top .journal .lantern img{object-position:60% 24%}
+@media(min-width:701px){.journal .lantern .copy h1{font-size:clamp(24px,3.2vw,40px)!important}}
