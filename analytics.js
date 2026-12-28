@@ -7,6 +7,33 @@
       !location.pathname.startsWith(scope)) return;
   const route = location.pathname.slice(scope.length);
   if (!/^(?:|(?:index|shops|tourism|rankings|favorites|business|articles|family|station|yabakei|karaage|day|changes|cafe|nakadono|market|season|ig)\.html|places\/(?:index\.html|\d+\.html)?)$/.test(route)) return;
+  // Only public pages on the original host. Keep local data and auth callbacks there.
+  if (location.hostname === "kaito2343-1.github.io" && window.top === window.self) {
+    const path = route.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
+    const next = new URL("https://nakatsu-navi.pages.dev/" + path);
+    if (/[?&#](?:access_token|refresh_token|token_hash|code|error_description)=/i.test(location.href)) return;
+    next.search = location.search;
+    next.hash = location.hash;
+    let stay = !navigator.onLine || matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    try {
+      const saved = JSON.parse(localStorage.getItem("nakatsu_kurashi_navi_favorites") || "[]");
+      stay ||= !Array.isArray(saved) || saved.length > 0;
+    } catch { stay = true; }
+    if (!stay) {
+      location.replace(next.href);
+      return;
+    }
+    const note = document.createElement("aside");
+    note.style.cssText = "padding:16px;background:#fff6df;color:#173b36;line-height:1.6;text-align:center";
+    note.textContent = "サイトが移転しました。お気に入りはこの端末の旧サイトに残ります。";
+    const link = document.createElement("a");
+    link.href = next.href;
+    link.textContent = "新サイトで開く ↗";
+    link.style.cssText = "display:inline-block;padding:10px;color:#00544c;text-decoration:underline";
+    note.append(link);
+    document.body.prepend(note);
+    return;
+  }
   const key = "nakatsu:analytics:v1";
   const optedOut = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1";
   let choice = null, canStore = true;

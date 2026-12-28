@@ -36,5 +36,23 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert p.evaluate("dataLayer.some(x=>x[2]?.listing_id==='n2031' && x[2].from_guide==='market')")
     p.locator('a.primary').click()
     expect(p.locator('#placeSheet')).to_be_visible(timeout=15000)
+    assert 'google-site-verification' in (out/'index.html').read_text()
+    legacy='https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
+    old=b.new_page(service_workers='block')
+    def serve(r):
+        if r.request.url.startswith(legacy):
+            return r.fulfill(content_type='text/html',body='<body><script>'+Path('analytics.js').read_text()+'</script></body>')
+        return r.fulfill(content_type='text/html',body='ok')
+    old.route('**/*',serve)
+    for before,after in [('',''),('index.html#events','#events'),('places/2031.html','places/2031'),('ig.html?utm_source=instagram','ig?utm_source=instagram'),('shops.html?place=2031','shops?place=2031')]:
+        old.goto(legacy+before,wait_until='commit')
+        expect(old).to_have_url(origin+'/'+after)
+    old.goto(legacy+'shops.html?code=test')
+    expect(old).to_have_url(legacy+'shops.html?code=test')
+    old.evaluate("localStorage.setItem('nakatsu_kurashi_navi_favorites','[2031]')")
+    old.goto(legacy+'favorites.html')
+    expect(old.locator('aside a')).to_have_attribute('href',origin+'/favorites')
+    assert old.evaluate("localStorage.getItem('nakatsu_kurashi_navi_favorites')")=='[2031]'
+    old.close()
     b.close()
     print('Pages simulation OK')
