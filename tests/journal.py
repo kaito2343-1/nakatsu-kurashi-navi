@@ -15,7 +15,7 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     page.clock.set_fixed_time("2026-12-24T01:00:00Z")
     page.goto(origin)
     el=page.locator
-    expect(el("#homeCategoryRail small").first).to_have_text("638件")
+    expect(el("#homeCategoryRail small").first).to_have_text("647件")
     assert el(".stories img").evaluate_all("imgs=>imgs.every(i=>i.naturalWidth>0)")
     for target in ('yabakei.html','shops.html?place=2089','#walk'):
         el('.story-switch button').last.click()
@@ -37,6 +37,11 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
         if os.getenv("SHOTS"):
             page.screenshot(path=f"/tmp/j{w}.png")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
+    expect(el("#marketNotice")).to_be_visible()
+    el("#eventDay").fill("2026-12-30")
+    expect(el("#dates")).not_to_contain_text("漁師さんの朝市")
+    el("#eventDay").fill("2027-01-17")
+    expect(el("#dates a").filter(has_text="漁師さんの朝市")).to_have_count(1)
     el("#eventDay").fill("2026-12-29")
     expect(el("#dates")).not_to_contain_text("渡邊")
     el("#eventDay").fill("2027-01-10")

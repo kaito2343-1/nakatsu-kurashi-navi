@@ -22,14 +22,14 @@
 <link rel="stylesheet" href="postcards.css?v=3">
 <script defer src="town.js?v=5"></script>
 <script defer src="analytics.js?v=8"></script>
-<link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=8">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=9">
 <link rel="sitemap" href="sitemap.xml" type="application/xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津暮らしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
 <link rel="stylesheet" href="today.css?v=4">
 <script defer src="plans.js?v=1"></script>
-<script defer src="journal.js?v=18"></script>
+<script defer src="journal.js?v=19"></script>
 <script defer src="today.js?v=5"></script>
-<link rel="preload" as="script" href="catalog-runtime.js?v=7">
+<link rel="preload" as="script" href="catalog-runtime.js?v=8">
 <link rel="preload" as="script" href="core-upgrade.js?v=20">
 <link rel="preload" as="script" href="place-detail.js?v=11">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
@@ -97,6 +97,7 @@
 <div class="bulletin">
  <section id="events" class="j-section">
  <div class="j-title"><h2>イベント</h2><time id="localDay"></time></div>
+ <a id="marketNotice" hidden href="https://www.city-nakatsu.jp/doc/2020090300055/" style="background:#fff1df;color:#773416;padding:12px;border-left:4px solid #b94518;line-height:1.65;margin:12px 0">12月30日（水）の漁師さんの朝市は中止です。中津市の案内 ↗</a>
  <div class="day-picks"><button data-offset="0">今日</button><button data-offset="1">明日</button><button data-offset="weekend">今週末</button><button data-offset="next">来週末</button><button id="allDates">全日程</button></div>
  <label class="event-search"><span class="visually-hidden">催し・会場を検索</span><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input type="search" id="eventWord" maxlength="80" placeholder="催し・会場を検索"></label>
  <div id="eventFilters" role="group" aria-label="イベントの条件">
@@ -112,8 +113,17 @@
  <a href="season.html">2026年末〜2027年始のバス・窓口・地域行事 →</a>
  <a id="tAlert" hidden></a>
  <details id="winterShops" hidden>
-  <summary>年末年始の営業時間を見る（20施設）</summary>
+  <summary>年末年始の営業時間を見る（29施設）</summary>
   <div>
+   <a href="shops.html?place=2029">ミスタードーナツ ゆめタウン中津ショップ<span>詳細 →</span></a>
+   <a href="shops.html?place=6003">珈琲館 ゆめタウン中津店<span>詳細 →</span></a>
+   <a href="shops.html?place=809">や台ずし 中津駅南口町（寿司）<span>詳細 →</span></a>
+   <a href="shops.html?place=2045">しまむら 中津店<span>詳細 →</span></a>
+   <a href="shops.html?place=25001">ドラッグセイムス 中津新博多店<span>詳細 →</span></a>
+   <a href="shops.html?place=25002">ドラッグセイムス 中津沖代店<span>詳細 →</span></a>
+   <a href="shops.html?place=27002">ＭＫレストラン 中津店<span>詳細 →</span></a>
+   <a href="shops.html?place=27003">ミスタードーナツ イオンモール三光ショップ<span>詳細 →</span></a>
+   <a href="shops.html?place=27004">ドラッグストア マツモトキヨシ フレスポ中津北店<span>詳細 →</span></a>
    <a href="shops.html?place=2032">ダイレックス 中津店<span>詳細 →</span></a>
    <a href="shops.html?place=2034">サンリブ 中津<span>詳細 →</span></a>
    <a href="shops.html?place=2036">マルショク 東中津店<span>詳細 →</span></a>
@@ -253,5 +263,5 @@
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a><a href="business.html#ideas">店舗向けアンケート</a>
 <a href="https://www.instagram.com/nakatsu_kurashi_navi/" rel="noopener noreferrer">Instagram</a></nav>中津暮らしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=44"></script>
+<script src="app-shell.js?v=45"></script>
 </body></html>

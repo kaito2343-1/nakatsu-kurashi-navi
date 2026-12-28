@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         return r.fulfill(status=404,body='404')
     p.route('**/*',handle)
     p.goto(origin+'/')
-    expect(p.locator('#homeCategoryRail small').first).to_have_text('638件',timeout=14000)
+    expect(p.locator('#homeCategoryRail small').first).to_have_text('647件',timeout=14000)
     p.evaluate("localStorage.setItem('nakatsu:analytics:v1','yes')")
     p.goto(origin+'/ig?utm_source=instagram&utm_medium=profile&utm_campaign=launch30')
     assert p.evaluate("dataLayer.some(x=>x[2]?.campaign_source==='instagram')")
@@ -37,6 +37,16 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.locator('a.primary').click()
     expect(p.locator('#placeSheet')).to_be_visible(timeout=15000)
     assert 'google-site-verification' in (out/'index.html').read_text()
+    import json
+    posts=json.loads((Path(__file__).resolve().parents[1]/'data/ig-posts.json').read_text())
+    assert len(posts)==32
+    for item in posts:
+        topic=item['topic']
+        p.goto(origin+'/ig?utm_source=instagram&utm_medium='+item['medium']+'&utm_campaign=launch30&utm_content='+topic)
+        assert p.evaluate("topic=>dataLayer.some(x=>x[2]?.campaign_content===topic)",topic),topic
+        expect(p.locator(f'a[data-topic="{topic}"]').first).to_have_attribute('href',item['href'])
+    p.goto(origin+'/ig?utm_source=instagram&utm_medium=story&utm_campaign=launch30&utm_content=not_a_post')
+    assert not p.evaluate("dataLayer.some(x=>x[2]?.campaign_content)")
     legacy='https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
     old=b.new_page(service_workers='block')
     def serve(r):

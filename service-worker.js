@@ -1,21 +1,21 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v64";
+const CACHE = PREFIX + "v65";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
   "season.html","market.html","ig.html","changes.html","day.html","cafe.html","nakadono.html","station.html","family.html","karaage.html","yabakei.html"
 ];
 const assets = [
-  "analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
+  "analytics.js?v=11","analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
   "changes.css?v=1","changes.js?v=2",
   "day.css?v=1","analytics.js?v=4","town.css?v=5","town.js?v=5","guide.css?v=1","directory-search.css?v=1","analytics.js?v=2","directory.css?v=3","directory-groups.css?v=1",
-  "app-shell.js?v=44","explore.css?v=7", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=8","catalog-runtime.js?v=7"] : ["catalog.js?v=17"]),
+  "app-shell.js?v=45","explore.css?v=7", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=9","catalog-runtime.js?v=8"] : ["catalog.js?v=18"]),
   "supabase-config.js?v=3","shop-profile-public.js?v=6","dynamic-facilities-extra.js?v=8",
   "core-upgrade.js?v=20","phase2-features.js?v=9","search-ux-upgrade.js?v=8","nearby.js?v=4","explore.js?v=5","ranking.js?v=2",
   "photo-catalog.js?v=4","articles.css?v=1","place-detail.js?v=11","place-detail.css?v=4",
   "photos/landmarks/moat.webp","photos/landmarks/ninomaru.webp","photos/landmarks/hall.webp","photos/landmarks/bridge.webp","photos/landmarks/tunnel.webp",
   "photos/aeon.webp","photos/cinema.webp","photos/karaage.webp","photos/road.webp","photos/station.webp","photos/youme.webp",
-  "plans.js?v=1","saved.css?v=2","journal.css?v=14","journal.js?v=18","today.js?v=5","today.css?v=4","postcards.css?v=3","postcards.webp","shops-art.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
+  "plans.js?v=1","saved.css?v=2","journal.css?v=14","journal.js?v=19","today.js?v=5","today.css?v=4","postcards.css?v=3","postcards.webp","shops-art.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
   "icons/icon-192.png","icons/icon-512.png","icons/icon-192-maskable.png","icons/icon-512-maskable.png","icons/apple-touch-icon.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
@@ -26,8 +26,8 @@ self.addEventListener("install", event => {
   // 一部だけの新版に切り替えない。
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Reuse unchanged assets on the v63 → v64 upgrade.
-    const oldName = PREFIX + "v63";
+    // Reuse unchanged assets on the v64 → v65 upgrade.
+    const oldName = PREFIX + "v64";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {

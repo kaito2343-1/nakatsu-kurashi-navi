@@ -186,6 +186,19 @@ function getFacilityImageUrl(facility) {
     const slot = place.special.days[day.toISOString().slice(0,10)];
     if (!slot || slot === "regular") return null;
     const minute = day.getUTCHours()*60 + day.getUTCMinutes();
+    if (slot === "break") {
+      const status = minute < 630 || minute >= 1260 ? outside :
+        minute >= 900 && minute < 1020 ? closed("中休み") :
+        minute >= 870 && minute < 900 || minute >= 1230 ? closed("注文受付終了") : open();
+      return {...status,hours:"10:30〜15:00／17:00〜21:00（昼の注文は14:30まで）"};
+    }
+    if (slot === "tail" || slot === "overnight") {
+      const previous = new Date(day.getTime()-86400000).toISOString().slice(0,10);
+      if (minute < 60 && place.special.days[previous] === "overnight")
+        return {...open(),hours:"前日分は1:00まで"};
+      if (slot === "tail" || minute < 60) return null;
+      return {...(minute >= 900 ? open() : outside),hours:"15:00〜翌1:00"};
+    }
     if (slot === "check") return {state:"unknown",label:"特別営業時間を要確認",hours:"時間要確認"};
     if (slot === "until20") return {...(minute >= 1200 ? outside : unknown),hours:"20:00閉店（開店時刻未確認）"};
     if (place.special.entryBefore && slot.length && minute >= slot[1]-place.special.entryBefore && minute < slot[1])

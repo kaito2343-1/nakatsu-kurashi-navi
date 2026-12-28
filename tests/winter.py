@@ -18,7 +18,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.clock.set_fixed_time("2027-01-01T03:00:00Z")
     p.goto(base)
     p.locator('#winterShops summary').click()
-    expect(p.locator('#winterShops a')).to_have_count(20)
+    expect(p.locator('#winterShops a')).to_have_count(29)
     p.locator('#winterLocal summary').click()
     expect(p.locator('#winterLocal dt')).to_have_count(5)
     p.locator('#winterShops a[href$="2034"]').click()
@@ -44,7 +44,13 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
         [3036,'2027-01-01T10:00','open'],[4079,'2027-01-04T20:29','open'],
         [4079,'2027-01-04T20:30','closed'],[4079,'2027-01-05T11:00','closed'],
         [6109,'2027-01-01T10:59','closed'],[6109,'2027-01-01T11:00','open'],
-        [25001,'2027-01-01T12:00','unknown'],[25002,'2027-01-04T22:59','open'],
+        [2029,'2026-12-31T19:00','closed'],[2029,'2027-01-01T10:00','open'],
+        [6003,'2027-01-04T19:59','open'],[6003,'2027-01-04T20:00','closed'],
+        [2011,'2027-01-07T14:30','closed'],[2011,'2027-01-07T15:00','closed'],
+        [2011,'2027-01-07T16:59','closed'],[2011,'2027-01-07T17:00','open'],
+        [809,'2027-01-03T15:00','open'],[809,'2027-01-04T00:59','open'],
+        [809,'2027-01-01T01:00','closed'],[27002,'2027-01-01T12:00','closed'],
+        [25001,'2027-01-01T12:00','open'],[25002,'2027-01-04T22:59','open'],
         [25003,'2027-01-01T12:00','closed'],[25003,'2027-01-04T09:30','open'],
         [2034,'2027-12-30T09:00','closed']
       ];
@@ -58,5 +64,5 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(sheet).to_be_visible()
     expect(sheet).not_to_contain_text('年末年始のご案内')
     assert not errors,errors
-    print('33 time checks and holiday UI passed')
+    print('45 time checks and holiday UI passed')
     browser.close()

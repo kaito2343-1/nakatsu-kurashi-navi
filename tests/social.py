@@ -25,7 +25,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,width)
         if path=='ig.html':
             expect(p.locator('.quick a')).to_have_count(4)
-            expect(p.locator('main')).to_contain_text('638件')
+            expect(p.locator('main')).to_contain_text('647件')
         if path=='season.html':
             for img in p.locator('img').all():
                 img.scroll_into_view_if_needed()

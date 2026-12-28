@@ -3,7 +3,7 @@
   const dec = "2026110500030", jan = "2026121400015";
   const manual = [
     ["2027-02-11","2027-02-17","中津市障がい者アート作品展","小幡記念図書館 研修室・10〜17時、2/16休館","2026122500028","library"],
-    ["2026-12-30", "2026-12-30", "漁師さんの朝市", "小祝漁港・朝7時から", "https://www.visit-oita.jp/events/detail/14591"],
+    ["2027-01-17","2027-01-17","漁師さんの朝市","小祝漁港荷さばき所・朝7時販売開始予定。当日の販売状況は漁協にご確認ください","2020090300055",false,[],"2026-12-28"],
     ["2027-01-01", "2027-01-03", "新春・鉄道おもちゃパーク", "コアやまくに プレイルーム・見学無料、走行体験は有料。元日13〜18時、2日11〜18時、3日11〜17時", "https://ayumukunchi.com/coreyamakuni/%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/"],
     ["2027-01-01", "2027-01-04", "新春初売り", "イオンモール三光", "https://sankoh.aeonmall.jp/event/b4ede749-81f0-4a6b-a92c-fc34f06cd69a"],
     ["2027-01-23", "2027-01-23", "長谷八十八箇所めぐり歴史探訪トレッキング", "三光支所駐車場・8時半受付、1月15日申込締切", "https://www.city-nakatsu.jp/doc/2026120100060/"],
@@ -75,6 +75,11 @@
   }
   function draw() {
     const now = today();
+    const notice = document.getElementById("marketNotice");
+    if (notice) {
+      notice.hidden = now > "2026-12-30";
+      notice.style.display = notice.hidden ? "none" : "block";
+    }
     const count = events.filter(([s,e,,, ,museum])=>matches(now,s,e,museum)).length;
     countLink('tEvents','今日の催し',count);
     const weekend=days('weekend');

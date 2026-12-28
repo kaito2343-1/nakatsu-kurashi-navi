@@ -21,7 +21,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.on('request',lambda r:requests.append(r.url))
     p.goto(base)
     expect(el('.cover span')).to_contain_text('冬の中津')
-    expect(el('#homeCategoryRail small').first).to_have_text('638件')
+    expect(el('#homeCategoryRail small').first).to_have_text('647件')
     assert not any('/landmarks/' in u for u in requests)
     for dx,dy,target in [(10,90,'#walk'),(-90,2,'yabakei.html'),(100,0,'#walk')]:
         el('.cover').evaluate("""(node,[x,y])=>{

@@ -1,5 +1,39 @@
 // Google Analytics: only the verified public property, only after opt-in.
 (() => {
+  const campaigns = {
+  "f01_post01": "social",
+  "s01_greeting": "story",
+  "f02_post02": "social",
+  "s02_question": "story",
+  "f03_post03": "social",
+  "n01_nenmatsu": "social",
+  "sn01_nenmatsu_story": "story",
+  "s03_site_guide": "story",
+  "r01_reel01": "social",
+  "f04_post04": "social",
+  "s04_new_post_gourmet": "story",
+  "f05_post05": "social",
+  "s05_weekend_event": "story",
+  "f06_post06": "social",
+  "s06_life_check": "story",
+  "r02_reel02": "social",
+  "f07_post07": "social",
+  "s07_outing": "story",
+  "f08_post08": "social",
+  "s08_parenting_question": "story",
+  "f09_carousel_a": "social",
+  "s09_saved_post": "story",
+  "r03_saved_posts": "social",
+  "f10_post09": "social",
+  "s10_weekly": "story",
+  "f11_pr01_sample": "social",
+  "s11_store_question": "story",
+  "f12_carousel_b": "social",
+  "s12_weekend": "story",
+  "r04_weekend": "social",
+  "f13_pr02_sample": "social",
+  "s13_day30_review": "story"
+};
   const id = "G-15CY42G819";
   const scope = "/nakatsu-kurashi-navi/";
   const origin = "https://kaito2343-1.github.io";
@@ -100,7 +134,7 @@
     if (q.get("utm_source")==="instagram" && q.get("utm_campaign")==="launch30" &&
         ["profile","story","social"].includes(medium)) {
       Object.assign(page,{campaign_source:"instagram",campaign_medium:medium,campaign_name:"launch30"});
-      if (medium!=="profile" && /^(?:f(?:0[1-9]|1[0-3])_post(?:0[1-9]|1[0-3])|r0[1-4]_reel0[1-4]|s(?:0[1-9]|1[0-3])_story(?:0[1-9]|1[0-3]))$/.test(content || ""))
+      if (medium!=="profile" && (campaigns[content]===medium || (medium==="story" && /^s(?:0[1-9]|1[0-3])_story(?:0[1-9]|1[0-3])$/.test(content))))
         page.campaign_content=content;
     }
   }
@@ -141,7 +175,7 @@
     if (e.target.closest?.(".day-picks button")) tag("event","event_date_select");
     const a = e.target.closest?.("a");
     if (!a) return;
-    if (route === "ig.html" && /^(?:market|cafe|nakadono|day|business|ig_top|ig_search|ig_life|ig_event|f(?:0[1-9]|1[0-3])_post(?:0[1-9]|1[0-3])|r0[1-4]_reel0[1-4])$/.test(a.dataset.topic || ""))
+    if (route === "ig.html" && (Object.hasOwn(campaigns,a.dataset.topic) || /^(?:season|market|cafe|nakadono|day|business|ig_top|ig_search|ig_life|ig_event|f(?:0[1-9]|1[0-3])_post(?:0[1-9]|1[0-3])|r0[1-4]_reel0[1-4])$/.test(a.dataset.topic || "")))
       tag("event","ig_link_click",{topic:a.dataset.topic});
     const detail = a.closest("#placeSheet .sheet-actions") ? listing() : entry;
     // A click is intent only. Never send the external form URL or any answers.

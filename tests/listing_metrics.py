@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright,expect
-base="https://kaito2343-1.github.io/nakatsu-kurashi-navi/"
+base="https://nakatsu-navi.pages.dev/"
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     b=getattr(pw,os.getenv('ENGINE','chromium')).launch(executable_path=os.getenv('BROWSER_PATH'))
@@ -13,6 +13,8 @@ with sync_playwright() as pw:
         url=r.request.url
         if url.startswith(base):
             file=root/urlsplit(url[len(base):]).path
+            if file.name=='analytics.js':
+                return r.fulfill(content_type='text/javascript',body=file.read_text().replace('https://kaito2343-1.github.io',base.rstrip('/')).replace('/nakatsu-kurashi-navi/','/'))
             if file.is_file():return r.fulfill(path=file)
         r.abort()
     p.route("**/*",route)
@@ -68,11 +70,11 @@ with sync_playwright() as pw:
     for width in (320,390,768,1280):
         p.set_viewport_size(dict(width=width,height=844))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    assert p.locator('[data-topic]').count()==9
+    assert p.locator('[data-topic]').count()==10
     p.evaluate("document.addEventListener('click',e=>e.preventDefault())")
     for a in p.locator('[data-topic]').all():
         a.click()
-    assert p.evaluate("dataLayer.filter(e=>e[1]==='ig_link_click').map(e=>e[2].topic)") == ['ig_top','ig_search','ig_life','ig_event','market','nakadono','cafe','day','business']
+    assert p.evaluate("dataLayer.filter(e=>e[1]==='ig_link_click').map(e=>e[2].topic)") == ['ig_top','ig_search','ig_life','ig_event','season','market','nakadono','cafe','day','business']
     assert 'private' not in p.evaluate('JSON.stringify(dataLayer)')
     for medium,content,allowed in [('story','s01_story01',True),('profile','f01_post01',False),('social','private',False)]:
         p.goto(base+'ig.html?utm_source=instagram&utm_campaign=launch30&utm_medium='+medium+'&utm_content='+content)
