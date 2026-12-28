@@ -6,7 +6,7 @@ def render(root, rows):
     posts=json.loads((root/'data/ig-posts.json').read_text())
     if len({p['topic'] for p in posts})!=len(posts):
         raise ValueError('Duplicate social link')
-    links=[f'<small>中津市のお店・施設　{len(rows)}件掲載</small>']
+    links=['<small>@nakatsu_kurashi_navi　｜　投稿から探す</small>']
     for p in sorted(posts,key=lambda x:x['published'] or '',reverse=True):
         if not p['published']: continue
         date.fromisoformat(p['published'])

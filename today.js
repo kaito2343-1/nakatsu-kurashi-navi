@@ -7,10 +7,9 @@
   const dayNames='日月火水木金土';
   let lastDay='',refreshAt=0,cycle=0;
   function counts(){
-    if(typeof facilities==='undefined'||!window.getOpenStatus)return;
-    const n=facilities.filter(f=>getOpenStatus(f).state==='open').length;
+
     const strong=document.createElement('strong');
-    strong.textContent=n+'件';
+    strong.textContent='→';
     el('tOpen').replaceChildren('営業中の目安 ',strong);
   }
   function calendar(){

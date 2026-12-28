@@ -84,7 +84,7 @@ CASES = [
 
 def check_catalog(page, base):
     page.goto(base + "shops.html")
-    expect(page.locator("#resultCount")).to_contain_text("件")
+    expect(page.locator("#resultCount")).to_have_attribute("data-size","647")
     actual = page.evaluate("Object.fromEntries(facilities.map(f=>[String(f.id), f.name]))")
     assert actual == json.loads((ROOT / "catalog-names.json").read_text())
     assert page.evaluate("""() => facilities.filter(f => f.reviewed).every(f =>
@@ -165,8 +165,7 @@ window.supabase={createClient:()=>({
 
 
 def check_portal(page, base):
-    page.route("https://cdn.jsdelivr.net/npm/@supabase/**",lambda r:r.fulfill(
-        content_type="application/javascript",body=SDK))
+    page.add_init_script(SDK)
     page.goto(base+"shop-dashboard.html")
     find = page.locator
     find("#loginEmail").fill("owner@example.invalid")
@@ -174,6 +173,8 @@ def check_portal(page, base):
     find("#loginSubmit").click()
     expect(find("#loginMessage")).to_contain_text("接続できません")
     expect(find("#loginSubmit")).to_be_enabled()
+    expect(find("#loginPassword")).to_have_value("")
+    find("#loginPassword").fill("test-only")
     page.evaluate("fixture.failLogin=false")
     find("#loginSubmit").click()
     expect(find("#loadError")).to_be_visible()
@@ -198,7 +199,7 @@ def check_portal(page, base):
     find(".status-btn").first.click()
     expect(find(".status-message")).to_have_text("更新しました")
     find(".photo-input").set_input_files({"name":"test.jpg","mimeType":"image/jpeg","buffer":b"broken"})
-    expect(find(".photo-message")).to_contain_text("写真を更新できませんでした")
+    expect(find(".photo-message")).to_contain_text("画像の内容と形式が一致しません")
     assert page.evaluate("fixture.uploads.length")==0
     find(".photo-input").set_input_files(ROOT/"icons/icon-192.png")
     expect(find(".photo-message")).to_have_text("写真を更新しました")

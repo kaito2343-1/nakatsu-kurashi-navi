@@ -257,8 +257,8 @@
     }
     if (resultCountEl) {
       const label = window.NAKATSU_CATEGORY_PRESETS.find(preset => preset.key === state.category).label;
-      const suffix = all.length > filtered.length ? "（" + filtered.length + "件表示）" : "";
-      resultCountEl.textContent = all.length + "件" + suffix +
+      resultCountEl.dataset.size = all.length;
+      resultCountEl.textContent = (all.length ? "一覧" : "該当なし") +
         (state.favoritesOnly ? "｜お気に入り" : "") +
         (state.category !== "all" ? "｜" + label : "") +
         (state.keyword ? "｜検索：" + state.keyword : "");
@@ -287,7 +287,7 @@
     }
     const remaining = all.length - filtered.length;
     more.hidden = !remaining;
-    more.textContent = remaining ? "次の" + Math.min(pageSize, remaining) + "件を見る（残り" + remaining + "件）" : "";
+    more.textContent = remaining ? "続きを見る" : "";
 
     if (filtered.length === 0) {
       cardListEl.innerHTML = "";
@@ -322,7 +322,7 @@
       return '<details class="p2-chain-group">' +
         '<summary class="p2-chain-summary">' +
           '<span class="p2-chain-name">' + escapeHtml(chain) + '</span>' +
-          '<span class="p2-chain-count">' + members.length + '店舗</span>' +
+          '<span class="p2-chain-count">店舗を選ぶ</span>' +
           '<span class="p2-chain-hint">店舗を表示</span>' +
         '</summary><div class="p2-chain-body">' + members.map(createCardHtml).join("") + '</div></details>';
     }

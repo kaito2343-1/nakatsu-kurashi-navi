@@ -34,7 +34,7 @@ def offline(browser, origin):
             expect(page.locator("#placeTitle")).to_have_text("道の駅なかつ")
             expect(page.locator("#placeSheet")).to_contain_text("0979-64-8365")
         elif path.startswith("shops"):
-            expect(page.locator("#resultCount")).to_contain_text("2件")
+            expect(page.locator("#resultCount")).to_have_attribute('data-size','2')
             expect(page.locator("#dynamicFacilitiesStatus button")).to_be_visible()
             page.locator("#keywordInput").fill("村上医家")
             expect(page.locator("#cardList")).to_contain_text("最終入館16:30")

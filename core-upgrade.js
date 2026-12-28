@@ -408,13 +408,13 @@
     navCounts.forEach(function (preset) {
       const art = pictures[preset.key];
       const local = ["meal","bar","medicine","parking","street"].includes(art);
-      const count = preset.count;
+
       const active = state.category === preset.key ? "active" : "";
 
       html += '<button class="cat-btn ' + active + '" aria-pressed="' + Boolean(active) + '" type="button" data-category="' + safeText(preset.key) + '">' +
         (art && document.getElementById("showMap") ? '<i aria-hidden="true" class="postcard '+(local?'local ':'')+'art-'+art+'"></i>' : '') +
         safeText(preset.label) +
-        ' <span class="cat-count">(' + count + ')</span>' +
+
       '</button>';
     });
 
@@ -464,7 +464,7 @@
     if (resultCount) {
       const catLabel = getPresetByKey(state.category).label;
 
-      resultCount.textContent = filtered.length + "件表示中｜カテゴリ：" + catLabel +
+      resultCount.textContent = "カテゴリ：" + catLabel +
         (state.keyword ? "｜検索：" + state.keyword : "");
     }
 

@@ -76,13 +76,13 @@ def verify(browser, origin):
 
     go("index.html")
     cats = find("#homeCategoryRail a").evaluate_all(
-        'els=>els.map(e=>[e.getAttribute("href"),parseInt(e.querySelector("small").textContent)])')
+        'els=>els.map(e=>[e.getAttribute("href"),Number(e.dataset.size)])')
     assert len(cats) >= 11 and cats[0][1] > 0
     total = cats[0][1]
     print("Static listings", total)
     for path, n in cats:
         go(path)
-        assert find("#resultCount").inner_text().startswith(str(n) + "件"), path
+        assert find("#resultCount").get_attribute("data-size")==str(n), path
         expect(find(".card")).to_have_count(min(24, n))
         if n > 24:
             find("#moreResults").click()
@@ -138,7 +138,7 @@ def verify(browser, origin):
     find("#keywordInput").fill("掲載前")
     expect(find("#noResult")).to_be_visible()
     go("index.html")
-    expect(find("#homeCategoryRail small").first).to_have_text(str(total + 1) + "件")
+    expect(find("#homeCategoryRail a[data-size]").first).to_have_attribute("data-size",str(total+1))
     assert page.evaluate("""() => {
       const place = facilities.find(f => f.id === 4);
       return place && place.hours !== "誤った営業時間" && !String(place.imageUrl).includes("example.invalid");
@@ -146,7 +146,7 @@ def verify(browser, origin):
     mode = "empty"
     go("shops.html")
     expect(find("#dynamicFacilitiesStatus")).to_be_hidden()
-    assert find("#resultCount").inner_text().startswith(str(total) + "件")
+    assert find("#resultCount").get_attribute("data-size")==str(total)
     assert requests and all(method == "GET" and table in datasets for table, method, query in requests)
     assert all(query.get("is_published") == ["eq.true"] for table, method, query in requests if table == "facilities")
     print("Offline, partial failure, retry, unpublished and duplicate records, empty responses")
@@ -178,8 +178,7 @@ def verify(browser, origin):
     assert not find("input,form,script").count()
     expect(find('a[href="shop-dashboard.html"]')).to_be_visible()
     # Keep portal writes in memory and never connect a real account.
-    page.route("https://cdn.jsdelivr.net/npm/@supabase/**", lambda route: route.fulfill(
-        content_type="application/javascript", body="""
+    page.add_init_script("""
         window.calls = [];
         const rows = {
           shop_owners: [{facility_id: 15, approved: true, facility_name: "中津からあげ もり山 万田本店"},
@@ -200,7 +199,7 @@ def verify(browser, origin):
             }})})})
           })
         })};
-        """))
+        """)
     page.goto(origin + "shop-dashboard.html")
     expect(find(".shop-card")).to_have_count(2)
     expect(find(".pending-card button")).to_have_count(0)

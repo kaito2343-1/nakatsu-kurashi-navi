@@ -26,7 +26,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith('http://127.0.0.1:') else r.abort())
     el=p.locator
     p.goto(base+'?category=教育')
-    expect(el('#resultCount')).to_contain_text('56件')
+    expect(el('#resultCount')).to_have_attribute('data-size','56')
     assert p.evaluate('facilities.filter(f=>f.civic?.kind==="hospital").every(f=>getOpenStatus(f).state==="unknown")')
     for query,name in [('とよだしょうがっこう','豊田小学校'),('中津南高校','中津南高等学校'),('髙椋','高椋クリニック'),('中津北公園','二ノ丸公園')]:
         el('#resetBtn').click()

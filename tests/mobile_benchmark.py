@@ -6,7 +6,7 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as w:
  Thread(target=server.serve_forever,daemon=True).start()
  b=w.chromium.launch(executable_path=os.environ['BROWSER_PATH'])
  base=f'http://127.0.0.1:{server.server_port}/'
- for route,sel in [('', '#homeCategoryRail small'),('shops.html','.card-title')]:
+ for route,sel in [('', '#homeCategoryRail a[data-size]'),('shops.html','.card-title')]:
   times=[];sizes=[]
   for i in range(5):
    p=b.new_page(service_workers='block',viewport=dict(width=390,height=844),is_mobile=True)

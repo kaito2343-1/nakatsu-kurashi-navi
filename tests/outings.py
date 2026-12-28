@@ -33,7 +33,7 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as w:
         p.set_viewport_size(dict(width=390,height=844))
 
     p.goto(base)
-    expect(el('#homeCategoryRail small').first).to_have_text('647件')
+    expect(el('#homeCategoryRail a[data-size]').first).to_have_attribute('data-size','647')
     for link in el('.daily a').all():
         expect(link).to_be_in_viewport()
     el('#weekLink').click()
@@ -96,7 +96,7 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as w:
     el('#showMap').click()
     el('#clearOrigin').click()
     expect(el('#rangeWrap')).to_be_hidden()
-    expect(el('#resultCount')).to_contain_text('647件')
+    expect(el('#resultCount')).to_have_attribute('data-size','647')
     assert 'around=' not in p.url
     p.goto(base)
     el('.j-nav a').first.click()
@@ -117,7 +117,7 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as w:
     expect(el('#landmark')).to_have_attribute('aria-pressed','false')
     p.goto(base+'shops.html?around=invalid')
     expect(el('#nearNote')).to_contain_text('確認できません')
-    expect(el('#resultCount')).to_contain_text('647件')
+    expect(el('#resultCount')).to_have_attribute('data-size','647')
     print('Source, favorites, radius, map, GPS race, bad input and 5 widths OK',flush=True)
 
     p.goto(base+'favorites.html')

@@ -27,7 +27,7 @@ with Server(("127.0.0.1",0),Handler) as server,sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.goto(origin+'changes.html')
     el=p.locator
-    expect(el('#total')).to_have_text("6件")
+    expect(el('#total')).to_have_attribute('data-size','6')
     expect(el('#wire a')).to_have_count(2)
     assert not el('#wire img').count()
     if os.getenv('SHOTS'):p.screenshot(path='/tmp/news23.png')
@@ -40,7 +40,7 @@ with Server(("127.0.0.1",0),Handler) as server,sync_playwright() as pw:
     el('#word').fill('あいう')
     el('#empty button').click()
     el('#word').fill('ｱｴﾅ')
-    expect(el('#total')).to_have_text("1件")
+    expect(el('#total')).to_have_attribute('data-size','1')
     el('#word').fill('')
     el('#sort').select_option('asc')
     expect(el('#entries article').first).to_contain_text("オーリック")

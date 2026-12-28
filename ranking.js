@@ -18,7 +18,7 @@
       const number = document.createElement("span");
       number.textContent = rank + "位";
       const amount = document.createElement("strong");
-      amount.textContent = count.toLocaleString("ja-JP") + "件";
+      amount.textContent = "→";
       link.append(number, label, amount);
       item.append(link);
       return item;

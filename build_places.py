@@ -131,10 +131,10 @@ def generate(root, rows):
     for key,label,_ in groups:
         items=grouped[key]
         if not items: continue
-        menu.append(f'<a href="#{key}">{label}<small>{len(items)}件</small></a>')
-        sections.append(f'<section id="{key}"><h2>{label} <small>{len(items)}件</small></h2><ul>'+ '\n'.join(items)+'</ul><a class="back" href="#categories">分類に戻る ↑</a></section>')
+        menu.append(f'<a href="#{key}">{label}</a>')
+        sections.append(f'<section id="{key}"><h2>{label} </h2><ul>'+ '\n'.join(items)+'</ul><a class="back" href="#categories">分類に戻る ↑</a></section>')
     directory=f"""<div id="directory"><h1>中津市のお店・施設一覧</h1>
-<p>全{len(links)}件。分類を選ぶと、その一覧に移動します。</p>
+<p>分類を選ぶと、その一覧に移動します。</p>
 <a class="primary" href="../shops.html">店名・営業中・現在地から探す →</a>
 <nav id="categories" aria-label="施設の分類">{''.join(menu)}</nav>
 {''.join(sections)}</div>"""

@@ -15,7 +15,9 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
     page.clock.set_fixed_time("2026-12-24T01:00:00Z")
     page.goto(origin)
     el=page.locator
-    expect(el("#homeCategoryRail small").first).to_have_text("647件")
+    expect(el("#homeCategoryRail a[data-size]").first).to_have_attribute('data-size','647')
+    el(".stories").scroll_into_view_if_needed()
+    page.wait_for_function("document.querySelector('.stories img').naturalWidth>0")
     assert el(".stories img").evaluate_all("imgs=>imgs.every(i=>i.naturalWidth>0)")
     for target in ('yabakei.html','shops.html?place=2089','#walk'):
         el('.story-switch button').last.click()

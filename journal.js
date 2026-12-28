@@ -70,7 +70,7 @@
   function countLink(id,title,count){
     const el=document.getElementById(id);
     const n=document.createElement('strong');
-    n.textContent=count+'件';
+    n.textContent='→';
     el.replaceChildren(title+' ',n);
   }
   function draw() {
@@ -152,10 +152,10 @@
       }
       rows.push(row);
     }
-    document.getElementById('eventCount').textContent=(active.length?active.join('・')+'　':'')+rows.length+'件';
+    document.getElementById('eventCount').textContent=(active.length?active.join('・')+'　':'')+(rows.length?'':'該当なし');
     if (rows.length > 3 && mode !== "all") {
       const more=document.createElement("details"), summary=document.createElement("summary");
-      summary.textContent = "ほか"+(rows.length-3)+"件を見る";
+      summary.textContent = "ほかの催しを見る";
       more.open=!!expanded;
       more.append(summary,...rows.splice(3));
       rows.push(more);
@@ -374,7 +374,7 @@
       const a=document.createElement('a'), count=document.createElement('small');
       a.href=c.key==='all'?'shops.html':'shops.html?category='+encodeURIComponent(c.key);
       a.textContent=c.label;
-      count.textContent=c.count+'件';
+      count.textContent='›';a.dataset.size=c.count;
       a.append(count);
       return a;
     }));
@@ -431,14 +431,24 @@
     }else{
       const [file,alt,tag,line,end,cta,url,author,date,source,license]=stories[index];
       cover.href=url;
-      cover.innerHTML=`<picture><img src="photos/landmarks/${file}.webp" alt="${alt}"></picture><div><span>${tag}</span><h1>${line}<br>${end}</h1><b>${cta}　→</b></div>`;
+      cover.innerHTML=`<picture><img src="photos/landmarks/${file}.webp" alt="${alt}"></picture><div><span>${tag}</span><h3>${line}<br>${end}</h3><b>${cta}　→</b></div>`;
       credit.innerHTML=`<summary>写真の出典</summary><a href="https://commons.wikimedia.org/wiki/File:${source}">${alt}</a>　${author}、${date}撮影。<a href="https://creativecommons.org/licenses/by-sa/${license}/">CC BY-SA ${license}</a>。縮小・WebP化・トリミング。`;
     }
     caption();
+    loadScenes();
     bar.querySelector('output').textContent=(index+1)+' / '+stories.length;
-    bar.querySelector('output').setAttribute('aria-label',cover.querySelector('h1').textContent);
+    bar.querySelector('output').setAttribute('aria-label',cover.querySelector('h3').textContent);
   }
   caption();
+  function loadScenes(){
+    document.querySelectorAll('[data-scene]').forEach(img=>{img.src=img.dataset.scene;img.removeAttribute('data-scene')});
+  }
+  if ('IntersectionObserver' in window){
+    const watcher=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){loadScenes();watcher.disconnect()}
+    },{rootMargin:'60px'});
+    watcher.observe(box);
+  }else loadScenes();
   let start;
   cover.addEventListener('touchstart',e=>{
     start=e.touches.length===1?e.touches[0]:null;

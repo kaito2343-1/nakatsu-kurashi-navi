@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         return r.fulfill(status=404,body='404')
     p.route('**/*',handle)
     p.goto(origin+'/')
-    expect(p.locator('#homeCategoryRail small').first).to_have_text('647件',timeout=14000)
+    expect(p.locator('#homeCategoryRail a[data-size]').first).to_have_attribute('data-size','647',timeout=14000)
     p.evaluate("localStorage.setItem('nakatsu:analytics:v1','yes')")
     p.goto(origin+'/ig?utm_source=instagram&utm_medium=profile&utm_campaign=launch30')
     assert p.evaluate("dataLayer.some(x=>x[2]?.campaign_source==='instagram')")

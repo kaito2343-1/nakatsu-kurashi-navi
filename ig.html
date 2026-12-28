@@ -10,11 +10,10 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#103c38;font:16px/1.6 system-ui,sans-serif}main{max-width:540px;margin:auto;padding:24px 16px 48px}header{display:flex;align-items:center;gap:10px;font-weight:800}img{border-radius:12px}h1{font:700 clamp(23px,6vw,32px)/1.4 serif;margin:24px 0 16px}a{color:inherit;display:block;text-decoration:none;background:white;padding:16px;border-radius:16px;margin:12px 0;font-weight:750;box-shadow:0 3px 9px #24383209}a:after{content:'→';float:right}small{display:block;font-size:14px;color:#426663;margin-bottom:4px;font-weight:500}.hero{background:#104e48;color:white;font-size:20px;padding:22px 16px}.hero small{color:#ffdf9d}footer a{background:transparent;border:1px solid #a2bdb3;box-shadow:none}a:focus-visible{outline:3px solid #ce551b;outline-offset:3px}@media(prefers-reduced-motion:no-preference){a{transition:transform .15s}a:active{transform:scale(.98)}}
 main > a.hero{display:block;margin:14px 0;padding:18px;border-radius:16px;background:#075e53;color:white;font-weight:700;text-decoration:none}
 @media(prefers-reduced-motion:no-preference){main > a.hero{animation:enter .24s ease-out}@keyframes enter{from{opacity:0;transform:translateY(5px)}}}
-</style><script defer src="analytics.js?v=11"></script></head>
-<body><main><header><img src="icons/icon-512.png" width="44" height="44" alt="">中津暮らしナビ</header>
-<h1>中津で、今日はどこへ？</h1>
+</style><script defer src="analytics.js?v=11"></script><link rel="stylesheet" href="evening.css?v=1"></head>
+<body class="social"><main><header><img class="nakakura" src="photos/nakakura.webp" width="44" height="44" alt="なかくら">中津暮らしナビ</header><div class="lantern"><img src="photos/twilight-s.webp" alt="" fetchpriority="high" width="570" height="428"><div class="copy"><span>中津で暮らす人の、朝いちばんの確認場所</span><h1>中津で、<br>今日はどこへ？</h1></div><small>AI生成イメージ</small></div>
 <!-- featured -->
-<small>中津市のお店・施設　647件掲載</small>
+<small>@nakatsu_kurashi_navi　｜　投稿から探す</small>
 <script type="application/json" id="igRoutes">{"f01_post01": ["index.html", "今日の中津をチェック"], "s01_greeting": ["index.html", "今日の中津をチェック"], "f02_post02": ["shops.html", "お店・施設を探す"], "s02_question": ["index.html", "今日の中津をチェック"], "f03_post03": ["index.html", "今日の中津をチェック"], "n01_nenmatsu": ["articles.html#life", "年末年始の買い物とごみ収集"], "sn01_nenmatsu_story": ["articles.html#life", "年末年始の買い物とごみ収集"], "s03_site_guide": ["shops.html", "お店・施設を探す"], "r01_reel01": ["index.html", "今日の中津をチェック"], "f04_post04": ["day.html", "ランチと遊び場を探す"], "s04_new_post_gourmet": ["day.html", "ランチと遊び場を探す"], "f05_post05": ["index.html#events", "日付からイベントを探す"], "s05_weekend_event": ["index.html#events", "日付からイベントを探す"], "f06_post06": ["index.html#life", "暮らしの情報を見る"], "s06_life_check": ["index.html#life", "暮らしの情報を見る"], "r02_reel02": ["index.html", "今日の中津をチェック"], "f07_post07": ["tourism.html", "おでかけコースを選ぶ"], "s07_outing": ["tourism.html", "おでかけコースを選ぶ"], "f08_post08": ["family.html", "子どもと過ごす中津"], "s08_parenting_question": ["family.html", "子どもと過ごす中津"], "f09_carousel_a": ["index.html", "今日の中津をチェック"], "s09_saved_post": ["articles.html", "保存しておきたい中津の特集"], "r03_saved_posts": ["articles.html", "保存しておきたい中津の特集"], "f10_post09": ["articles.html", "保存しておきたい中津の特集"], "s10_weekly": ["index.html", "今日の中津をチェック"], "f11_pr01_sample": ["business.html#ideas", "掲載プランのアンケート"], "s11_store_question": ["shops.html", "お店・施設を探す"], "f12_carousel_b": ["tourism.html", "おでかけコースを選ぶ"], "s12_weekend": ["index.html#events", "日付からイベントを探す"], "r04_weekend": ["tourism.html", "おでかけコースを選ぶ"], "f13_pr02_sample": ["business.html#ideas", "掲載プランのアンケート"], "s13_day30_review": ["index.html", "今日の中津をチェック"]}</script>
 <!-- /featured -->
 <script>
@@ -31,12 +30,10 @@ main > a.hero{display:block;margin:14px 0;padding:18px;border-radius:16px;backgr
   document.currentScript.before(link);
 })();
 </script>
-<nav class="quick" aria-label="よく使う項目">
-<a href="./" data-topic="ig_top">ホーム</a><a href="shops.html" data-topic="ig_search">お店・施設</a>
-<a href="index.html#life" data-topic="ig_life">暮らし</a><a href="index.html#events" data-topic="ig_event">イベント</a></nav>
+<nav class="avenue quick" aria-label="主なカテゴリ"><a href="index.html" data-topic="ig_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>ホーム</a><a href="shops.html" data-topic="ig_search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l1 6q-2 4-5 0-2 4-5 0-2 4-5 0-3 4-5 0ZM4 13v8h16v-8M9 21v-6h6v6"/></svg>お店・施設</a><a href="index.html#life" data-topic="ig_life"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 4 13C-3 5 7 0 12 7 17 0 27 5 20 13Z"/></svg>暮らし</a><a href="index.html#events" data-topic="ig_event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 2v6M17 2v6M3 10h18M8 15h2M14 15h2"/></svg>イベント</a></nav>
 <nav aria-label="投稿の関連ガイド">
 <a href="articles.html#life" data-topic="season"><small>買い物・ごみ収集・市の窓口</small>年末年始の暮らしガイド</a>
-<a class="hero" href="market.html" data-topic="market"><small>夜の買い出し ｜ スーパーなど4店</small>22時を過ぎても買える店</a>
+<a class="hero" href="market.html" data-topic="market"><small>夜の買い出し ｜ スーパーなど</small>22時を過ぎても買える店</a>
 <a href="nakadono.html" data-topic="nakadono"><small>中殿町・下池永</small>夜勤明けのごはんと朝食</a>
 <a href="cafe.html" data-topic="cafe"><small>待ち合わせとひと休み</small>朝7時からのカフェ案内</a>
 <a href="day.html" data-topic="day"><small>お昼から夜まで</small>ランチ・親子の遊び場・居酒屋</a>

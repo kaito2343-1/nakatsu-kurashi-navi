@@ -13,7 +13,7 @@ with Server(('127.0.0.1',0), Handler) as server, sync_playwright() as w:
     requests=[]
     page.on('request',lambda request:requests.append(request.url))
     page.goto(base)
-    expect(page.locator('#homeCategoryRail small').first).to_have_text('647件')
+    expect(page.locator('#homeCategoryRail a[data-size]').first).to_have_attribute('data-size','647')
     for asset in ('catalog-runtime.js','listings.bin','core-upgrade.js'):
         assert sum(url.startswith(base+asset+'?') for url in requests)==1,asset
     assert not any(url.endswith(("postcards.webp","shops-art.webp")) for url in requests)

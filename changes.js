@@ -23,7 +23,7 @@
       one("#entries").append(row);
     }
     function compare(a,b){return (sort==="asc"?1:-1)*a.dataset[field].localeCompare(b.dataset[field]);}
-    one("#total").textContent=total+"件";
+    one("#total").dataset.size=total; one("#total").textContent=total?"":"該当なし";
     one("#empty").hidden=total>0;
   }
   one(".tools").hidden=false;

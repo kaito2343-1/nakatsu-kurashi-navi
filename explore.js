@@ -37,9 +37,9 @@
     }
     for (const {members} of groups) {
       const many=members.length>1, row=members[0], selected=members.includes(active);
-      const label=many ? members.length+'件を拡大' : row.name;
+      const label=many ? 'このエリアを拡大' : row.name;
       const icon=L.divIcon({className:'spot'+(many?' grouped':'')+(selected?' picked':''),
-        html:many?String(members.length):'●',iconSize:[40,40],iconAnchor:[20,20]});
+        html:many?'＋':'●',iconSize:[40,40],iconAnchor:[20,20]});
       const marker=L.marker(row.point,{icon,title:label,keyboard:true,zIndexOffset:selected?500:0}).addTo(pins);
       marker.getElement().setAttribute('aria-label',label);
       if (!many) {
@@ -94,7 +94,7 @@
   }
   function refresh(force=false) {
     const next=getFilteredFacilities().filter(f=>f.point && Number.isFinite(f.point.lat) && Number.isFinite(f.point.lng));
-    toggle.querySelector('span').textContent=(panel.hidden?'地図':'閉じる')+' '+next.length+'件';
+    toggle.querySelector('span').textContent=(panel.hidden?'地図':'閉じる');
     if(panel.hidden)return;
     const key=next.map(f=>f.id).join(',');
     if(!force && key===previous)return;
@@ -103,7 +103,7 @@
     clearTimeout(timer);
     canvas.hidden=fit.hidden=el('mapChoice').hidden=!rows.length;
     note.textContent='';
-    el('mapTotal').textContent=rows.length?'地図に表示できる施設 '+rows.length+'件':'この条件で位置を確認できる施設はありません。';
+    el('mapTotal').textContent=rows.length?'位置確認済みの施設':'この条件で位置を確認できる施設はありません。';
     picker.replaceChildren(...rows.map(row=>new Option(row.name,row.id)));
     if (!rows.length) return;
     choose(rows[0],false);
