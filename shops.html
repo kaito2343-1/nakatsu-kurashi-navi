@@ -16,12 +16,12 @@
 <link rel="stylesheet" href="directory-search.css?v=1">
 <link rel="stylesheet" href="place-detail.css?v=4">
 <link rel="stylesheet" href="postcards.css?v=3">
-<link rel="stylesheet" href="explore.css?v=7">
+<link rel="stylesheet" href="explore.css?v=8">
 <script defer src="town.js?v=5"></script>
 <script defer src="analytics.js?v=8"></script>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="listings.bin?v=9">
 <link rel="preload" as="script" href="catalog-runtime.js?v=8">
-<link rel="preload" as="script" href="core-upgrade.js?v=20">
+<link rel="preload" as="script" href="core-upgrade.js?v=21">
 <link rel="preload" as="script" href="place-detail.js?v=11">
 </head><body data-page="shops" id="top">
 <a href="#main" class="skip-town">本文へ移動</a>
@@ -40,9 +40,12 @@
 <nav id="bottomNav" aria-label="下部メニュー"><a href="index.html" data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg><span>ホーム</span></a><a href="#keywordInput" aria-current="page" data-nav="search"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>探す</span></a><a href="index.html#events" data-nav="events"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2"/></svg><span>イベント</span></a><a href="favorites.html" data-nav="fav"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="m12 3 2.85 5.9 6.6.9-4.8 4.6 1.18 6.5L12 17.8l-5.83 3.1 1.18-6.5-4.8-4.6 6.6-.9Z"/></svg><span>お気に入り</span></a></nav>
 <!-- /frame -->
 <div id="main"><section class="hero-search shops-search-panel" aria-label="検索と絞り込み">
-<div class="search-heading"><h1 id="shopsTitle">お店・施設を探す</h1><button id="resetBtn">リセット</button></div>
+<div class="search-heading">
+<img class="search-castle" width="360" height="224" src="photos/search-castle.webp" alt="中津城天守">
+<div class="search-title"><small>大分県　中津市</small><h1 id="shopsTitle">お店・施設を探す</h1></div><button id="resetBtn">リセット</button></div>
 <form class="search-row" id="searchForm" role="search">
 <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input aria-label="店名・カテゴリ・地域名" type="search" id="keywordInput" maxlength="120" autocomplete="off" placeholder="例　中津駅 カフェ"><button type="submit" id="searchBtn">検索</button></form>
+<nav id="nameMatches" hidden aria-label="検索候補"></nav>
 <div class="shops-popular-searches"><button data-quick-search="中津駅 居酒屋">駅の居酒屋</button><button data-quick-search="からあげ">からあげ</button><button data-quick-search="病院">病院</button><button data-quick-search="駐車場">駐車場</button></div>
 <div class="category-bar"><nav class="category-scroll" id="categoryScroll" aria-label="カテゴリで絞り込み"></nav></div>
 <div class="filter-row"><label><input type="checkbox" id="openNowToggle">営業中の目安</label><label><input type="checkbox" id="reviewOnly">確認日あり</label>
@@ -65,7 +68,7 @@
 </section>
 <main id="shopsMain" class="shops-main">
 
-<div id="photoScope" hidden><label><input type="checkbox" id="directPhoto"> 入居先の建物だけの写真を除く</label></div>
+<div id="photoScope" hidden><label><input type="checkbox" id="directPhoto"> 施設そのものの写真に絞る</label><small>「入居施設」はテナントが入る建物の写真です。</small></div>
 <section id="mapPanel" aria-label="位置を確認済みの検索結果" hidden>
 <div class="map-line"><span id="mapTotal" role="status"></span><button id="fitAll">全体表示</button></div>
 <div id="townMap" aria-label="中津市の施設地図"></div>
@@ -78,12 +81,13 @@
 <div class="shops-results-head"><h2>検索結果</h2><p id="resultCount" aria-live="polite"></p></div>
 <div id="resultViews" role="group" aria-label="検索結果の表示方法" hidden>
 <button type="button" id="cardView" aria-controls="cardList" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 10h16M6 13.5h5"/></svg>カード</button>
+<button type="button" id="galleryView" disabled title="施設そのものの写真がある場所を表示" aria-controls="cardList" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="m3 14 5-5 4 4 2-2 4 4"/><circle cx="13" cy="7" r="1"/></svg>写真</button>
 <button type="button" id="compactView" aria-controls="cardList" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h1m4 0h9M3 10h1m4 0h9M3 15h1m4 0h9"/></svg>コンパクト</button>
 </div>
 <p class="art-note">イラストは施設の種類を表しています。</p><div id="cardList" class="card-list"></div>
-<p id="noResult" hidden></p></main></div><footer class="site-footer"><nav aria-label="関連ページ">
+<p id="noResult" hidden></p></main></div><footer class="site-footer"><details><summary>検索画面の写真の出典</summary><a href="https://commons.wikimedia.org/wiki/File:中津城天守.jpg">中津城天守</a>　ほっきー・2022年5月22日撮影（切り抜き・縮小・WebP変換） <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></details><nav aria-label="関連ページ">
 <a href="tourism.html">観光コース</a><a href="rankings.html">掲載件数ランキング</a><a href="business.html">掲載・修正・閉店の連絡</a>
 </nav>中津暮らしナビは民間の地域ガイドです。お出かけ前に公式情報をご確認ください。</footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app-shell.js?v=45"></script>
+<script src="app-shell.js?v=46"></script>
 </body></html>

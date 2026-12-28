@@ -245,3 +245,49 @@ body[data-page=shops]{background:linear-gradient(#eff7f4,white 600px)!important}
  #main #cardList.is-compact .place-card:not([data-art=photo]){padding-left:12px!important}
  #main #cardList.is-compact .art-stamp{display:none}
 }
+
+/* Shops: local photography and smaller illustration sheets. */
+body[data-page=shops] .postcard:before{background-image:url(photos/postcards-mini.webp)}
+body[data-page=shops] .postcard.local:before{background-image:url(photos/shops-art-mini.webp)}
+#main .search-heading{isolation:isolate;position:relative;overflow:hidden;background:#103e40;border-radius:17px;margin:0 0 12px;padding:15px 14px;color:white;min-height:86px}
+.search-castle{position:absolute;right:0;top:0;width:57%;height:100%;object-fit:cover;object-position:50% 22%;z-index:-2}
+.search-heading:before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#103e40 0% 42%,#103e40ed 49%,#103e4000 78%);z-index:-1}
+#main .search-heading #shopsTitle{color:white;margin:4px 0 0;font-size:clamp(19px,5.3vw,28px);letter-spacing:.025em;line-height:1.3}
+#main .search-heading #shopsTitle:before{display:none}
+.search-title small{color:#bcf3df;font:600 12px system-ui;letter-spacing:.13em}
+#main .search-heading #resetBtn{color:#133d39;background:#fffffff2;border-radius:24px;padding:0 11px;min-height:42px;text-decoration:none;white-space:nowrap;font-size:14px}
+#nameMatches:not([hidden]){display:grid;background:white;border:1px solid #aecbc5;border-radius:14px;box-shadow:0 6px 18px #153a3414;margin:6px 0;overflow:hidden}
+#nameMatches a{display:flex;gap:10px;justify-content:space-between;align-items:center;min-height:46px;padding:8px 14px;color:#10443d;font-size:16px;line-height:1.45;text-decoration:none;font-weight:650}
+#nameMatches a+a{border-top:1px solid #e1eae7}
+#nameMatches a:after{content:"↗";color:#00705e}
+#nameMatches a:is(:hover,:focus-visible){background:#e8f7f0;outline-offset:-3px}
+#photoScope small{display:block;font-size:14px;color:#4a615b;margin-bottom:8px}
+#main #resultViews button{flex:auto;padding:5px;gap:5px}
+#main #cardList.is-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:14px;align-items:start}
+#main #cardList.is-gallery .place-card{display:flex;flex-direction:column;position:relative;margin:0;padding:0!important;overflow:hidden;gap:0;min-width:0;border-radius:17px;border:1px solid #d4e4df;box-shadow:0 4px 14px #1643330d}
+#main #cardList.is-gallery .listing-photo:not(:has(.mall-photo)){display:block;margin:0;width:100%}
+#main #cardList.is-gallery .listing-photo:not(:has(.mall-photo)) img{aspect-ratio:1.3;height:auto;width:100%;object-fit:cover}
+#main #cardList.is-gallery .listing-photo summary{font-size:12px;line-height:1.6;text-align:left;padding:8px 0}
+#main #cardList.is-gallery .listing-photo figcaption{padding:0 10px;overflow-wrap:anywhere}
+#main #cardList.is-gallery .place-top{padding:0 10px 14px;display:block}
+#main #cardList.is-gallery .card-title a{font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+#main #cardList.is-gallery .fav-btn{position:absolute;top:8px;right:8px;background:white;z-index:2;box-shadow:0 1px 7px #0002}
+#main #cardList.is-gallery :is(.place-preview,.place-state,.card-actions,.p2-badge-row){display:none!important}
+#main:has(#cardList.is-gallery) .art-note{display:none}
+@media(max-width:560px){
+ #main #cardList.is-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #main #cardList.is-gallery .listing-photo:not(:has(.mall-photo)) img{aspect-ratio:1}
+ #main #cardList.is-gallery .card-category{font-size:12px;white-space:normal}
+ #main #cardList.is-gallery .card-title a{font-size:16px}
+}
+@media(max-width:370px){#main #resultViews svg{display:none}#main .search-heading{padding:12px 9px}}
+@media(prefers-reduced-motion:no-preference){
+ .search-castle{animation:castle-arrival .65s ease-out}
+ @keyframes castle-arrival{from{transform:scale(1.06)}}
+ #nameMatches:not([hidden]){animation:match-in .14s ease-out}
+ @keyframes match-in{from{transform:translateY(-4px);opacity:.4}}
+}
+#main #cardList.is-gallery .listing-photo a:has(img){display:block;aspect-ratio:4/3;overflow:hidden}
+#main #cardList.is-gallery .listing-photo a img{height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover}
+#main #cardList.is-gallery .place-top{position:static!important}
+#main #cardList.is-gallery .place-card .fav-btn{position:absolute!important;inset:6px 6px auto auto!important;background:white!important}

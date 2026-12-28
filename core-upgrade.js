@@ -77,10 +77,18 @@
     }));
   }
 
+  // Match aliases in addition to literal queries, preserving other stores with similar names.
+  const synonyms = new Map(Object.entries({
+    "ミスド":"ミスタードーナツ","マック":"マクドナルド","マクド":"マクドナルド",
+    "スタバ":"スターバックス","セブン":"セブンイレブン","ファミマ":"ファミリーマート",
+    "ナカツエキ":"中津駅","ナカツジョウ":"中津城","ナカツシヤクショ":"中津市役所",
+    "ヤバケイ":"耶馬渓","アオノドウモン":"青ノ洞門",
+    "イオン三光":"イオンモール三光"
+  }));
   function matchesWords(facility, terms) {
     if (!terms.length) return true;
-    for (const {word, preset} of terms) {
-      if (preset ? !matchesPreset(facility, preset) : !facilityText(facility).includes(word)) return false;
+    for (const {word, preset, alias} of terms) {
+      if (preset ? !matchesPreset(facility, preset) : !(facilityText(facility).includes(word) || (alias && facilityText(facility).includes(alias)))) return false;
     }
     return true;
   }
@@ -254,7 +262,7 @@
 
     const preset = getPresetByKey(state.category);
     const terms = normalizeText(state.keyword.slice(0, 120)).split(/\s+/).filter(Boolean)
-      .map(word => ({ word, preset: wordPresets.get(word) }));
+      .map(word => ({ word, alias:synonyms.get(word), preset: wordPresets.get(word) }));
 
     const reviewedOnly = document.getElementById("reviewOnly")?.checked;
     const photosOnly = document.getElementById("pictures")?.getAttribute("aria-pressed") === "true";
@@ -278,11 +286,15 @@
       return true;
     });
     if (state.distances) return results.sort((a,b) => state.distances.get(a.id)-state.distances.get(b.id));
+    if (photosOnly && !terms.length) {
+      const direct = f => !!getFacilityImageUrl(f) || !!window.nakatsuPhoto?.(f);
+      return results.sort((a,b)=>Number(direct(b))-Number(direct(a)));
+    }
     if (terms.length) {
       const rank = f => {
         const name = normalizeText(f.name);
         return (name === terms.map(t=>t.word).join(" ") ? 100 : 0) +
-          terms.reduce((score,t)=>score+Number(name.includes(t.word))*5,0) + Number(!!f.reviewed);
+          terms.reduce((score,t)=>score+Number(name.includes(t.word) || !!(t.alias && name.includes(t.alias)))*5,0) + Number(!!f.reviewed);
       };
       const scores = new Map(results.map(f => [f, rank(f)]));
       results.sort((a,b) => scores.get(b)-scores.get(a));

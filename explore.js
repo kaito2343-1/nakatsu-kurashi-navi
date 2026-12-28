@@ -137,7 +137,7 @@
   el('resetBtn').addEventListener('click',()=>setPhotos(false),true);
   document.addEventListener('nakatsu:rendered',()=>refresh());
   document.addEventListener('nakatsu:app-ready',()=>{
-    photos.disabled=toggle.disabled=false;
+    photos.disabled=toggle.disabled=el('galleryView').disabled=false;
     refresh();
     const params = new URLSearchParams(location.search);
     if (params.get('map')==='1' && !params.has('place')) toggle.click();
@@ -195,10 +195,16 @@
       last = signature;
     });
   }
-  function apply(compact) {
+  const gallery = bar.querySelector('#galleryView');
+  const photos = document.getElementById('pictures');
+  const direct = document.getElementById('directPhoto');
+  let savedFilters;
+  function apply(compact,grid=false) {
+    list.classList.toggle('is-gallery',grid);
+    gallery.setAttribute('aria-pressed',String(grid));
     list.classList.toggle('is-compact',compact);
     bar.querySelector('#compactView').setAttribute('aria-pressed',String(compact));
-    bar.querySelector('#cardView').setAttribute('aria-pressed',String(!compact));
+    bar.querySelector('#cardView').setAttribute('aria-pressed',String(!compact && !grid));
   }
   let compact = false;
   try { compact = localStorage.getItem(key) === 'compact'; } catch {}
@@ -207,11 +213,46 @@
   bar.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    if (button === gallery) {
+      savedFilters = [photos.getAttribute('aria-pressed')==='true',direct.checked];
+      apply(false,true);
+      direct.checked = true;
+      if (!savedFilters[0]) photos.click(); else window.render();
+      reveal(true);
+      return;
+    }
     const next = button.id === 'compactView';
+    if (savedFilters) {
+      const [active,only] = savedFilters;
+      savedFilters = null;
+      direct.checked = only;
+      if (!active) photos.click(); else window.render();
+    }
     apply(next);
     try { localStorage.setItem(key,next ? 'compact' : 'card'); } catch {}
     reveal(true);
   });
+  document.addEventListener('nakatsu:rendered',()=>{
+    if (savedFilters && (photos.getAttribute('aria-pressed')!=='true' || !direct.checked)) {
+      savedFilters=null;
+      apply(false);
+    }
+  });
+  const hints = document.getElementById('nameMatches');
+  const input = document.getElementById('keywordInput');
+  const dismiss = () => { hints.hidden = true; };
+  document.addEventListener('click',e=>{if (!hints.contains(e.target) && e.target!==input) dismiss();});
+  hints.addEventListener('click',dismiss);
+  document.getElementById('searchForm').addEventListener('submit',dismiss);
+  document.addEventListener('keydown',e=>{
+    if (hints.hidden || (e.target!==input && !hints.contains(e.target))) return;
+    if (e.key==='Escape') {e.preventDefault();dismiss();input.focus();return;}
+    if (!['ArrowDown','ArrowUp'].includes(e.key) || e.isComposing) return;
+    e.preventDefault();
+    const items=[input,...hints.children];
+    items[(items.indexOf(e.target)+(e.key==='ArrowDown'?1:items.length-1))%items.length].focus();
+  });
+  document.addEventListener('keyup',e=>{if(e.key==='Tab' && e.target!==input && !hints.contains(e.target))dismiss()});
   new MutationObserver(() => reveal()).observe(list,{childList:true});
   reveal();
 })();

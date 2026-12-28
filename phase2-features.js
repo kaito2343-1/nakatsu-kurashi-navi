@@ -242,6 +242,19 @@
     const hasRetired = renderRetired(cardListEl);
     const all = getFilteredFacilities();
     const filtered = all.slice(0, limit);
+    const hints = document.getElementById("nameMatches");
+    if (hints) {
+      hints.replaceChildren();
+      hints.hidden = !(state.keyword && document.activeElement?.id === "keywordInput" && filtered.length);
+      if (!hints.hidden) for (const place of filtered.slice(0,3)) {
+        const a = document.createElement("a");
+        a.href = "shops.html?place="+encodeURIComponent(place.id);
+        a.dataset.place = place.id;
+        a.setAttribute("aria-haspopup","dialog");
+        a.textContent = place.name;
+        hints.append(a);
+      }
+    }
     if (resultCountEl) {
       const label = window.NAKATSU_CATEGORY_PRESETS.find(preset => preset.key === state.category).label;
       const suffix = all.length > filtered.length ? "（" + filtered.length + "件表示）" : "";
