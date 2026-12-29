@@ -1,0 +1,34 @@
+name: Dot store review
+on:
+  push:
+    branches: [dot-reviews]
+    paths: ['incoming/store-review-*.json', '.github/workflows/dot.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dot-store-review
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/dot-reviews'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify inbox and rebuild from main only
+        run: |
+          set -eu
+          git fetch --depth=1 origin refs/heads/dot-reviews
+          if ! test -f import_dot.py; then echo 'Receiver pending'; exit 0; fi
+          python3 import_dot.py FETCH_HEAD
+          git add -- dot-results
+          if test -f data/dot-approved.js; then git add -- data/dot-approved.js; fi
+          git add -u
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Apply validated dot reviews and record decisions"
+          git push origin HEAD:main

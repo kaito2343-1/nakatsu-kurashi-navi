@@ -8921,6 +8921,14 @@ sourceMemo: "2026年7月時点の追加候補。営業時間・住所・定休�
 })();
 
 ;
+// data/dot-approved.js
+// Only generated field changes. A newer catalog correction takes precedence.
+function applyDot([id,key,before,value,source,checked]) {
+  const row=facilities.find(r=>r.id===id);
+  if(row && (row[key]??null)===before && row.officialUrl===source) row[key]=value;
+}
+
+;
 // data/opening-rules.js
 // 日本時間で表示する。祝日・休日は内閣府の公表分のみ。
 // https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html
