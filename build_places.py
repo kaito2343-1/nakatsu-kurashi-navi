@@ -69,6 +69,8 @@ def generate(root, rows):
             s=f['special']
             facts += f'<dt>年末年始</dt><dd>2026年末〜2027年始　{e(s["summary"])} <a href="{e(s["source"])}">公式発表</a>（{s["checked"]}確認）</dd>'
         info = '公式サイト・店舗検索' if f.get('directoryLink') else '公式情報を見る'
+        if f.get('hoursSource'):
+            facts += f'<dt>営業時間の出典</dt><dd><a href="{e(f["hoursSource"])}">公式案内</a>（{e(f["hoursChecked"])}確認）</dd>'
         official = f['officialUrl']
         assert official.startswith(('https://','http://'))
         maps = 'https://www.google.com/maps/search/?api=1&amp;query='+quote(f['name']+' '+addr)

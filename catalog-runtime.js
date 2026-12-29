@@ -384,6 +384,11 @@ function getFacilityImageUrl(facility) {
             (weekday === 2 && holiday(new Date(day.getTime()-86400000)))) return closed();
         return during(630,place.id === 26001 ? 1140 : 1170);
       }
+      case "raffine": {
+        if (winter || (!weekend && isHoliday === undefined)) return unknown;
+        const end = weekend || isHoliday ? 1200 : 1170;
+        return between(end - 30, end) ? final : during(600, end);
+      }
       case "last30": {
         const [from, to] = place.hours.split("〜").map(s => {
           const [h, m] = s.split(":").map(Number);

@@ -168,7 +168,8 @@
       .map(([key,url]) => '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+labels[key]+'</a>');
     const special = !f.ownerHours && f.special && nowJst >= f.special.checked &&
       nowJst <= Object.keys(f.special.days).sort().pop() && /^https:\/\//.test(f.special.source);
-    const evidence = (special ? '<p><strong>年末年始のご案内</strong> '+esc(f.special.summary)+
+    const evidence = (!f.ownerHours && /^https:\/\//.test(f.hoursSource) ? '<p>営業時間　<a href="'+esc(f.hoursSource)+'">公式案内</a>（'+esc(f.hoursChecked)+'確認）</p>' : '') +
+      (special ? '<p><strong>年末年始のご案内</strong> '+esc(f.special.summary)+
       ' <a target="_blank" rel="noopener noreferrer" href="'+esc(f.special.source)+'">公式案内 ↗</a>（'+esc(f.special.checked)+'確認）</p>' : '') +
       (winter ? '<p><strong>2026年末〜2027年始</strong> '+esc(f.winter2026)+'</p>' : '') +
       (fieldLinks.length ? '<p>'+esc(f.fieldReview.date)+' 照合元　'+fieldLinks.join(' ・ ')+'</p>' : '') +
