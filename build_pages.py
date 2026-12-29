@@ -59,6 +59,11 @@ def render(dest, origin, preview):
         assert path.startswith(origin+'/') and not relative.endswith('.html')
         assert (dest/(relative+'index.html' if not relative or relative.endswith('/') else relative+'.html')).is_file(),relative
 
+    from instagram_feed import generate
+    generate(dest,origin)
+    with (dest/"_headers").open("a") as headers:
+        headers.write("/data/*\n  Cache-Control: no-cache, must-revalidate\n  X-Robots-Tag: noindex\n")
+
 if __name__=='__main__':
     project=os.environ.get('CF_PAGES_PROJECT','nakatsu-navi')
     if not re.fullmatch('[a-z0-9-]+',project):
