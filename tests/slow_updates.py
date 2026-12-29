@@ -24,10 +24,14 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     expect(p.locator('#dynamicFacilitiesStatus')).to_have_attribute("data-loading","")
     p.locator('#keywordInput').fill('から揚げ')
     expect(p.locator('#cardList')).to_contain_text('ぶんごや')
+    result_ids=p.locator('.place-card').evaluate_all("cards=>cards.map(c=>c.dataset.id)")
+    assert len(result_ids)==12
     p.clock.fast_forward(7500)
     expect(p.locator('#dynamicFacilitiesStatus')).to_have_attribute("data-loading","")
     p.clock.fast_forward(5000)
     expect(p.locator('#dynamicFacilitiesStatus')).to_be_hidden()
-    expect(p.locator('#resultCount')).to_have_attribute('data-size','9')
+    expect(p.locator('#resultCount')).to_have_attribute('data-size',str(len(result_ids)))
+    assert p.locator('.place-card').evaluate_all("cards=>cards.map(c=>c.dataset.id)")==result_ids
+    expect(p.locator('#keywordInput')).to_have_value('から揚げ')
     print('12 second delayed responses, immediate search and query retention OK')
     b.close()

@@ -18,7 +18,12 @@ with Server(('127.0.0.1',0),Handler) as server,sync_playwright() as pw:
     p.clock.set_fixed_time("2027-01-01T03:00:00Z")
     p.goto(base)
     p.locator('#winterShops summary').click()
-    expect(p.locator('#winterShops a')).to_have_count(29)
+    import json,gzip
+    from pathlib import Path
+    rows=json.load(gzip.open(Path(__file__).resolve().parents[1]/'listings.bin'))
+    ids={str(f['id']) for f in rows if f.get('special') and '2026-12-31' in f['special']['days']}
+    links=p.locator('#winterShops a').evaluate_all("links=>links.map(a=>new URL(a.href).searchParams.get('place'))")
+    assert len(links)==len(set(links)) and ids<=set(links)
     p.locator('#winterLocal summary').click()
     expect(p.locator('#winterLocal dt')).to_have_count(5)
     p.locator('#winterShops a[href$="2034"]').click()

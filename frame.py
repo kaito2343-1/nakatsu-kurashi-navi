@@ -7,6 +7,7 @@ PATHS = {
  'search':'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
  'fav':'m12 3 2.85 5.9 6.6.9-4.8 4.6 1.18 6.5L12 17.8l-5.83 3.1 1.18-6.5-4.8-4.6 6.6-.9Z',
  'events':'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+ 'life':'M4 7h16v14H4ZM9 8V6a3 3 0 0 1 6 0v2M9 14h6m-3-3v6',
  'menu':'M3 6h18M3 12h18M3 18h18',
  'clock':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
  'food':'M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-5 2-5 11h5',
@@ -22,8 +23,8 @@ logo = """<svg viewBox="0 0 50 44" width="46" height="40" aria-hidden="true">
 <path d="M4 28h37l-7-6H11ZM8 20h29l-8-6H16ZM13 12h19l-9.5-8Z" fill="#123d47"/>
 <path d="M16 14v6m13-6v6M11 21v9m23-9v9M19 22v6m7-6v6" stroke="#123d47" stroke-width="2"/>
 <path d="M2 34q6-4 12 0t12 0t12 0t10 0M8 40q4-3 9 0t10 0t10 0" fill="none" stroke="#00877c" stroke-width="2.6"/></svg>"""
-pages = ['index','shops','favorites','tourism','rankings','business','articles']
-links = [('index','ホーム'),('shops','お店・施設'),('index#events','イベント'),('articles','特集'),('tourism','観光'),('business','掲載・修正')]
+pages = ['articles', 'business', 'cafe', 'changes', 'day', 'family', 'favorites', 'index', 'karaage', 'market', 'nakadono', 'rankings', 'shops', 'station', 'tourism', 'yabakei']
+links = [('index','ホーム'),('shops','お店・施設'),('index#events','イベント'),('index#localDesk','暮らし'),('articles','特集'),('tourism','観光')]
 def frame(page):
     def anchor(key,label,extra=''):
         name,_,fragment=key.partition('#')
@@ -31,9 +32,12 @@ def frame(page):
         current=' aria-current="page"' if key==page else ''
         return f'<a href="{href}"{current}{extra}>{label}</a>'
     nav=''.join(anchor(k,t) for k,t in links)
-    more=''.join(anchor(k,t) for k,t in [('index#areas','エリアから探す'),('rankings','掲載件数ランキング'),('index#life','暮らしと子育て'),('shop-dashboard','店舗管理')])
+    more=''.join(anchor(k,t) for k,t in [('business','掲載・修正'),('index#areas','エリアから探す'),('index#cityUpdates','中津市の新着'),('changes','開店・閉店'),('rankings','ジャンルから探す'),('index#life','暮らしと子育て'),('shop-dashboard','店舗管理')])
     bottom=''.join(anchor(k,icon(i)+'<span>'+t+'</span>',f' data-nav="{i}"') for k,i,t in
-        [('index','home','ホーム'),('shops','search','探す'),('index#events','events','イベント'),('favorites','fav','お気に入り')])
+        [('index','home','ホーム'),('shops','search','探す'),('index#events','events','イベント'),('index#localDesk','life','暮らし'),('favorites','fav','お気に入り')])
+    if page=='index':
+        nav=nav.replace('index.html#','#')
+        bottom=bottom.replace('index.html#','#')
     if page=='shops': bottom=bottom.replace('href="shops.html"','href="#keywordInput"')
     return f"""<!-- frame -->
 <header class="mast"><div class="mast-inner">

@@ -125,8 +125,7 @@
 
 /* 風景と検索をひとまとまりに。スマホでは左右いっぱいに写真を使う。 */
 body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important}
-.front,.bulletin{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(344px,1fr);gap:30px;margin-top:24px}
-.discover,.brief{display:flex;flex-direction:column}
+.bulletin{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(344px,1fr);gap:30px;margin-top:24px}
 .stories{position:relative;flex:1;min-height:318px}
 .cover{position:absolute;inset:0;isolation:isolate;display:flex;align-items:center;overflow:hidden;border-radius:23px;background:#143549}
 .cover picture,.cover img,.cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 36%;z-index:-2}
@@ -135,14 +134,11 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
 .cover>div{padding:24px 6% 44px;color:white;text-shadow:0 2px 5px #031d2b8f}
 .cover span{display:flex;align-items:center;gap:8px;letter-spacing:.13em;font-size:15px;font-weight:700}
 .cover span:before{content:"";height:2px;width:28px;background:#ffca71}
-.journal .cover h1{font:700 clamp(31px,3.2vw,45px)/1.4 var(--mincho);letter-spacing:.04em;margin:9px 0 18px}
 .cover b{display:inline-block;color:#fff4d2;font-size:16px;letter-spacing:.035em;border-bottom:1px solid #ffcc6f;padding-bottom:3px}
 .journal .cover:hover{text-decoration:none}
 .stories .rights{bottom:37px;right:14px}
 .stories .rights[open]{bottom:38px;max-height:80%}
-.story-switch:not([hidden]){right:16px;top:15px;background:#092b3cce;border:1px solid #ffffff80}
 .story-switch button{padding-bottom:3px}
-.find{position:relative;z-index:2;margin:-30px 22px 0;background:white;border:1px solid #123b4512;box-shadow:0 7px 26px #123b4510;border-radius:19px;padding:12px 14px 15px}
 .j-search{display:flex;align-items:center;background:#f1f6f5;border:1px solid #c0d6d2;border-radius:12px;padding:3px;gap:5px}
 .j-search svg{color:#3a6563;margin-left:8px;width:22px;flex:none}
 .j-search input{background:transparent;border:none;flex:1;font-size:16px;padding:9px 4px;color:var(--deep)}
@@ -155,7 +151,6 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
 .j-nav a:nth-child(4) svg{background:#fff1c9;color:#8d5316}
 .j-nav a:nth-child(5) svg{background:#ffe8e9;color:#ad4050}
 .j-nav a:nth-child(6) svg{background:#e5f2fb;color:#1d608a}
-.brief{justify-content:space-between;gap:15px}
 .journal .j-title h2{font-family:var(--mincho);font-weight:800;letter-spacing:.03em;display:flex;align-items:center;gap:11px}
 .j-title h2:before{content:"";width:13px;height:13px;border-radius:60% 60% 0;background:var(--accent);transform:rotate(45deg);flex:none}
 .journal .sections{display:flex;justify-content:space-between;background:#173c49;color:white;border-radius:13px;padding:5px 0;align-items:stretch}
@@ -197,8 +192,7 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
 .plan-picker select,.plan-picker button{display:block;width:100%;font:inherit;color:inherit;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;margin:10px 0 0;background:white}
 .plan-picker button:first-of-type{background:var(--sea);color:white;font-weight:bold;margin-top:20px}
 @media(max-width:960px){
- .front,.bulletin{grid-template-columns:minmax(0,1.23fr) minmax(310px,1fr);gap:20px}
- .find{margin-inline:10px;padding-inline:8px}
+ .bulletin{grid-template-columns:minmax(0,1.23fr) minmax(310px,1fr);gap:20px}
  .j-nav a svg{width:23px;height:23px;padding:8px}
  .j-nav a{font-size:13px}
  .j-search button{padding:0 17px}
@@ -211,17 +205,13 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
 }
 @media(max-width:760px){
  .journal{padding:0 16px}
- .front,.bulletin{grid-template-columns:1fr}
- .front{margin-top:0;gap:16px}
+ .bulletin{grid-template-columns:1fr}
  .stories{min-height:clamp(243px,61vw,324px);margin-inline:-16px;flex:auto}
  .cover{border-radius:0}
  .cover>div{padding:24px 22px 48px}
  .cover span,.cover b{font-size:14px}
- .journal .cover h1{font-size:clamp(24px,6.8vw,32px);margin:7px 0 12px}
- .find{margin:-29px -4px 0;padding:9px 9px 13px}
  .j-nav a svg{width:23px;height:23px;padding:9px}
  .j-search input{padding-left:1px}
- .brief{gap:12px}
  .daily a{min-height:53px;gap:4px;font-size:14px;line-height:1.4;border:0;background:transparent}
  .daily svg{height:22px}
  .sections a{font-size:14px}
@@ -238,7 +228,6 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
 }
 @media(max-width:370px){
  .journal{padding:0 12px}.stories{margin-inline:-12px}
- .find{padding-inline:6px}
  .j-nav a{font-size:12px}.j-nav a svg{padding:8px}
  .j-search button{padding:0 13px}.j-search svg{margin-left:4px}
  .j-search input::placeholder{font-size:14px}
@@ -273,7 +262,6 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
  .stories{min-height:clamp(243px,61vw,324px)}
  .stories .cover>div{padding:16px 18px 62px}
  .stories .story-switch:not([hidden]){bottom:37px;right:12px}
- .stories .cover h1{margin:9px 0 13px}
  .stories .cover span{font-size:12px}
  .stories .cover b{font-size:13px}
 }

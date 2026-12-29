@@ -26,6 +26,17 @@ def render(dest, origin, preview):
         text=re.sub(re.escape(origin)+r'/([A-Za-z0-9/_-]+)\.html',lambda m:origin+'/'+m[1].removesuffix('index') if m[1] in ('index','places/index') else origin+'/'+m[1],text)
         text=re.sub(r'href="((?:\.\./)?(?:places/)?)([a-z0-9-]+)\.html(?=["?#])',lambda m:'href="'+(m[1] or './') if m[2]=='index' else 'href="'+m[1]+m[2],text)
         p.write_text(text)
+    # Both entry points and their styles are root-level, so URL bases are
+    # identical. Avoid a separate render-blocking round trip per stylesheet.
+    def inline_style(match):
+        css=(dest/match[1]).read_text()
+        if '</style' in css.lower() or '@import' in css:
+            raise ValueError('Expected a standalone local stylesheet')
+        return '<style data-source="'+match[1]+'">'+css+'</style>'
+    for name in ('index.html','shops.html'):
+        entry=dest/name
+        entry.write_text(re.sub(r'<link rel="stylesheet" href="([a-z-]+\.css)\?v=\d+">',
+                                inline_style, entry.read_text()))
     p=dest/'manifest.webmanifest'
     manifest=json.loads(p.read_text())
     manifest['start_url']='/?source=pwa'

@@ -86,7 +86,7 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as w:
     expect(el('#cardList .place-preview').first).to_contain_text('出発地')
     assert p.evaluate("""()=>{
       const r=getFilteredFacilities(), d=r.map(f=>state.distances.get(f.id));
-      return gpsCalls===0 && state.originId===22 && r.length===233 && !r.some(f=>f.id===22) &&
+      return gpsCalls===0 && state.originId===22 && r.length===facilities.filter(f=>f.point && f.id!==22).length && !r.some(f=>f.id===22) &&
         d.every((v,i)=>Number.isFinite(v) && (!i||v>=d[i-1]));
     }""")
     el('#rangeKm').select_option('0.5')

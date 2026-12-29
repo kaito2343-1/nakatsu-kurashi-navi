@@ -22,9 +22,9 @@
     { key: "薬局", icon: "💊", group: /薬局|ドラッグストア/ },
     { key: "駐車場", icon: "🅿️", group: /駐車場|パーキング/ },
     { key: "スーパー", label: "スーパー・コンビニ", icon: "🛒", group: /スーパー|コンビニ|ショッピング/, tags: ["スーパー", "コンビニ", "ショッピングモール"] },
-    { key: "買い物", label: "服・雑貨・買い物", icon: "🛍️", group: /ファッション|雑貨|買い物|ペット用品/ },
+    { key: "買い物", label: "服・雑貨・買い物", icon: "🛍️", group: /100円ショップ|ファッション|雑貨|買い物|ペット用品/ },
     { key: "観光", icon: "🏯", group: /観光|釣り場|公園|歴史|名所|温泉/, tags: ["観光", "歴史", "公園", "温泉", "名所", "絶景"] },
-    { key: "生活", icon: "🏠", group: /生活|市役所|手続き|銀行|ATM|郵便|コインランドリー|相談|福祉|子育て|図書館|ホテル|美容|車・|修理|ガソリン/, tags: ["公共施設", "図書館", "交通"] }
+    { key: "生活", icon: "🏠", group: /リラクゼーション|生活|市役所|手続き|銀行|ATM|郵便|コインランドリー|相談|福祉|子育て|図書館|ホテル|美容|車・|修理|ガソリン/, tags: ["公共施設", "図書館", "交通"] }
   ];
   CATEGORY_PRESETS.forEach(function (preset) {
     if (!preset.label) preset.label = preset.key;
@@ -53,17 +53,27 @@
     const cached = searchIndex.get(facility);
     if (cached !== undefined) return cached;
     const source = [
-      facility.name, facility.category, facility.description, facility.address,
-      facility.memo, (facility.tags || []).join(" "), (facility.aliases || []).join(" ")
+      facility.name, displayCategory(facility), facility.description, facility.address,
+      currentMemo(facility), (facility.tags || []).join(" "), (facility.aliases || []).join(" ")
     ].join(" ");
     const text = normalizeText(source);
     searchIndex.set(facility, text);
     return text;
   }
 
+  function currentMemo(f) {
+    // A single legacy cutoff conflicts with the newer weekday / weekend schedule.
+    return f.calendar?.rule === "raffine" && f.hoursChecked && f.memo === "最終受付は19:30。" ? "" : f.memo;
+  }
+  // Prefer the specific service tag in the UI. Keep analytics and exports intact.
+  function displayCategory(facility) {
+    if (facility.category === "スーパー・コンビニ" && facility.tags?.includes("100円ショップ")) return "100円ショップ";
+    if (facility.tags?.includes("リラクゼーション")) return "リラクゼーション";
+    return facility.category || "その他";
+  }
   function matchesPreset(facility, preset) {
     if (!preset || preset.key === "all") return true;
-    return preset.group.test(facility.category || "") ||
+    return preset.group.test(displayCategory(facility)) ||
       Boolean(preset.tags && preset.tags.some(tag => (facility.tags || []).includes(tag)));
   }
 
@@ -204,7 +214,7 @@
       hours: status.hours || known(f.hours), closed: status.hours ? "" : known(f.closed), photo: getFacilityImageUrl(f),
       verified: isFacilityVerified(f), url: detailUrl(f) };
   }
-  window.nakatsuPlace = { icon, info: placeInfo, escape: safeText, url: detailUrl, photoForCard };
+  window.nakatsuPlace = { icon, displayCategory, currentMemo, info: placeInfo, escape: safeText, url: detailUrl, photoForCard };
 
   // 中津の曜日・時刻を使う。曖昧な記載や曜日ごとに異なる時間は推測しない。
   window.getOpenStatus = function (facility, at = Date.now()) {
@@ -257,11 +267,12 @@
       : { state: "closed", label: "営業時間外（目安）" };
   };
 
-  window.getFilteredFacilities = function () {
+  window.getFilteredFacilities = () => findFacilities(state.keyword);
+  function findFacilities(keyword) {
     if (typeof facilities === "undefined" || !Array.isArray(facilities)) return [];
 
     const preset = getPresetByKey(state.category);
-    const terms = normalizeText(state.keyword.slice(0, 120)).split(/\s+/).filter(Boolean)
+    const terms = normalizeText(keyword.slice(0, 120)).split(/\s+/).filter(Boolean)
       .map(word => ({ word, alias:synonyms.get(word), preset: wordPresets.get(word) }));
 
     const reviewedOnly = document.getElementById("reviewOnly")?.checked;
@@ -302,6 +313,58 @@
     return results;
   };
 
+  // Reuse the directory index, aliases and sorting. No request or storage per keystroke.
+  function wireHomeSearch(input, menu) {
+    const hide = () => { menu.hidden = true; };
+    const show = () => {
+      if (document.activeElement !== input) return;
+      const value = input.value.trim();
+      if (!value) return hide();
+      const places = findFacilities(value).slice(0, 4);
+      menu.replaceChildren();
+      for (const f of places) {
+        const a = document.createElement("a");
+        a.href = "shops.html?place=" + encodeURIComponent(f.id);
+        a.dataset.place = f.id;
+        a.setAttribute("aria-haspopup", "dialog");
+        a.textContent = f.name;
+        const address = document.createElement("small");
+        address.textContent = (f.address || "").replace(/^大分県中津市/, "");
+        if (address.textContent) a.append(address);
+        menu.append(a);
+      }
+      menu.hidden = !places.length;
+    };
+    input.addEventListener("input", e => { if (!e.isComposing) show(); });
+    input.addEventListener("compositionend", show);
+    input.addEventListener("focus", show);
+    document.addEventListener("nakatsu:app-ready", show, {once:true});
+    document.addEventListener("nakatsu:facilities-updated", show);
+    input.form.addEventListener("submit", hide);
+    input.form.addEventListener("keydown", e => {
+      if (e.isComposing || menu.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        input.focus();
+        hide();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const items = [input, ...menu.children];
+        const index = (items.indexOf(e.target) + (e.key === "ArrowUp" ? -1 : 1) + items.length) % items.length;
+        items[index].focus();
+      }
+    });
+    const closeOutside = e => { if (!input.form.contains(e.target)) hide(); };
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("click", closeOutside);
+    menu.addEventListener("click", hide);
+    window.addEventListener("pageshow", hide);
+    show();
+  }
+  const home = document.getElementById("homeKeyword");
+  const matches = document.getElementById("homeMatches");
+  if (home && matches) wireHomeSearch(home, matches);
+
   document.addEventListener("error", event => {
     if (event.target.matches?.(".listing-photo img")) event.target.closest("figure").hidden = true;
   }, true);
@@ -315,6 +378,26 @@
     const building = mall && facilities.find(item => item.id === mall);
     const photo = building && window.nakatsuPhoto?.(building);
     return photo ? {...photo, building:building.name} : null;
+  }
+  const symbols = {
+    food:"M5 3v6q3 3 6 0V3M8 3v18M19 21V3q-5 2-5 11h5",
+    coffee:"M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Zm14 2h2a3 3 0 0 1 0 6h-2M7 2v2m5-2v2M3 22h16",
+    medicine:"M4 14 14 4a4.25 4.25 0 0 1 6 6L10 20a4.25 4.25 0 0 1-6-6Zm5-5 6 6",
+    health:"M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z",
+    school:"m2 8 10-5 10 5-10 5ZM5 10v7q7 6 14 0v-7m3-2v8",
+    hall:"M2 8 12 2l10 6H2Zm3 3v7m5-7v7m4-7v7m5-7v7M2 21h20",
+    inn:"M3 4v17m18-10v10M3 16h18v-5H11v5M8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z",
+    car:"M3 17v-6l3-6h12l3 6v6Zm0-6h18M6 14h1m10 0h1M6 17v3m12-3v3",
+    parking:"M5 2h14q3 0 3 3v14q0 3-3 3H5q-3 0-3-3V5q0-3 3-3ZM9 18V6h4a4 4 0 0 1 0 8H9",
+    valley:"M2 20 10 5l5 9 3-5 5 11ZM7 11l3 2 3-2M17 4h1",
+    market:"m4 7-1 14h18L20 7ZM9 9V6a3 3 0 0 1 6 0v3",
+    bar:"M4 6h12v15H4Zm12 3h4v8h-4M8 10v7m4-7v7M7 3q5-3 9 0",
+    street:"M4 10v11h16V10M2 8l2-5h16l2 5q-2 6-7 1-3 5-6 0-5 5-7-1ZM9 21v-7h6v7"
+  };
+  function symbol(key) {
+    if (/^(chicken|bento|sushi|grill|meal|burger|ramen)$/.test(key)) key="food";
+    if (/^(branch|paper|castle)$/.test(key)) key="hall";
+    return '<svg aria-hidden="true" class="type-symbol" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+(symbols[key]||symbols.street)+'"/></svg>';
   }
   window.createCardHtml = function (f) {
     const info = placeInfo(f);
@@ -355,8 +438,7 @@
       [/定食|ランチ|肉料理|安いご飯|レストラン/,"meal"],
       [/公園|渓谷|温泉|観光|道の駅|耶馬/,"valley"],
       [/相談|電話|ダイヤル/,"notice"]
-    ].find(([re])=>re.test(f.name+" "+f.category))?.[1] || "street");
-    const local = /^(chicken|bento|sushi|grill|bar|meal|burger|barber|wash|car|gas|medicine|inn|parking|street|river)$/.test(art);
+    ].find(([re])=>re.test(f.name+" "+displayCategory(f)))?.[1] || "street");
     const figure = src ? '<figure class="listing-photo"><a ' + link + '><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="' +
       safeText(src) + '" alt="' + (credit?.building ? safeText(credit.building)+'の外観' : credit ? safeText(credit.title) : name) + '"></a>' +
       (credit?.building ? '<span class="mall-photo">入居施設　'+safeText(credit.building)+'</span>' : '') +
@@ -368,13 +450,13 @@
     const stateText = status.label || (info.phoneOnly ? "電話相談" : "時間は要確認");
     return '<article class="card place-card" data-art="' + (art || "photo") + '" id="facility-' + safeText(f.id) + '" data-id="' + safeText(f.id) + '">' +
       figure + '<div class="place-top"><div class="place-heading">' +
-        '<div class="place-labels"><span class="card-category">' + safeText(f.category || "その他") + '</span>' +
+        '<div class="place-labels"><span class="card-category">' + safeText(displayCategory(f)) + '</span>' +
         '<span class="place-state is-' + status.state + '">' + safeText(stateText) + '</span></div>' +
         '<h3 class="card-title"><a ' + link + '>' + name + '</a></h3></div>' +
         '<button class="fav-btn" type="button" data-id="' + safeText(f.id) + '" aria-label="' + name +
           'をお気に入りに追加・解除" aria-pressed="' + favorite + '">' + icon("star") + '</button></div>' +
       (info.liveText ? '<strong class="place-live">' + safeText(info.liveText) + '</strong>' : "") +
-      (art ? '<div class="postcard-row"><div class="art-stamp"><i aria-hidden="true" class="postcard '+(local?"local ":"")+'art-'+art+'"></i><small>イラスト</small></div>' : '') +
+      (art ? '<div class="postcard-row"><div class="art-stamp">'+symbol(art)+'<small class="visually-hidden">イラスト</small></div>' : '') +
       (preview ? '<dl class="place-preview">' + preview + '</dl>' :
         '<p class="card-desc">' + safeText(f.description || "詳しい情報は確認中です。") + '</p>') +
       (art ? '</div>' : '') +
@@ -407,12 +489,12 @@
     const pictures = {"飲食店":"meal","居酒屋":"bar","ラーメン":"ramen","カフェ":"coffee","公園":"valley","教育":"school","病院":"health","薬局":"medicine","駐車場":"parking","スーパー":"market","買い物":"street","観光":"castle","生活":"branch"};
     navCounts.forEach(function (preset) {
       const art = pictures[preset.key];
-      const local = ["meal","bar","medicine","parking","street"].includes(art);
+
 
       const active = state.category === preset.key ? "active" : "";
 
       html += '<button class="cat-btn ' + active + '" aria-pressed="' + Boolean(active) + '" type="button" data-category="' + safeText(preset.key) + '">' +
-        (art && document.getElementById("showMap") ? '<i aria-hidden="true" class="postcard '+(local?'local ':'')+'art-'+art+'"></i>' : '') +
+        (art && document.getElementById("showMap") ? symbol(art) : '') +
         safeText(preset.label) +
 
       '</button>';

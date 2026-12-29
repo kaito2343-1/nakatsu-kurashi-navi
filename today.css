@@ -11,53 +11,12 @@
 .t-stores strong{display:block;font-size:18px;margin:8px 0}
 #storeWire a{display:block;padding:12px 0;border-bottom:1px solid #dee9e8}
 #winterInfo:not([hidden]),#tPay:not([hidden]){display:block;line-height:1.65;padding:12px 0;color:#075e55;font-weight:700}
-#today.night .t-sky{background:linear-gradient(110deg,#153b52,#285878);color:white}
-.night .t-sky svg circle{fill:#fff5cd}
-.night .t-sky svg path:last-child{stroke:#fff}
-@media(prefers-reduced-motion:no-preference){
- .t-sky svg path:last-child{animation:townBirds 2.4s ease-out both}
- @keyframes townBirds{from{opacity:.1;transform:translate(-24px,9px)}to{opacity:1;transform:none}}
-}
-
-#today{overflow:hidden;border:1px solid #cde2db;border-radius:18px;flex:1;display:flex;flex-direction:column;background:white}
-.t-sky{position:relative;isolation:isolate;background:linear-gradient(120deg,#dbf2ef,#fff4d9);padding:14px 18px 11px;color:#133f4a;display:flex;align-content:center;align-items:center;flex-wrap:wrap;gap:5px 14px;flex:1}
-.t-sky svg{position:absolute;right:0;bottom:0;z-index:-1;width:50%;height:110px;mask-image:linear-gradient(90deg,transparent,#000 53%)}
-.t-sky .today-head,.observation{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
-.today-head{width:100%}
-#today h2{font:800 21px/1.45 var(--mincho)}
-#today time,.t-sky small,.t-rain{font-size:13px;line-height:1.4}
-#tTemp{font:750 24px/1.45 system-ui}
-#tForecast{font-weight:650;font-size:14px;width:74%;line-height:1.5}
-.t-rain{display:flex;align-items:center;justify-content:space-between;color:#185451;background:#f3faf7;gap:8px;padding:3px 18px}
-.t-rain a{white-space:nowrap;text-decoration:underline;padding:6px 0}
-.live-counts{display:grid;grid-template-columns:repeat(3,1fr);padding:13px 0}
-.live-counts a{display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:14px;font-weight:600;color:var(--deep);line-height:1.5;gap:3px}
-.live-counts a+a{border-left:1px solid var(--line)}
-.live-counts strong{font-size:22px;line-height:1.35;color:var(--sea);font-variant-numeric:tabular-nums}
-.live-counts a:first-child strong{color:#af451f}
 .t-stores{grid-template-columns:repeat(3,1fr)}
 .t-stores a{background:white}
 #localDesk .t-links{grid-template-columns:repeat(2,1fr);gap:7px}
 .t-links a{padding:10px;background:#fff;font-size:14px}
 #localDesk>a:not([hidden],#tPlan,#tAlert){display:block;padding:11px 0;font-size:14px;border-bottom:1px solid #ceded9;font-weight:600;line-height:1.6}
-@media(max-width:960px){
- .live-counts a{font-size:13px}
- .t-sky{padding:12px 13px;gap:4px 9px}
- #today h2{font-size:18px}
-}
-@media(max-width:760px){
- .t-stores{grid-template-columns:1fr}
- .t-sky{display:grid;grid-template-columns:1fr auto;gap:3px 7px;padding:11px 14px}
- .t-sky svg{height:78px;width:40%}
- .today-head{grid-column:1/3}
- #today time,.t-sky small{font-size:13px}
- #tTemp{font-size:20px}
- #tForecast{font-size:13px;font-weight:500;grid-column:1/-1}
- .t-rain{padding:0 14px}
- .live-counts{padding:10px 0}
- .live-counts strong{font-size:19px}
-}
-
+@media(max-width:760px){.t-stores{grid-template-columns:1fr}}
 #localDesk details{border-bottom:1px solid #ceded9}
 #localDesk summary{cursor:pointer;font-weight:700;padding:14px 0;color:#115c52}
 #localDesk details a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:6px 10px;background:white;border-bottom:1px solid #e3ebe6}

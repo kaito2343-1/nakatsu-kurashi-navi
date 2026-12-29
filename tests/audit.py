@@ -34,7 +34,11 @@ for f in rows:
         assert f.get('sourceMemo') and f['officialUrl'].startswith('https://') and re.fullmatch(r'20\d\d/\d\d/\d\d',f['updatedAt'])
     point=f.get('point',{})
     if point:
-        assert point['source'] in [f['officialUrl'],f.get('fieldReview',{}).get('sources',{}).get('point')] and point['source'].startswith('https://') and 33.35<point['lat']<33.66 and 130.98<point['lng']<131.28
+        review=f.get('fieldReview')
+        other=review.get('sources',{}).get('point') if isinstance(review,dict) else None
+        if review is True and f.get('special'):
+            other=f['special'].get('source')
+        assert point['source'] in [f['officialUrl'],other] and point['source'].startswith('https://') and 33.35<point['lat']<33.66 and 130.98<point['lng']<131.28
     pic=photos.get(str(f['id']),{})
     if pic:assert pic['name']==f['name'] and (root/pic['src']).is_file() and pic['source'] and pic['license']
     if writer:
@@ -53,7 +57,7 @@ class Scan(HTMLParser):
             if a.get(k):self.refs.append(a[k])
 pages={}
 for file in root.rglob('*.html'):
-    if 'disabled' in file.parts:continue
+    if 'disabled' in file.parts or 'dist' in file.parts:continue
     scan=Scan()
     scan.feed(file.read_text())
     pages[file]=scan

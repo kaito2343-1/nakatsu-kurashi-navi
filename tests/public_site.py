@@ -151,8 +151,9 @@ def verify(browser, origin):
     assert all(query.get("is_published") == ["eq.true"] for table, method, query in requests if table == "facilities")
     print("Offline, partial failure, retry, unpublished and duplicate records, empty responses")
     go("rankings.html")
-    ranks = find("#categoryRanking strong").evaluate_all("els=>els.map(el=>parseInt(el.innerText))")
-    assert len(ranks) == len(cats) - 1 and ranks == sorted(ranks, reverse=True)
+    topics = find("#categoryRanking a").evaluate_all("els=>els.map(el=>el.getAttribute('href'))")
+    assert topics == [url for url,n in cats[1:] if n]
+    assert '件' not in find('#categoryRanking').inner_text()
     go("tourism.html")
     links = find('main a[href^="shops.html"]').evaluate_all('els=>els.map(e=>e.getAttribute("href"))')
     assert len(links) >= 6
@@ -167,7 +168,7 @@ def verify(browser, origin):
         for path in ["index.html", "shops.html", "business.html", "favorites.html", "rankings.html", "tourism.html"]:
             go(path)
             assert page.evaluate("document.body.scrollWidth <= innerWidth"), (path, width)
-            assert find("#bottomNav a").count() == 4
+            assert find("#bottomNav a").evaluate_all("as=>as.map(a=>a.dataset.nav)") == ["home","search","events","life","fav"]
     print("Widths 320, 390, 768, 1280 OK")
     go("shops.html?category=病院")
     find('[data-quick-search="中津駅 居酒屋"]').click()

@@ -67,23 +67,27 @@
   motion.addEventListener?.('change',()=>observer.disconnect(),{once:true});
 })();
 
-// イベントを読んでいるときも下部ナビの現在位置を示す。
+// 同じページにあるイベント・暮らしも表示位置に合わせて案内する。
 (() => {
-  const events=document.getElementById('events');
   const tabs=document.getElementById('bottomNav');
-  if(!events || !tabs || !window.IntersectionObserver)return;
-  const home=tabs.querySelector('[data-nav="home"]'),agenda=tabs.querySelector('[data-nav="events"]');
-  if(!home || !agenda)return;
-  let watching;
-  function observe(){
-    watching?.disconnect();
-    const h=window.innerHeight;
-    watching=new IntersectionObserver(([entry])=>{
-      (entry.isIntersecting ? home : agenda).removeAttribute('aria-current');
-      (entry.isIntersecting ? agenda : home).setAttribute('aria-current',entry.isIntersecting?'location':'page');
-    },{rootMargin:'-'+Math.floor(.14*h)+'px 0px -'+Math.floor(.58*h)+'px'});
-    watching.observe(events);
+  if(!tabs || !document.getElementById('homeMain'))return;
+  const destinations={events:'events',localDesk:'life',life:'life'};
+  const targets=Object.keys(destinations).map(id=>document.getElementById(id)).filter(Boolean);
+  let queued=false;
+  function update(){
+    queued=false;
+    const active=targets.find(el=>{
+      const {top,bottom}=el.getBoundingClientRect();
+      return top < innerHeight*.36 && bottom > innerHeight*.36;
+    });
+    const name=active?destinations[active.id]:'home';
+    for(const a of tabs.querySelectorAll('a')){
+      if(a.dataset.nav===name)a.setAttribute('aria-current',active?'location':'page');
+      else a.removeAttribute('aria-current');
+    }
   }
-  addEventListener('resize',observe);
-  observe();
+  function schedule(){if(!queued){queued=true;requestAnimationFrame(update)}}
+  addEventListener('resize',schedule);
+  addEventListener('scroll',schedule,{passive:true});
+  update();
 })();

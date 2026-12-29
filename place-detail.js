@@ -156,7 +156,7 @@
       details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt) ? "店舗情報の更新日" : "掲載内容は未確認です。最新情報は公式窓口にご確認ください。";
     const date = !f.ownerHours && (f.reviewed || (details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt))) && f.updatedAt && f.updatedAt !== "要確認" ?
       '<time>' + esc(f.updatedAt) + (f.reviewed ? ' 確認' : '') + '</time>' : "";
-    const officialNote = !f.ownerHours && f.memo && (f.reviewed || !/候補|追加|現地情報|確認してください。$/.test(f.memo));
+    const officialNote = !f.ownerHours && window.nakatsuPlace.currentMemo(f) && (f.reviewed || !/候補|追加|現地情報|確認してください。$/.test(f.memo));
     const preset = window.NAKATSU_CATEGORY_PRESETS.slice(2).find(p => window.NAKATSU_MATCHES_PRESET(f,p)) ||
       window.NAKATSU_CATEGORY_PRESETS.find(p => p.key === "飲食店" && window.NAKATSU_MATCHES_PRESET(f,p));
     const more = preset && !phoneOnly ? '<a href="shops.html?category=' + encodeURIComponent(preset.key) + '">' + esc(preset.label) + 'をもっと見る</a>' : "";
@@ -178,7 +178,7 @@
     const nearby = f.point && !f.civic ? '<p>位置情報は<a href="' + esc(f.point.source) + '" target="_blank" rel="noopener noreferrer">施設案内の地図</a>で確認（' + esc(f.point.checked) + '）</p>' : "";
     const title = status.label || (phoneOnly ? "電話相談" : "営業時間は要確認");
     dialog.innerHTML =
-      '<div class="sheet-bar"><span>' + esc(f.category || "中津市") + '</span>' +
+      '<div class="sheet-bar"><span>' + esc(window.nakatsuPlace.displayCategory(f)) + '</span>' +
         '<button data-act="favorite" aria-label="お気に入りに追加・解除" aria-pressed="' + state.favorites.includes(f.id) + '">' + icon("star") + '</button>' +
         '<button data-act="share" aria-label="共有">' + icon("share") + '</button>' +
         '<button data-act="close" autofocus aria-label="閉じる">' + icon("close") + '</button></div>' +

@@ -5,21 +5,17 @@
     const list = document.getElementById("categoryRanking");
     if (!list || !window.nakatsuCategoryCounts || typeof facilities === "undefined") return;
     const categories = window.nakatsuCategoryCounts(facilities)
-      .filter(category => category.key !== "all" && category.count > 0)
-      .sort((a, b) => b.count - a.count);
+      .filter(category => category.key !== "all" && category.count > 0);
     if (!categories.length) return;
 
-    let rank = 0;
-    list.replaceChildren(...categories.map(({ key, label, count }, index) => {
-      if (!index || categories[index - 1].count !== count) rank = index + 1;
+    list.replaceChildren(...categories.map(({ key, label }) => {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = "shops.html?category=" + encodeURIComponent(key);
-      const number = document.createElement("span");
-      number.textContent = rank + "位";
-      const amount = document.createElement("strong");
-      amount.textContent = "→";
-      link.append(number, label, amount);
+      const arrow = document.createElement("strong");
+      arrow.setAttribute("aria-hidden","true");
+      arrow.textContent = "→";
+      link.append(label, arrow);
       item.append(link);
       return item;
     }));

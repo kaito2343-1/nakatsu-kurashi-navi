@@ -36,6 +36,8 @@ def generate(root, rows):
 <body><header><a href="../">中津暮らしナビ</a><a href="../shops.html">施設検索</a></header>
 <main{marker}>{body}</main><footer><a href="../articles.html">特集・地域情報</a><a href="../business.html">掲載情報の修正</a></footer></body></html>
 """,encoding='utf8')
+    def category_label(row):
+        return next((tag for tag in ['100円ショップ','リラクゼーション'] if tag in row.get('tags',[])), row['category'])
     for f in sorted(rows,key=lambda x:x['name']):
         i = f['id']
         name = e(f['name'])
@@ -80,6 +82,8 @@ def generate(root, rows):
             schema['image']=BASE+photo['src']
             figure = f"""<figure><img src="../{e(photo['src'])}" alt="{name}の外観"><figcaption>{e(photo['date'])}撮影・<a href="{e(photo['source'])}">{e(photo['author'])}</a> / <a href="{e(photo['licenseUrl'])}">{e(photo['license'])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>"""
         note = e(f.get('memo',''))
+        if f.get('calendar',{}).get('rule') == 'raffine' and f.get('hoursChecked') and note == '最終受付は19:30。':
+            note = ''
         credit = '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' if f.get('point',{}).get('asOf') else ''
         if f.get("civic",{}).get("kind")=="park":
             credit='<p>所在地の出典　<a href="https://www.city-nakatsu.jp/doc/2011100109140/">中津市都市公園一覧</a></p>'
@@ -92,11 +96,11 @@ def generate(root, rows):
             credit += '<p><a href="'+e(f['point']['source'])+'">位置情報の出典</a></p>'
         # Broad rain-day fallback labels combine unrelated places. Never recommend across those categories.
         related = [other for other in rows if other.get('reviewed') and other['id'] != i and
-                   other['category'] == f['category'] and f['category'] != '雨の日に行ける場所']
+                   category_label(other) == category_label(f) and f['category'] != '雨の日に行ける場所']
         more = ''
         if related:
             anchors = ''.join(f'<li><a href="{r["id"]}.html">{e(r["name"])}</a></li>' for r in related[:3])
-            more = f'<h2>ほかの{e(f["category"])}</h2><ul>{anchors}</ul>'
+            more = f'<h2>ほかの{e(category_label(f))}</h2><ul>{anchors}</ul>'
         for slug, (title, _, _, items) in TIME_GUIDES.items():
             if any(item[1] == i for item in items):
                 more = f'<h2>営業時間を比べる</h2><p><a href="../{slug}.html">{e(title)} →</a></p>' + more

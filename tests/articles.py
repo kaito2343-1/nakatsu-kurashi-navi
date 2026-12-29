@@ -25,6 +25,12 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
         assert img.evaluate("i=>i.naturalWidth>0")
     assert page.locator(".feature figure .photo-credit").count()==8
     assert page.locator(".feature figure .photo-credit a").count()==16
+    # Measure the article assets, not unrelated sprites / other pages in photos/.
+    base=Path(__file__).resolve().parents[1]
+    photos={base/img.get_attribute("src") for img in page.locator(".feature img").all()}
+    assert len(photos)==8
+    assert sum(p.stat().st_size for p in photos if p.parent.name=="photos") < 350000
+    assert sum(p.stat().st_size for p in photos if p.parent.name=="landmarks") < 200000
     for w in [320,390,768,1280]:
         page.set_viewport_size({"width":w,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),w
@@ -48,7 +54,6 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
         && s(6002,'2026-12-24T06:00:00Z')==='open'
         && s(6002,'2027-01-01T06:00:00Z')==='unknown';
     }""")
-    assert sum(p.stat().st_size for p in (Path(__file__).resolve().parents[1]/"photos").glob("*.webp")) < 350000
     assert not errors,errors
     print("7 original articles, 8 images/credits, 5 detail links, 4 widths, dates and photo size OK")
     b.close()

@@ -217,12 +217,12 @@
     ['健康',['health']],['スポーツ・人権',['sport']],['市報',['paper']],['市政・話題',['news','city']]];
   const overview=[events,['地域ニュース',groups.slice(1).flatMap(g=>g[1])]];
   const bar=document.getElementById('newsTopics'), more=document.getElementById('moreNews');
-  let selected=0, limit=5;
+  let selected=0, limit=2;
   const finder=document.getElementById('newsSearch');
   const word=finder.querySelector('input'), clear=finder.querySelector('button');
   const normalize=s=>s.normalize('NFKC').toLowerCase().trim();
   function filterNews(){
-    limit=5;
+    limit=selected || word.value.trim()?5:2;
     clear.hidden=!word.value;
     render(current);
   }
@@ -237,7 +237,7 @@
     button.setAttribute('aria-controls','cityFeed');
     button.addEventListener('click',()=>{
       selected=index;
-      limit=5;
+      limit=index?5:2;
       render(current);
     });
     bar.append(button);
@@ -282,6 +282,13 @@
       }
       if (section.children.length>1) sections.append(section);
     }
+    if (!selected && !terms.length) {
+      const headline=document.getElementById('topHeadline');
+      const first=[...sections.children].find(node=>node.querySelector('h3').textContent==='地域ニュース')?.querySelector('a');
+      const title=first?.querySelector('span')?.textContent;
+      headline.textContent=title ? first.querySelector('time').textContent+'　'+title : '中津市からのお知らせを見る';
+      headline.parentElement.href='#cityUpdates';
+    }
     const wire=document.getElementById("storeWire");
     wire.replaceChildren();
     const seen=new Set();
@@ -295,6 +302,10 @@
       wire.append(a);
       if(seen.size===3)break;
     }
+    const opening=document.querySelector('#changes .t-stores time')?.parentElement;
+    const notice=document.getElementById('shopHeadline');
+    if (wire.firstElementChild) notice.textContent=wire.firstElementChild.textContent;
+    else if (opening) notice.textContent=opening.querySelector('time').dateTime.slice(5).replace('-', '/')+'　'+opening.querySelector('strong').textContent+'　'+opening.querySelector('b').textContent;
     if (used.size) {
       // 重複はイベント枠を優先したまま、地域ニュースを先頭に置く。
       if (sections.children.length === 2) sections.prepend(sections.lastElementChild);
@@ -405,6 +416,14 @@
 })();
 
 (() => {
+  const guides=document.getElementById('localGuides');
+  function openGuide() {
+    if (!['#walk','#chicken','#news'].includes(location.hash)) return;
+    guides.open=true;
+    document.getElementById(location.hash.slice(1)).scrollIntoView();
+  }
+  addEventListener('hashchange',openGuide);
+  openGuide();
   const box=document.querySelector('.stories'), bar=box.querySelector('.story-switch');
   const cover=box.querySelector('.cover'), credit=box.querySelector('.rights');
   const month=new Date(Date.now()+32400000).getUTCMonth()+1;

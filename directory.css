@@ -23,3 +23,29 @@ header{align-items:center}
 main{border:1px solid #e1e9e6}
 .note{font-size:15px}
 a:focus-visible{outline:3px solid #bd4419;outline-offset:4px}
+body{color:#16283f;background:linear-gradient(#f7f2e7,white 680px);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+header{padding-block:10px}
+header a:first-child{display:flex;gap:9px;align-items:center;color:#16283f;letter-spacing:0}
+header a:first-child:before{content:"";width:36px;height:36px;border-radius:50%;background:url("photos/nakakura.webp") center/cover}
+header a:last-child{font-weight:bold;font-size:14px}
+main{padding:clamp(18px,4vw,36px);border:1px solid #dce5e4;box-shadow:0 4px 22px #16283f06}
+main>a:first-child{font-size:14px;display:inline-block}
+h1{border:0;padding:0;font-size:clamp(22px,5.4vw,32px);margin:16px 0 20px;line-height:1.45}
+dl{margin:10px 0 18px;grid-template-columns:minmax(6.5em,24%) minmax(0,1fr)}
+dt{color:#465766;font-size:14px;line-height:1.65;padding-right:6px}
+dt,dd{padding-block:15px}
+dt a{display:block;font-size:13px}
+dd{line-height:1.6}
+dd a[href^="tel"]{font-size:17px;font-variant-numeric:tabular-nums;display:inline-block;font-weight:700}
+nav a,.primary{border-radius:12px;min-height:24px}
+.primary{background:#126b5b;line-height:1.6}
+h2{margin-top:35px}
+li a{color:#16283f;font-weight:600}
+li a:after{content:" ›";color:#126b5b}
+@media(max-width:650px){
+ header,footer{padding:9px 16px;align-items:center;gap:5px}
+ header a:first-child{font-size:18px;gap:6px}
+ main{border-radius:18px 18px 0 0;border-inline:0}
+ nav{gap:8px}
+ nav a,.primary{padding:13px 6px;font-size:15px}
+}

@@ -69,3 +69,9 @@ body[data-page=favorites] #main{max-width:1060px}
  #agenda{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 15px}
  #agenda details,#agenda .plan-empty{grid-column:1/-1}
 }
+#main .collection h1{display:flex;align-items:center;gap:10px;font-size:25px;color:#16283f;letter-spacing:0}
+.saving-mascot{border-radius:50%}
+#main .collection .search-help{margin:7px 0 14px}
+#main .collection nav a{border-radius:12px;font-size:16px}
+#main .collection nav [aria-current]{background:#146b5a}
+#main .starters a{min-height:48px;font-size:15px}

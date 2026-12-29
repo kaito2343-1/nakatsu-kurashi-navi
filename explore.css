@@ -291,3 +291,89 @@ body[data-page=shops] .postcard.local:before{background-image:url(photos/shops-a
 #main #cardList.is-gallery .listing-photo a img{height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover}
 #main #cardList.is-gallery .place-top{position:static!important}
 #main #cardList.is-gallery .place-card .fav-btn{position:absolute!important;inset:6px 6px auto auto!important;background:white!important}
+
+/* 検索パネルと結果の優先順位 */
+body[data-page=shops]{background:linear-gradient(#f7faf7,#fff 420px)!important}
+#main .search-heading{background:none;border-radius:0;padding:0;min-height:44px;margin:0 0 7px;overflow:visible}
+.search-heading:before{display:none}
+#main .search-heading #shopsTitle{margin:0;color:var(--deep);font-size:clamp(20px,5.6vw,23px);letter-spacing:0}
+#main .search-heading #resetBtn{font-size:14px;min-height:44px;color:var(--sea);background:none;padding:0 2px;white-space:nowrap}
+#main .search-row{border:1.5px solid #8aafa4;box-shadow:0 3px 10px #143c4909;padding:4px}
+#main .search-row:focus-within{outline:3px solid #2e7d6b45}
+#main .search-row #keywordInput{min-width:0;width:0}
+#main .search-row button{min-height:44px}
+#main .shops-popular-searches{margin:2px 0}
+#main .shops-popular-searches button:before{content:"# ";color:#718783}
+#main #categoryScroll .cat-btn{gap:6px;justify-content:center;padding:6px 12px;color:#243d50;border-radius:11px}
+#main #categoryScroll.expanded .cat-btn{justify-content:start;padding:6px 9px}
+#main #categoryScroll .cat-btn .type-symbol{color:#286e61;width:20px;height:20px;flex:none}
+#main #categoryScroll button[aria-pressed=true]{background:#16283f;color:white;border-color:#16283f}
+#main #categoryScroll button[aria-pressed=true] .type-symbol{color:#ffdb91}
+#main .view-tools #showMap{background:#e2f1ed}
+#main .view-tools #showMap[aria-expanded=true]{background:var(--sea)}
+#main .filter-row button[aria-pressed=false]{background:transparent}
+#main .filter-row :is(button,label){font-weight:600}
+#main .filter-row input{flex:none}
+#main #locationHelp{color:var(--muted);font-size:13px}
+#main .shops-results-head{border-top:1px solid var(--line);margin:14px 0 8px;padding-top:13px;gap:10px}
+#main .shops-results-head h2{font-size:19px}
+#main #resultCount{font-weight:500;font-size:14px;text-align:right;color:var(--muted)}
+#main #resultViews{border-radius:12px;background:#edf2f0;margin:8px 0 14px}
+#main #resultViews button{font-size:14px}
+#main #cardList .place-card{box-shadow:0 3px 12px #15384a08!important;border:1px solid #d9e4df!important;background:linear-gradient(135deg,#f8fbfa,#fff 50%)!important;gap:12px}
+#main #cardList .place-card .card-title a{font-weight:800;letter-spacing:0;color:var(--deep)}
+#main #cardList .place-card .card-category{font-size:13px}
+#main #cardList:not(.is-compact):not(.is-gallery) .listing-photo:not(:has(.mall-photo)){order:0;margin:0}
+#main #cardList:not(.is-compact):not(.is-gallery) .listing-photo:not(:has(.mall-photo)) img{border-radius:12px;max-height:140px}
+#main #cardList:not(.is-compact):not(.is-gallery) .listing-photo figcaption{background:none;padding-inline:0}
+#main #cardList .place-card .postcard-row{grid-template-columns:58px minmax(0,1fr);gap:14px}
+#cardList .art-stamp svg{width:29px;height:29px;stroke-width:1.55}
+#main #cardList .place-card .art-stamp{display:grid;place-items:center;color:var(--tone,#176854);width:58px;aspect-ratio:1;background:var(--wash,#e4f1ec);align-self:start}
+#main #cardList .art-stamp small{clip-path:inset(50%);position:absolute}
+#main #cardList .place-card .card-actions a.place-open{background:#146b59}
+#main #cardList .place-card .card-actions{gap:8px}
+#main #cardList .place-preview dd{font-size:15px;line-height:1.55}
+@media(min-width:980px){
+ #main .hero-search{border-radius:18px;padding:12px 18px 18px}
+ #main .shops-results-head{border:0;margin:0;padding:2px 0 5px}
+ #main .shops-results-head h2{font-size:22px}
+ #main #resultViews{margin:0 0 16px}
+ #main #resultViews button{font-size:15px}
+ #main .shops-popular-searches{gap:9px}
+ #main .shops-popular-searches button{font-size:13px}
+ #main .search-row button{padding:0 17px}
+ #main .search-row #keywordInput::placeholder{font-size:14px}
+ #main #categoryScroll:not(.expanded){flex-wrap:wrap;max-height:none;gap:6px}
+ #main #categoryScroll:not(.expanded) button:nth-child(n+6){display:none}
+ #main #categoryScroll:not(.expanded) button[aria-pressed=true]{display:flex}
+ #main #categoryScroll.expanded{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:979px){
+ #main .shops-popular-searches{display:none}
+ #main .shops-search-panel:has(#keywordInput:focus:placeholder-shown) .shops-popular-searches,
+ #main .shops-popular-searches:focus-within{display:flex}
+ #main .category-bar{margin-top:13px}
+ #main #categoryScroll:not(.expanded){scrollbar-width:none}
+ #main .filter-row{margin-top:3px;margin-bottom:10px}
+ #main #cardList{gap:14px}
+ #main #cardList.is-compact{gap:8px}
+}
+@media(max-width:560px){
+ #main #cardList .place-card .place-preview dd{font-size:15px}
+ #main .filter-row{gap:4px;justify-content:space-between}
+ #main .filter-row button{padding:0 5px}
+ #main .search-row #keywordInput::placeholder{font-size:15px}
+ #main #resultViews button{gap:5px}
+}
+@media(max-width:370px){
+ #main .filter-row{grid-template-columns:1fr 1fr;gap:2px 8px}
+ #main .filter-row button,#main .filter-row label{font-size:14px}
+ #main .view-tools button{flex-direction:row;font-size:13px;padding:0 2px}
+ #main .search-row button{padding-inline:15px}
+ #main .search-row #keywordInput::placeholder{font-size:14px}
+ #main .shops-popular-searches{gap:8px}
+ #main .shops-popular-searches button{font-size:12px}
+ #main #cardList .place-card .postcard-row{grid-template-columns:40px minmax(0,1fr);gap:10px}
+ #main #cardList .place-card .art-stamp{width:40px}
+ #main #cardList .place-card .art-stamp svg{width:22px;height:22px}
+}

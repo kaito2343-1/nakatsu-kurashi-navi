@@ -45,8 +45,8 @@ def build_day(root, rows, base):
 <title>{title}｜中津暮らしナビ</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}icons/icon-512.png">
-<link rel="stylesheet" href="town.css?v=5"><link rel="stylesheet" href="day.css?v=1">
-<script defer src="town.js?v=5"></script><script defer src="analytics.js?v=4"></script>
+<link rel="stylesheet" href="town.css?v=6"><link rel="stylesheet" href="day.css?v=1">
+<script defer src="town.js?v=6"></script><script defer src="analytics.js?v=4"></script>
 <script type="application/ld+json">{schema}</script></head>
 <body data-page="guide"><a class="skip-town" href="#day">本文へ移動</a>{frame('day')}
 <main id="day"><a href="./">中津暮らしナビ</a>　／　おでかけ特集

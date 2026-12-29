@@ -17,7 +17,7 @@
     t.dateTime=d;
     t.textContent=Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日（'+dayNames[new Date(d).getUTCDay()]+'）';
     for(const id of ['winterWaste','winterTown','winterLocal']) el(id).hidden=d<'2026-12-27'||d>'2027-01-03';
-    el('winterShops').hidden=d<'2026-12-27'||d>'2027-01-05';
+    for(const id of ['winterShops','holidayGuide','holidayBus']) el(id).hidden=d<'2026-12-27'||d>'2027-01-05';
     el('winterInfo').hidden=d<'2026-12-25'||d>'2027-01-05';
     el('tPay').hidden=d<'2026-10-01'||d>'2027-01-03';
     const alert=el('tAlert');
@@ -86,7 +86,7 @@
     if(!change && Date.now()<refreshAt)return;
     const id=++cycle;
     refreshAt=Date.now()+600000;
-    el('tTemp').textContent='気温 —';el('tObs').textContent='';
+    el('tTemp').textContent='中津の天気';el('tObs').textContent='';
     el('tForecast').textContent='大分県北部の予報';
     el('tPop').textContent='降水確率を確認中';
     plan(false);
@@ -96,6 +96,15 @@
   document.addEventListener('nakatsu:app-ready',counts);
   document.addEventListener('nakatsu:facilities-updated',counts);
   document.addEventListener('visibilitychange',refresh);
+  const weather=document.querySelector('.weather');
+  document.addEventListener('click',e=>{if(!weather.contains(e.target))weather.open=false});
+  weather.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){weather.open=false;weather.querySelector('summary').focus()}
+  });
+  const openHours=()=>{if(location.hash==='#winterShops')el('winterShops').open=true};
+  addEventListener('hashchange',openHours);
+  el('holidayGuide').addEventListener('click',()=>{el('winterShops').open=true});
+  openHours();
   el('tEvents').onclick=()=>document.querySelector('.day-picks [data-offset="0"]').click();
   window.addEventListener('online',()=>{refreshAt=0;refresh()});
   setInterval(refresh,60000);

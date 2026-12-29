@@ -221,3 +221,7 @@ html.place-modal, html.place-modal body { overflow: hidden !important; overscrol
 #placeSheet .visit svg{width:16px;height:16px}
 #placeSheet .shot-nav button[hidden]{display:none!important}
 #placeSheet .search-near{display:block;background:#e3f3ed;color:#075b4c;border-radius:12px;padding:13px;font-size:15px;font-weight:700;text-align:center;margin:14px 0;text-decoration:none}
+#cardList .place-card,#placeSheet{--ink:#16283f;--pine:#126b5b;--sub:#506172;--line:#dce5e4;--mint:#eaf5f1}
+#placeSheet #placeTitle{font-size:clamp(20px,5.2vw,26px);font-weight:800;line-height:1.45;letter-spacing:0}
+#placeSheet :where(dt,dd,p){line-height:1.7}
+#placeSheet .sheet-actions a{font-size:15px;min-height:48px}
