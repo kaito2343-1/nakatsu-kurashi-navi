@@ -9,6 +9,7 @@ DAY = {'type':'string','format':'date'}
 TIME = {'type':'string','format':'date-time'}
 TEXT = {'type':'string','minLength':1}
 URL = dict(TEXT, pattern=r'^https://[a-zA-Z0-9.-]+/[^\s]*$')
+OPTIONAL = dict(TEXT,type=['string','null'])
 BOOL = {'type':'boolean'}
 
 def obj(**fields):
@@ -23,9 +24,13 @@ def group(kind, statuses, **fields):
     return dict(type='array',items=item)
 
 def schema(origin):
-    return obj(schema_version={'const':'1.1'},generated_at=TIME,
+    return obj(schema_version={'const':'1.2'},review_due={'type':'array','items':TEXT},generated_at=TIME,
         site={'const':dict(name='中津暮らしナビ',url=origin+'/')},
         shops=group('shop',['open','new','closed'],name=TEXT,category=TEXT,measurement_target=BOOL,
+            address=OPTIONAL,hours=OPTIONAL,closed=OPTIONAL,description=OPTIONAL,
+            instagram_handle=dict(OPTIONAL,pattern=r'^@[A-Za-z0-9._]{1,30}$'),
+            instagram_url=dict(OPTIONAL,pattern=r'^https://www[.]instagram[.]com/[A-Za-z0-9._]{1,30}/$'),
+            review_from=DAY,details_source_url=URL,details_verified_on=DAY,
             opened_on={'type':['string','null'],'format':'date'},closed_on={'type':['string','null'],'format':'date'}),
         events=group('event',['scheduled','cancelled','postponed'],title=TEXT,place=TEXT,
             starts_on=DAY,ends_on=DAY,starts_at={'type':['string','null'],'format':'date-time'},
@@ -59,9 +64,28 @@ def check(x, rule):
         if rule.get('format')=='date': require(date.fromisoformat(x).isoformat()==x)
         if rule.get('format')=='date-time': require(datetime.fromisoformat(x).tzinfo and 'T' in x)
 
+def due(feed,today):
+    return [s['id'] for s in sorted(feed['shops'],key=lambda s:(s['expires_on'],s['id']))
+            if s['review_from']<=today<=s['expires_on']]
+
+def public_details(s,html):
+    def read(key):
+        value=(s.get(key) or '').strip()
+        if not value or re.search(r'未確認|確認中|要確認|非公開|不明|�|https?://|@|[<>]|(?:0[0-9]{1,4}-[0-9]{1,4}-[0-9]{4})|[0-9０-９]+件',value):
+            return None
+        if key!='description' and '<dd>'+escape(value)+'</dd>' not in html:
+            return None
+        return value
+    fields={k:read(k) for k in ('address','hours','closed','description')}
+    ig=re.fullmatch(r'https://(?:www[.])?instagram[.]com/([A-Za-z0-9._]{1,30})/?',s.get('instagram') or '')
+    handle=ig[1] if ig and ig[1].lower() not in ('p','reel','stories','explore','accounts') else None
+    return dict(**fields,instagram_handle='@'+handle if handle else None,
+                instagram_url=f'https://www.instagram.com/{handle}/' if handle else None)
+
 def validate(feed, origin):
     check(feed,schema(origin))
     today=datetime.fromisoformat(feed['generated_at']).date().isoformat()
+    if feed['review_due']!=due(feed,today): raise ValueError('Invalid review queue')
     seen=set()
     shops={s['id'] for s in feed['shops']}
     for key in ('shops','events','features','deals'):
@@ -101,15 +125,19 @@ def generate(dest,origin,now=None):
         if s.get('reviewed') is not True or not file.is_file(): continue
         html=file.read_text()
         target=f'data-listing="n{i}"' in html
-        if not target: continue
+        if not target and s['category'] not in {
+            '生活サービス','雨の日に行ける場所','ゲームセンター','観光スポット',
+            '美容室','美容室・床屋','エステ','ドラッグストア','フィットネス'}: continue
         name=s['name']
         url=s['officialUrl']
-        if (not url.startswith('https://') or urlsplit(url).query or urlsplit(url).fragment
+        if (not url.startswith('https://') or not re.fullmatch(r'(?:|(?:id|mode|code|d)=[a-zA-Z0-9_-]+)',urlsplit(url).query)
+            or urlsplit(url).fragment
             or f'<h1>{escape(name)}</h1>' not in html or f'href="{escape(url)}"' not in html
             or f'class="note">{s["updatedAt"]} 確認' not in html
             or re.search('閉店|営業終了|休業中|未確認',name+s.get('description',''))): continue
         checked=s['updatedAt'].replace('/','-')
         expiry=(date.fromisoformat(checked)+timedelta(days=30)).isoformat()
+        details_date,details_url,details_expiry=checked,url,expiry
         status='open'
         opened=closed=None
         source=urlsplit(url).hostname
@@ -136,8 +164,14 @@ def generate(dest,origin,now=None):
             expiry=(date.fromisoformat(checked)+timedelta(days=30)).isoformat()
             break
         if status=='pending': continue
+        expiry=min(expiry,details_expiry)
+        if details_date>today: continue
+        # Stable start date for staggered reviews, independent of deploy frequency.
+        review=(date.fromisoformat(expiry)-timedelta(days=7+i%14)).isoformat()
         add('shops',i,f'/places/{i}',source,url,checked,expiry,status,'low' if status=='open' else 'high',
-            name=name,category=s['category'],measurement_target=target,opened_on=opened,closed_on=closed)
+            name=name,category=s['category'],measurement_target=target,
+            details_verified_on=details_date,details_source_url=details_url,review_from=review,
+            **public_details(s,html),opened_on=opened,closed_on=closed)
     city='https://www.city-nakatsu.jp/doc/'
     journal=(dest/'journal.js').read_text()
     home=(dest/'index.html').read_text()
@@ -190,6 +224,7 @@ def generate(dest,origin,now=None):
     for key in ('shops','features','events','deals'):
         for record in feed[key]:
             record['revision']=hashlib.sha256(json.dumps(record,sort_keys=True).encode()).hexdigest()[:16]
+    feed['review_due']=due(feed,today)
     validate(feed,origin)
     folder=dest/'data'
     folder.mkdir(exist_ok=True)

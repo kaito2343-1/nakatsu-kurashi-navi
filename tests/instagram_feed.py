@@ -51,3 +51,24 @@ with tempfile.TemporaryDirectory() as tmp:
     changed=sample()
     assert original['post_allowed'] and not changed['post_allowed'] and original['revision']!=changed['revision']
     print('Schema, privacy, expiry, cancellation and revision checks OK')
+    assert data['schema_version']=='1.2'
+    from instagram_feed import public_details
+    assert public_details({'instagram':'https://instagram.com/p/','hours':'確認中','description':'非公開'},'')['instagram_handle'] is None
+    assert all(not v for v in public_details({'instagram':'https://example.com/user/','description':'未確認','hours':'要確認'},'').values())
+    shops={x['id']:x for x in data['shops']}
+    assert shops['shop_2043']['name']=='ダイソー イオンモール三光店'
+    assert any(not s['measurement_target'] for s in shops.values())
+    for s in shops.values():
+        assert s['review_from']<s['expires_on']
+        assert bool(s['instagram_url'])==bool(s['instagram_handle'])
+    check=generate(root,origin,datetime(2027,1,17,tzinfo=JST))
+    validator.validate(check)
+    assert check['review_due']
+    for s in check['shops']:
+        assert (s['id'] in check['review_due'])==(s['review_from']<='2027-01-17')
+        previous=shops[s['id']]
+        if s['status']==previous['status']:
+            assert s['revision']==previous['revision']
+        else:
+            assert previous['status']=='new' and s['status']=='open' and previous['revision']!=s['revision']
+    print('1.2 queue, stable IDs and field checks OK')
