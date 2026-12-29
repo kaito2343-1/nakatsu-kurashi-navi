@@ -1,0 +1,81 @@
+{
+  "sha256": "8f38463bdaa408af7ab13514a52658865f93be253d1ac6c07b2b52c1646f1fa2",
+  "checked_on": "2026-12-29",
+  "results": [
+    {
+      "store_id": 205,
+      "field": "hours",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 207,
+      "field": "hours",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 208,
+      "field": "hours",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 7145,
+      "field": "instagram",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 7262,
+      "field": "instagram",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 4006,
+      "field": "hours",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 3001,
+      "field": "hours",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 3001,
+      "field": "special",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 2038,
+      "field": "special",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 3068,
+      "field": "special",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 5022,
+      "field": "special",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 5047,
+      "field": "special",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 5081,
+      "field": "instagram",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 5081,
+      "field": "hours",
+      "status": "already_applied"
+    },
+    {
+      "store_id": 5081,
+      "field": "officialUrl",
+      "status": "already_applied"
+    }
+  ]
+}
