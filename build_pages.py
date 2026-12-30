@@ -2,6 +2,7 @@
 import base64, hashlib, json, os, re, shutil, tempfile
 from pathlib import Path
 from build_host import build
+from visit_page import enhance
 
 def render(dest, origin, preview):
     if dest.exists():
@@ -81,6 +82,7 @@ def render(dest, origin, preview):
         if re.findall(r'<link rel="canonical" href="([^"]+)"',text)!=[path] or re.search(r'<meta name="robots" content="[^"]*noindex',text,re.I):
             raise ValueError('Unindexable sitemap URL: '+path)
         if re.fullmatch(r'places/[0-9]+', relative):
+            text = enhance(text, int(target.stem))
             title = re.search(r'<h1>(.*?)</h1>',text)[1]
             from html import unescape
             crumbs = {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[
