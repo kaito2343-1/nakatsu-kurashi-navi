@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0",
+  "task": "daily_store_review",
+  "checked_on": "2026-12-30",
+  "results": [
+    {
+      "store_id": 620,
+      "name": "ひのでグリル",
+      "changes": [
+        {
+          "store_id": 620,
+          "field": "instagram",
+          "before": "",
+          "after": "https://www.instagram.com/hinodegrill/",
+          "source_url": "https://www.hinodegrill.com/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "compare_and_merge_field_only"
+        }
+      ]
+    },
+    {
+      "store_id": 709,
+      "name": "チキンハウス 中津本店",
+      "changes": [
+        {
+          "store_id": 709,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true
+          },
+          "source_url": "https://www.chickenhouse1989.com/?mode=f3",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 709,
+          "field": "services",
+          "before": null,
+          "after": {
+            "seats": 34,
+            "delivery_minimum_yen": 1000
+          },
+          "source_url": "https://www.chickenhouse1989.com/?mode=f3",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 710,
+      "name": "からあげ屋 からいち 中津総本店",
+      "changes": [
+        {
+          "store_id": 710,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "note": "店舗横"
+          },
+          "source_url": "https://www.karaichi.net/user_data/about",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 808,
+      "name": "伊藤課長 中津店",
+      "changes": [
+        {
+          "store_id": 808,
+          "field": "temporaryNotice",
+          "before": null,
+          "after": {
+            "notice": "公式サイトは2025-09-01から当面休業と告知。再開日・恒久閉店は未確認。",
+            "starts_on": "2025-09-01",
+            "ends_on": null,
+            "status_candidate": "temporarily_closed",
+            "post_allowed": false
+          },
+          "source_url": "https://itokacho.com/shop/nakatsu/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2002,
+      "name": "リンガーハット 大分中津店",
+      "changes": [
+        {
+          "store_id": 2002,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "spaces": 17
+          },
+          "source_url": "https://shop.ringerhut.jp/detail/r0073/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2003,
+      "name": "ジョイフル 中津店",
+      "changes": [
+        {
+          "store_id": 2003,
+          "field": "services",
+          "before": null,
+          "after": [
+            "駐車場",
+            "Uber Eats",
+            "テイクアウト",
+            "キャッシュレス決済",
+            "テーブル決済",
+            "QRオーダー",
+            "無料Wi-Fi"
+          ],
+          "source_url": "https://www.joyfull.co.jp/shop/448",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2004,
+      "name": "ジョイフル 北中津店",
+      "changes": [
+        {
+          "store_id": 2004,
+          "field": "services",
+          "before": null,
+          "after": [
+            "駐車場",
+            "Uber Eats",
+            "テイクアウト",
+            "キャッシュレス決済",
+            "テーブル決済",
+            "QRオーダー",
+            "無料Wi-Fi"
+          ],
+          "source_url": "https://www.joyfull.co.jp/shop/263",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2005,
+      "name": "ジョイフル 南中津店",
+      "changes": [
+        {
+          "store_id": 2005,
+          "field": "services",
+          "before": null,
+          "after": [
+            "駐車場",
+            "Uber Eats",
+            "テイクアウト",
+            "キャッシュレス決済",
+            "テーブル決済",
+            "QRオーダー",
+            "無料Wi-Fi"
+          ],
+          "source_url": "https://www.joyfull.co.jp/shop/144",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2015,
+      "name": "ほっともっと 中津中央町店",
+      "changes": [
+        {
+          "store_id": 2015,
+          "field": "reservation",
+          "before": null,
+          "after": {
+            "online_pickup": true,
+            "delivery": "Uber Eats"
+          },
+          "source_url": "https://store.hottomotto.com/b/hottomotto/info/64108/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2034,
+      "name": "サンリブ 中津",
+      "changes": [
+        {
+          "store_id": 2034,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "spaces": 265
+          },
+          "source_url": "https://www.sunlive.co.jp/shop/サンリブ中津/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2034,
+          "field": "services",
+          "before": null,
+          "after": [
+            "水の自販機",
+            "保冷用氷",
+            "コインロッカー",
+            "回収BOX",
+            "多目的トイレ",
+            "エレベーター"
+          ],
+          "source_url": "https://www.sunlive.co.jp/shop/サンリブ中津/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2036,
+      "name": "マルショク 東中津店",
+      "changes": [
+        {
+          "store_id": 2036,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "spaces": 52
+          },
+          "source_url": "https://www.sunlive.co.jp/shop/マルショク東中津店/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2036,
+          "field": "services",
+          "before": null,
+          "after": [
+            "大分銀行",
+            "水の自販機",
+            "回収BOX",
+            "バリアフリー",
+            "車椅子貸出",
+            "介助犬同伴可"
+          ],
+          "source_url": "https://www.sunlive.co.jp/shop/マルショク東中津店/",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 6163,
+      "name": "美容 ピュア ゆめタウン中津",
+      "changes": [
+        {
+          "store_id": 6163,
+          "field": "reservation",
+          "before": null,
+          "after": "予約なしで来店可",
+          "source_url": "https://www.izumi.jp/tenpo/nakatsu/shop/service/biyopure",
+          "checked_on": "2026-12-30",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    }
+  ]
+}
