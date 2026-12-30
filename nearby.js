@@ -39,7 +39,7 @@
     button.disabled=false;
     button.setAttribute('aria-pressed','false');
     origin.setAttribute('aria-pressed','false');
-    button.querySelector('span').textContent='現在地順';
+    button.querySelector('span').textContent='近い順';
     button.setAttribute('aria-label','現在地から近い順');
     memo.textContent=message;
   }
@@ -131,6 +131,17 @@
       if(f)sortFrom(f);
       else reset('出発地の位置を確認できません。別の出発地を選んでください。');
     }
+    document.addEventListener('nakatsu:rendered',()=>{
+      if (!state.distances) return;
+      const hasMatches = getFilteredFacilities().length > 0;
+      if (!hasMatches && !el("locationHint")) {
+        const hint=document.createElement("span");
+        hint.id="locationHint";
+        hint.textContent=" 座標が未確認の施設も含めて探すには、距離順を解除してください。";
+        memo.append(hint);
+      }
+      if (hasMatches) el("locationHint")?.remove();
+    });
     if(location.hash==='#nearby'){
       button.focus({preventScroll:true});
       button.scrollIntoView({block:'center'});

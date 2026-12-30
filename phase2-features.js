@@ -66,7 +66,7 @@
       return facility.familyTags.map(String);
     }
     /* 既存タグから導出（表示の見やすさ向上のみ） */
-    var tags = (facility.tags || []).map(String);
+    var tags = (facility.tags || []).filter(t => t !== "駐車場あり" || !facility.visitInfo?.parking).map(String);
     var result = [];
     FAMILY_DEFS.forEach(function (def) {
       var hit = def.from.some(function (word) {
@@ -164,7 +164,9 @@
   let lastSaved = "";
   function rememberList() {
     const { category, keyword, openNowOnly, favoritesOnly } = state;
-    const naviList = { reviewed: !!document.getElementById("reviewOnly")?.checked, category, keyword, openNowOnly, favoritesOnly, limit };
+    const naviList = { parking: !!document.getElementById("hasParking")?.checked,
+      booking: document.getElementById("booking")?.value, order: document.getElementById("savedOrder")?.value,
+      reviewed: !!document.getElementById("reviewOnly")?.checked, category, keyword, openNowOnly, favoritesOnly, limit };
     const signature = JSON.stringify(naviList);
     if (lastSaved === signature) return;
     try {
@@ -231,7 +233,9 @@
     window.renderCategoryNav();
     window.renderFavOnlyButton();
 
-    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, state.originId, state.radius, document.getElementById("directPhoto")?.checked, document.getElementById("pictures")?.getAttribute("aria-pressed"), document.getElementById("reviewOnly")?.checked, p2]);
+    const filters = JSON.stringify([state.category, state.keyword, state.openNowOnly, state.favoritesOnly, !!state.distances, state.originId, state.radius,
+      document.getElementById("hasParking")?.checked, document.getElementById("booking")?.value,
+      document.getElementById("savedOrder")?.value, document.getElementById("directPhoto")?.checked, document.getElementById("pictures")?.getAttribute("aria-pressed"), document.getElementById("reviewOnly")?.checked, p2]);
     if (previousFilters !== filters) {
       limit = Number.isSafeInteger(restored?.limit) && restored.limit >= pageSize
         ? restored.limit : pageSize;
@@ -305,7 +309,7 @@
     const groups = new Map();
     const items = [];
     for (const place of filtered) {
-      const chain = state.distances ? null : getChainName(place);
+      const chain = state.distances || state.favoritesOnly || document.getElementById("hasParking")?.checked ? null : getChainName(place);
       if (!chain) {
         items.push({place});
         continue;

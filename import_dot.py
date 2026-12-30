@@ -18,6 +18,10 @@ def catalog():
 def decision(s,c,day,today):
     k=c['field']
     v=c['after']
+    if s.get('temporaryNotice') and k in ('hours','closed','officialUrl','special'):
+        return 'closure_review'
+    if k=='officialUrl' and s.get('visitInfo') and v!=s.get(k):
+        return 'source_review'
     if k not in ('hours','closed','instagram','officialUrl','special'):
         return 'manual'
     if s.get(k)==v: return 'already_applied'
@@ -73,7 +77,12 @@ def process(doc,day,today,rows):
                 if state=='applied':
                     updates.append([i,k,c['before'],c['after'],c['source_url'],str(day)])
                     s[k]=c['after']
-            result.append(dict(store_id=i,field=k,status=state))
+            record=dict(store_id=i,field=k,status=state)
+            if k in ('temporaryNotice','special','status') and state not in ('applied','already_applied'):
+                # Do not echo arbitrary inbox text, including URLs and notes, to CI.
+                record['priority']='urgent'
+                print(f'::warning::Review hours or closure notice for store {i} ({day})')
+            result.append(record)
     return result,updates
 
 def run(ref):

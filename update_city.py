@@ -125,6 +125,9 @@ def refresh():
         print('::warning::Sanko announcements unavailable, keeping last snapshot: '+type(error).__name__,file=sys.stderr)
     if not set(SOURCES).issubset(data) or (len(failed)==len(SOURCES) and 'mall' not in data): return 1
     sync_calendar(data)
+    # Rebuild the date-sensitive Pages feed once per JST day even when all
+    # headlines are unchanged. This is a build marker, not a verification date.
+    data['edition']=[dict(date=datetime.now(JST).date().isoformat())]
     temp=TARGET.with_suffix('.tmp')
     temp.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     temp.replace(TARGET)

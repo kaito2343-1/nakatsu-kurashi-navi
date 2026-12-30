@@ -46,22 +46,14 @@
   function fact(kind, label, value, action = "") {
     return '<div><dt>' + icon(kind) + label + '</dt><dd>' + esc(value) + action + '</dd></div>';
   }
-  // 公式ページの記載を個別に照合。掲載名・出典が変わったら再確認する。
-  const visits = {
-    22: ["中津城（奥平家歴史資料館）","https://nakatsuyaba.com/pages/129/","無料300台・大型車可"],
-    21: ["ゆめタウン中津","https://www.izumi.jp/tenpo/nakatsu/access","1,261台"],
-    6002: ["道の駅やまくに","https://nakatsuyaba.com/pages/301/","50台（大型車7台）"],
-    6003: ["珈琲館 ゆめタウン中津店","https://www.izumi.jp/tenpo/nakatsu/shop/food/kohikan","ゆめタウン中津の共用駐車場","珈琲、サンドイッチ、スパゲッティ、カレーなど"],
-    4002: ["スシロー 大分中津店","https://www.akindo-sushiro.co.jp/shop/detail.php?id=245","あり・身障者用区画あり","一皿120円（税込）から","https://www.akindo-sushiro.co.jp/menu/menu_detail/?s_id=285"]
-  };
   function visit(f) {
-    const v = visits[f.id];
-    if (!v || f.dynamicSource || v[0] !== f.name || v[1] !== f.officialUrl) return "";
+    const v = f.visitInfo;
+    if (!v || f.dynamicSource || v.source !== f.officialUrl) return "";
+    const lines = [["駐車場",v.parking],["予約",v.reservation],["サービス",v.services?.join("・")],["メニュー",v.menu]];
     return '<section class="visit"><h3>お出かけメモ</h3>' +
-      (v[3] ? '<p><b>メニュー</b>　'+esc(v[3])+'</p>' : '') +
-      '<p><b>駐車場</b>　'+esc(v[2])+'</p>' +
-      (v[4] ? outbound(v[4],"店舗別メニュー") : "") +
-      '<small>'+outbound(v[1],"出典")+"　2026年12月25日確認</small></section>";
+      lines.filter(([,value]) => value).map(([label,value]) => '<p><b>'+label+'</b>　'+esc(value)+'</p>').join("") +
+      (v.menuUrl ? outbound(v.menuUrl,"店舗別メニュー") : "") +
+      '<small>'+outbound(v.source,"公式案内")+"　"+esc(v.checked)+" 確認</small></section>";
   }
   function hoursBar(f, hours) {
     if (f.civic?.kind==="hospital" || !hours || !f.reviewed || f.ownerHours) return "";
@@ -98,7 +90,7 @@
     const exact=window.nakatsuPhoto?.(f);
     if (exact) add(exact.src,exact.title,exact);
     if (f.dynamicSource) return slides;
-    if (f.id===6003 && f.name===visits[6003][0] && f.officialUrl===visits[6003][1]) {
+    if (f.id===6003 && f.name==="珈琲館 ゆめタウン中津店" && f.officialUrl===f.visitInfo?.source) {
       const building=lookup(21);
       const photo=building && window.nakatsuPhoto?.(building);
       if (photo) add(photo.src,"入居施設の外観・"+building.name,photo);
@@ -145,6 +137,7 @@
     });
     draw(0);
   }
+  let paintedDay;
   function paint(f) {
     const details = info(f);
     const { phoneOnly, hours, closed, phone, address, tel, map, liveText, status, notes } = details;
@@ -152,25 +145,25 @@
     const links = outbound(f.officialUrl, f.civic?.kind==="park" ? "市の写真・公園案内" : f.civic && f.officialUrl===f.point.source ? "市の公開資料" : f.directoryLink ? "公式サイト・店舗検索" : "公式情報") + outbound(getInstagramUrl(f), "Instagram");
     const tags = (f.tags || []).filter(t => !/確認|実店舗|候補|公式|URL|Instagram|データ|情報追加/.test(t));
     const copyBtn = '<button type="button" data-act="copy" aria-label="住所をコピー">' + icon("copy") + 'コピー</button>';
-    const heading = f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo : f.fieldReview ? "下記の項目のみ照合。他の情報は要確認です。" :
+    const heading = status.suspended ? "再開の発表があるまで通常時間を表示しません。" : f.ownerHours ? "店舗が営業情報を更新" : f.reviewed ? f.sourceMemo : f.fieldReview ? "下記の項目のみ照合。他の情報は要確認です。" :
       details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt) ? "店舗情報の更新日" : "掲載内容は未確認です。最新情報は公式窓口にご確認ください。";
-    const date = !f.ownerHours && (f.reviewed || (details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt))) && f.updatedAt && f.updatedAt !== "要確認" ?
+    const date = !status.suspended && !f.ownerHours && (f.reviewed || (details.verified && f.dynamicSource && /^20\d{2}-\d{2}-\d{2}$/.test(f.updatedAt))) && f.updatedAt && f.updatedAt !== "要確認" ?
       '<time>' + esc(f.updatedAt) + (f.reviewed ? ' 確認' : '') + '</time>' : "";
-    const officialNote = !f.ownerHours && window.nakatsuPlace.currentMemo(f) && (f.reviewed || !/候補|追加|現地情報|確認してください。$/.test(f.memo));
+    const officialNote = !status.suspended && !f.ownerHours && window.nakatsuPlace.currentMemo(f) && (f.reviewed || !/候補|追加|現地情報|確認してください。$/.test(f.memo));
     const preset = window.NAKATSU_CATEGORY_PRESETS.slice(2).find(p => window.NAKATSU_MATCHES_PRESET(f,p)) ||
       window.NAKATSU_CATEGORY_PRESETS.find(p => p.key === "飲食店" && window.NAKATSU_MATCHES_PRESET(f,p));
     const more = preset && !phoneOnly ? '<a href="shops.html?category=' + encodeURIComponent(preset.key) + '">' + esc(preset.label) + 'をもっと見る</a>' : "";
     const labels = {address:"住所", phone:"電話", hours:"時間", closed:"定休日", officialUrl:"施設案内", point:"座標", winter2026:"年末年始"};
     const nowJst = new Date(Date.now()+32400000).toISOString().slice(0,10);
+    paintedDay = nowJst;
     const winter = f.winter2026 && nowJst >= "2026-12-25" && nowJst <= "2027-01-05";
-    const fieldLinks = Object.entries(f.fieldReview?.sources || {})
+    const fieldLinks = status.suspended ? [] : Object.entries(f.fieldReview?.sources || {})
       .filter(([key,url]) => labels[key] && key !== "point" && (key !== "winter2026" || winter) && /^https:\/\//.test(url))
       .map(([key,url]) => '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+labels[key]+'</a>');
     const special = !f.ownerHours && f.special && nowJst >= f.special.checked &&
       nowJst <= Object.keys(f.special.days).sort().pop() && /^https:\/\//.test(f.special.source);
-    const evidence = (!f.ownerHours && /^https:\/\//.test(f.hoursSource) ? '<p>営業時間　<a href="'+esc(f.hoursSource)+'">公式案内</a>（'+esc(f.hoursChecked)+'確認）</p>' : '') +
-      (special ? '<p><strong>年末年始のご案内</strong> '+esc(f.special.summary)+
-      ' <a target="_blank" rel="noopener noreferrer" href="'+esc(f.special.source)+'">公式案内 ↗</a>（'+esc(f.special.checked)+'確認）</p>' : '') +
+    const evidence = (status.suspended ? '<p>'+outbound(f.temporaryNotice.source,"公式の休業案内")+'（'+esc(f.temporaryNotice.checked)+'確認）</p>' : '') +
+      (!f.ownerHours && /^https:\/\//.test(f.hoursSource) ? '<p>営業時間　<a href="'+esc(f.hoursSource)+'">公式案内</a>（'+esc(f.hoursChecked)+'確認）</p>' : '') +
       (winter ? '<p><strong>2026年末〜2027年始</strong> '+esc(f.winter2026)+'</p>' : '') +
       (fieldLinks.length ? '<p>'+esc(f.fieldReview.date)+' 照合元　'+fieldLinks.join(' ・ ')+'</p>' : '') +
       (f.civic?.kind==="park" ? '<p>所在地の出典　<a href="https://www.city-nakatsu.jp/doc/2011100109140/">中津市都市公園一覧</a></p>' : f.civic ? '<p>出典　<a href="'+esc(f.point.source)+'">'+esc(f.civic.title)+'</a>（中津市、'+esc(f.civic.asOf)+'更新）を加工。<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>' : '') +
@@ -190,14 +183,16 @@
             (liveText ? '<span>' + esc(liveText) + '</span>' : "") + '</div></div>' +
         '<div class="sheet-inner">' + '<div class="shot-credit"></div>' + notes + (links ? '<div class="sheet-links">' + links + '</div>' : "") +
           '<dl class="sheet-facts">' +
-            (["educational_institution","park"].includes(f.civic?.kind) ? "" : fact("clock", f.civic?.kind==="hospital" || phoneOnly ? "受付時間" : status.hours ? "本日の特別営業" : "営業時間", hours || "要確認", status.hours ? "" : hoursBar(f,hours))) +
+            (["educational_institution","park"].includes(f.civic?.kind) ? "" : fact("clock", f.civic?.kind==="hospital" || phoneOnly ? "受付時間" : status.suspended ? "休業情報" : status.hours ? "本日の案内" : "営業時間", hours || "要確認", status.hours ? "" : hoursBar(f,hours))) +
             (closed ? fact("calendar", phoneOnly ? "休み" : "定休日", closed) : "") +
             (phoneOnly ? "" : fact("pin", "住所", address || "番地は確認中です", address ? copyBtn : "")) +
             (phone ? fact("call", "電話", phone) : "") +
           '</dl>' +
-          (officialNote ? '<p class="sheet-note">' + esc(f.memo) + '</p>' : "") +
+          (officialNote && !(special && status.hours && f.id===6002) ? '<p class="sheet-note">' + esc(f.memo) + '</p>' : "") +
+          (special ? '<p class="sheet-note"><strong>年末年始のご案内</strong><br>'+esc(f.special.summary)+
+            ' <a href="'+esc(f.special.source)+'" target="_blank" rel="noopener noreferrer">公式案内 ↗</a>（'+esc(f.special.checked)+'確認）</p>' : '') +
           visit(f) +
-          (f.description && !/候補|確認中|データ追加/.test(f.description) ?
+          (!status.suspended && f.description && !/候補|確認中|データ追加/.test(f.description) ?
             '<p class="sheet-description">' + esc(f.description) + '</p>' : "") +
           (tags.length ? '<ul class="sheet-tags">' + tags.slice(0, 5).map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : "") +
           surroundings(f) +
@@ -220,6 +215,13 @@
   function updateStatus() {
     clearTimeout(statusTimer);
     if (!active || document.hidden) return;
+    if (paintedDay !== new Date(Date.now()+32400000).toISOString().slice(0,10)) {
+      const scroll = find(".sheet-body").scrollTop;
+      const action = document.activeElement?.dataset.act;
+      paint(active);
+      find(".sheet-body").scrollTop = scroll;
+      if (action) find('[data-act="'+CSS.escape(action)+'"]')?.focus({preventScroll:true});
+    }
     const {status, phoneOnly, liveText} = info(active);
     const region = find(".sheet-status");
     const badge = region.firstElementChild;

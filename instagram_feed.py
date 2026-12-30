@@ -123,6 +123,15 @@ def generate(dest,origin,now=None):
         i=s['id']
         file=dest/f'places/{i}.html'
         if s.get('reviewed') is not True or not file.is_file(): continue
+        # 1.2 has no temporary closure state. Do not infer a permanent closure
+        # or allow the shop to be recommended until reopening is confirmed.
+        notice=s.get('temporaryNotice')
+        if notice and notice['start'] <= today and (not notice.get('end') or today <= notice['end']):
+            continue
+        special=s.get('special',{})
+        if special.get('source','').endswith('/doc/2026122800081/') and special['checked'] <= today <= max(special['days']):
+            # Suppress regular-hours posts while the municipal advisory is current.
+            continue
         html=file.read_text()
         target=f'data-listing="n{i}"' in html
         if not target and s['category'] not in {
@@ -213,11 +222,22 @@ def generate(dest,origin,now=None):
             path='/season#'+anchor
             add('features',anchor+'_2026',path,'中津市',city+doc+'/','2026-12-29',end,'published',
                 'high',url=origin+path,title=title,published_on='2026-12-28')
+    advisory=season.partition('<section id="closures">')[2].partition('</section>')[0]
+    title='中津市の観光施設の年末年始休業'
+    source=city+'2026122800081/'
+    if title in advisory and source in advisory and '2027-01-05' in advisory:
+        path='/season#closures'
+        add('features','closures_2026',path,'中津市',source,'2026-12-30','2027-01-05',
+            'published','high',url=origin+path,title=title,published_on='2026-12-28')
     # Suppress stale calendar entries when a newer city headline flags a change.
     for item in feed['events']:
         if item['status']!='scheduled': continue
         for note in news.get('events',[]):
             if (item['source_url']==city+note['id']+'/' and re.search('中止|延期|取りやめ',note['title'])):
+                dates=re.findall(r'(\d{1,2})月(\d{1,2})日',note['title'])
+                if dates and item['starts_on']==item['ends_on'] and not any(
+                    item['starts_on'].endswith(f'-{int(m):02d}-{int(d):02d}') for m,d in dates):
+                    continue
                 item['status']='postponed' if '延期' in note['title'] else 'cancelled'
                 item['priority']='urgent'
                 item['post_allowed']=False

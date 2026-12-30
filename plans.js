@@ -214,7 +214,7 @@
     if(!id('placeTotal')||typeof state==='undefined')return;
     const n=state.favorites.length;
     id('placeTotal').textContent=n+'件';
-    const empty=!n && !state.keyword && !state.openNowOnly && !id('reviewOnly').checked;
+    const empty=!n && !state.keyword && !state.openNowOnly && !id('reviewOnly').checked && !id('hasParking').checked && !id('booking').value;
     id('savedDirectory').classList.toggle('no-saved',empty);
     document.querySelector('.starters').hidden=!empty;
 

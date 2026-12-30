@@ -1,0 +1,4 @@
+.visit-alert{line-height:1.7;margin:0 0 1.2rem;border-left:4px solid #e07b39;padding:12px 15px;background:#fff3dd;color:#542d14;overflow-wrap:anywhere}
+.visit-alert strong{font-size:1.06rem}
+.visit-alert a{display:inline-block;padding-top:5px;color:#155d4c}
+.visit-alert[data-current] strong{color:#983919}

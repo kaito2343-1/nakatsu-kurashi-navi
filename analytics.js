@@ -77,7 +77,7 @@
 
   const panel = document.createElement("details");
   panel.style.cssText = "margin:16px auto 124px;max-width:640px;padding:14px;background:white;color:#153c32;font:14px/1.8 system-ui";
-  panel.innerHTML = '<summary style="cursor:pointer">アクセス解析の設定・プライバシーポリシー</summary><p>中津暮らしナビのアクセス解析に関するプライバシーポリシー：当サイトは利用状況の把握と改善のため、同意した方に限り Google Analytics 4 を使用します。Google に閲覧ページ（検索語や URL のクエリ・ハッシュを除く）、外部参照元のサイト、対象の飲食・小売店の詳細画面を開いた際の掲載ID、表示形式、直前の特集の種類、Instagram用の案内ページで選んだ項目と指定のキャンペーン識別子、操作の種類（電話・地図・掲載依頼リンクのクリック、関心を示した掲載プランの種類、日程の選択、検索の実行）、閲覧・利用状況、ブラウザ・端末等に関する情報が送信されます。氏名・問い合わせ内容・フォーム入力・電話番号・地図リンクの詳細は計測イベントに含めません。Cookie 等の識別子を利用しますが、広告用のデータ収集・パーソナライズは無効に設定しています。</p><p>Google によるデータの取り扱いについては <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> と <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a> をご覧ください。アクセス解析への同意は任意で、ここからいつでも変更・撤回できます。拒否しても通常のサイト閲覧に影響はありません。</p><button type="button">同意する</button> <button type="button">同意しない</button>';
+  panel.innerHTML = '<summary style="cursor:pointer">アクセス解析の設定・プライバシーポリシー</summary><p>中津暮らしナビのアクセス解析に関するプライバシーポリシー：当サイトは利用状況の把握と改善のため、同意した方に限り Google Analytics 4 を使用します。Google に閲覧ページ（検索語や URL のクエリ・ハッシュを除く）、外部参照元のサイト、対象の飲食・小売店の詳細画面を開いた際の掲載ID、表示形式、直前の特集の種類、Instagram用の案内ページで選んだ項目と指定のキャンペーン識別子、操作の種類（電話・地図・掲載依頼リンクのクリック、関心を示した掲載プランの種類、日程の選択、検索の実行、検索の種類と結果の有無、絞り込みの種類、詳細を開く前の離脱）、閲覧・利用状況、ブラウザ・端末等に関する情報が送信されます。氏名・問い合わせ内容・フォーム入力・電話番号・地図リンクの詳細は計測イベントに含めません。Cookie 等の識別子を利用しますが、広告用のデータ収集・パーソナライズは無効に設定しています。</p><p>Google によるデータの取り扱いについては <a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> と <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a> をご覧ください。アクセス解析への同意は任意で、ここからいつでも変更・撤回できます。拒否しても通常のサイト閲覧に影響はありません。</p><button type="button">同意する</button> <button type="button">同意しない</button>';
   panel.open = !choice || optedOut || !canStore;
   document.body.append(panel);
   const stop = () => { window["ga-disable-" + id] = true; };
@@ -197,9 +197,39 @@
     else if (a.protocol === "tel:") tag("event", "phone_click",detail);
     else if (a.hostname === "www.google.com" && a.pathname.startsWith("/maps")) tag("event", "map_click",detail);
   });
+  // Only a fixed public vocabulary. No free text, counts, saved lists or coordinates.
+  const publicTerms = new Map([
+    ["からあげ","karaage"],["唐揚げ","karaage"],["カフェ","cafe"],["ラーメン","ramen"],
+    ["ランチ","lunch"],["居酒屋","izakaya"],["スーパー","market"],["駐車場","parking"]
+  ]);
+  function result() {
+    const size = document.getElementById("resultCount")?.dataset.size;
+    return !size ? "unknown" : size === "0" ? "empty" : "matches";
+  }
+  let browsing = false;
   document.addEventListener("submit", event => {
-    if (!window["ga-disable-" + id] && event.target.matches(".j-search,#searchForm")) tag("event","directory_search");
+    if (window["ga-disable-" + id] || !event.target.matches(".j-search,#searchForm")) return;
+    if (route === "favorites.html") return tag("event","directory_search");
+    const term = event.target.querySelector("input")?.value.trim().normalize("NFKC");
+    browsing = route === "shops.html";
+    tag("event","directory_search",{term_group:publicTerms.get(term) || "other",result_state:result()});
   });
+  if (route === "shops.html") {
+    const filters = new Map([["booking","booking"],["hasParking","parking"],["openNowToggle","open_now"]]);
+    document.addEventListener("change", event => {
+      const kind = filters.get(event.target.id);
+      if (window["ga-disable-" + id] || !kind || !event.isTrusted) return;
+      browsing = true;
+      tag("event","directory_filter",{filter_type:kind,result_state:result()});
+    });
+    document.addEventListener("click", event => {
+      if (event.target.closest?.("[data-place],.map-btn,.tel-btn,.share-btn,.fav-btn")) browsing=false;
+    },true);
+    window.addEventListener("pagehide", () => {
+      if (browsing && !window["ga-disable-" + id]) tag("event","directory_leave",{result_state:result()});
+      browsing=false;
+    });
+  }
   const script = document.createElement("script");
   script.async = true;
   script.referrerPolicy = "no-referrer";

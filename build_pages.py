@@ -22,7 +22,7 @@ def render(dest, origin, preview):
     (dest/'robots.txt').write_text('User-agent: *\n'+('Disallow: /\n' if preview else 'Allow: /\nSitemap: '+origin+'/sitemap.xml\n'))
     for p in [*dest.rglob('*.html'),dest/'sitemap.xml',dest/'sitemap.txt']:
         text=p.read_text()
-        text=re.sub(r'analytics\.js\?v=\d+', 'analytics.js?v=12', text)
+        text=re.sub(r'analytics\.js\?v=\d+', 'analytics.js?v=13', text)
         text=re.sub(re.escape(origin)+r'/([A-Za-z0-9/_-]+)\.html',lambda m:origin+'/'+m[1].removesuffix('index') if m[1] in ('index','places/index') else origin+'/'+m[1],text)
         text=re.sub(r'href="((?:\.\./)?(?:places/)?)([a-z0-9-]+)\.html(?=["?#])',lambda m:'href="'+(m[1] or './') if m[2]=='index' else 'href="'+m[1]+m[2],text)
         p.write_text(text)
@@ -65,10 +65,31 @@ def render(dest, origin, preview):
         for page in ('shop-dashboard','owner','report'):
             for suffix in ('','.html'):
                 headers.write('/'+page+suffix+'\n  Cache-Control: private, no-store\n')
-    for path in (dest/'sitemap.txt').read_text().splitlines():
+    # A redirect, duplicate or non-canonical URL in the release sitemap is a build error.
+    from xml.etree import ElementTree as ET
+    urls = [node.text for node in ET.parse(dest/'sitemap.xml').findall('.//{*}loc')]
+    if not urls or len(set(urls)) != len(urls) or urls != (dest/'sitemap.txt').read_text().splitlines():
+        raise ValueError('Sitemap disagreement')
+    with (dest/'_headers').open('a') as headers:
+        for file in ('sitemap.xml','sitemap.txt','robots.txt'):
+            headers.write('/'+file+'\n  Cache-Control: public, max-age=300, must-revalidate\n')
+    for path in urls:
         relative = path.removeprefix(origin+'/')
         assert path.startswith(origin+'/') and not relative.endswith('.html')
-        assert (dest/(relative+'index.html' if not relative or relative.endswith('/') else relative+'.html')).is_file(),relative
+        target = dest/(relative+'index.html' if not relative or relative.endswith('/') else relative+'.html')
+        text=target.read_text()
+        if re.findall(r'<link rel="canonical" href="([^"]+)"',text)!=[path] or re.search(r'<meta name="robots" content="[^"]*noindex',text,re.I):
+            raise ValueError('Unindexable sitemap URL: '+path)
+        if re.fullmatch(r'places/[0-9]+', relative):
+            title = re.search(r'<h1>(.*?)</h1>',text)[1]
+            from html import unescape
+            crumbs = {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[
+                {'@type':'ListItem','position':1,'name':'中津暮らしナビ','item':origin+'/'},
+                {'@type':'ListItem','position':2,'name':'お店・施設一覧','item':origin+'/places/'},
+                {'@type':'ListItem','position':3,'name':unescape(title),'item':path}]}
+            block=json.dumps(crumbs,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+            target.write_text(text.replace('</head>','<script type="application/ld+json">'+block+'</script></head>',1))
+
 
     from instagram_feed import generate
     generate(dest,origin)

@@ -26,6 +26,9 @@ def generate(root, rows):
         data = json.dumps(schema, ensure_ascii=False).replace('<', r'\u003c')
         dest = root / (path if path.endswith('.html') else path+'index.html')
         extra_css='<link rel="stylesheet" href="../directory-groups.css?v=1">' if path=='places/' else ''
+        if 'class="visit-alert"' in body:
+            extra_css += '<link rel="stylesheet" href="../hours-alert.css?v=1">'
+            if 'data-through=' in body: extra_css += '<script src="../hours-alert.js?v=1" defer></script>'
         dest.write_text(f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{e(description)}">
@@ -57,7 +60,23 @@ def generate(root, rows):
         schema['address']={'@type':'PostalAddress','addressCountry':'JP','addressRegion':'大分県','addressLocality':'中津市','streetAddress':addr.removeprefix('大分県中津市')}
         desc = f'{f["name"]}（{addr}）'
         facts = ''
+        notice = f.get('temporaryNotice')
+        special = f.get('special')
+        visit = f.get('visitInfo')
+        alert = ''
+        if notice:
+            desc += 'は休業中です。'
+            alert = (f'<aside class="visit-alert"><strong>休業中</strong><br>{e(notice["summary"])}<br>'
+                     f'<a href="{e(notice["source"])}">店舗公式の休業案内</a>（{e(notice["checked"])}確認）</aside>')
+        elif special:
+            end = max(special['days'])
+            start = min(special['days'])
+            alert = (f'<aside class="visit-alert" data-from="{start}" data-through="{end}">'
+                     f'<strong>2026年末〜2027年始</strong><br>{e(special["summary"])}<br>'
+                     f'<a href="{e(special["source"])}">公式発表</a>（{e(special["checked"])}確認）</aside>')
         for key,label in [('address','住所'),('hours','通常時間'),('closed','休み'),('phone','電話')]:
+            if notice and key in ('hours','closed'): continue
+            if special and key=='closed': label='通常の休み'
             value = f.get(key,'')
             if not value or '確認中' in value or '要確認' in value: continue
             if key=='hours' and f.get('civic',{}).get('kind')=='hospital': label='外来受付時間'
@@ -67,9 +86,14 @@ def generate(root, rows):
                 schema['telephone']=value
             if key=='hours': desc += 'の通常時間は'+value+'。'
             facts += f'<dt>{label}</dt><dd>{display}</dd>'
-        if f.get('special'):
-            s=f['special']
-            facts += f'<dt>年末年始</dt><dd>2026年末〜2027年始　{e(s["summary"])} <a href="{e(s["source"])}">公式発表</a>（{s["checked"]}確認）</dd>'
+        if visit:
+            for label, value in [('駐車場',visit.get('parking')),('予約',visit.get('reservation')),
+                                 ('サービス','・'.join(visit.get('services',[])))]:
+                if value: facts += f'<dt>{label}</dt><dd>{e(value)}</dd>'
+            facts += f'<dt>利用案内</dt><dd><a href="{e(visit["source"])}">公式情報</a>（{e(visit["checked"])}確認）</dd>'
+        if f.get('instagram') and f.get('instagramChecked'):
+            handle = f['instagram'].rstrip('/').split('/')[-1]
+            facts += f'<dt>公式SNS</dt><dd><a href="{e(f["instagram"])}">Instagram @{e(handle)}</a>（{e(f["instagramChecked"])}確認）</dd>'
         info = '公式サイト・店舗検索' if f.get('directoryLink') else '公式情報を見る'
         if f.get('hoursSource'):
             facts += f'<dt>営業時間の出典</dt><dd><a href="{e(f["hoursSource"])}">公式案内</a>（{e(f["hoursChecked"])}確認）</dd>'
@@ -81,7 +105,7 @@ def generate(root, rows):
         if photo and photo['name']==f['name']:
             schema['image']=BASE+photo['src']
             figure = f"""<figure><img src="../{e(photo['src'])}" alt="{name}の外観"><figcaption>{e(photo['date'])}撮影・<a href="{e(photo['source'])}">{e(photo['author'])}</a> / <a href="{e(photo['licenseUrl'])}">{e(photo['license'])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>"""
-        note = e(f.get('memo',''))
+        note = '' if notice else e(f.get('memo',''))
         if f.get('calendar',{}).get('rule') == 'raffine' and f.get('hoursChecked') and note == '最終受付は19:30。':
             note = ''
         credit = '<p>一部の座標は<a href="https://data.bodik.jp/dataset/442038_public">中津市公共施設一覧（中津市）</a>を加工して作成（2024年9月18日時点・<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）</p>' if f.get('point',{}).get('asOf') else ''
@@ -95,7 +119,7 @@ def generate(root, rows):
         elif f.get('fieldReview') and f.get('point'):
             credit += '<p><a href="'+e(f['point']['source'])+'">位置情報の出典</a></p>'
         # Broad rain-day fallback labels combine unrelated places. Never recommend across those categories.
-        related = [other for other in rows if other.get('reviewed') and other['id'] != i and
+        related = [other for other in rows if other.get('reviewed') and not other.get('temporaryNotice') and other['id'] != i and
                    category_label(other) == category_label(f) and f['category'] != '雨の日に行ける場所']
         more = ''
         if related:
@@ -107,7 +131,7 @@ def generate(root, rows):
         eligible = f['category'] in SHOP_CATEGORIES or i in (20,21,2084)
         confirmation = e(f["sourceMemo"]) if f.get("civic") else '確認。臨時休業や特別営業時間は公式情報をご確認ください。'
         body = f"""<a href="./">お店・施設一覧へ</a>
-<h1>{name}</h1>{figure}<dl>{facts}</dl>
+<h1>{name}</h1>{alert}{figure}<dl>{facts}</dl>
 <p>{note}</p>{credit}<nav><a href="{maps}">地図を見る</a><a href="{e(official)}">{info}</a></nav>
 <p class="note">{e(f['updatedAt'])} {confirmation}</p>
 <a class="primary" href="{detail}">ナビで詳細を見る・お気に入りに追加 →</a>{more}"""

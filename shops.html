@@ -14,24 +14,24 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="town.css?v=6">
 <link rel="stylesheet" href="directory-search.css?v=2">
-<link rel="stylesheet" href="place-detail.css?v=5">
+<link rel="stylesheet" href="place-detail.css?v=6">
 <link rel="stylesheet" href="postcards.css?v=3">
 <link rel="stylesheet" href="explore.css?v=9">
 <script defer src="town.js?v=6"></script>
 <script defer src="analytics.js?v=8"></script>
-<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="listings.bin?v=9">
-<link rel="preload" as="script" href="catalog-runtime.js?v=8">
-<link rel="preload" as="script" href="core-upgrade.js?v=23">
-<link rel="preload" as="script" href="place-detail.js?v=12">
+<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="listings.bin?v=10">
+<link rel="preload" as="script" href="catalog-runtime.js?v=9">
+<link rel="preload" as="script" href="core-upgrade.js?v=24">
+<link rel="preload" as="script" href="place-detail.js?v=13">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
 <link rel="preload" as="script" href="shop-profile-public.js?v=6">
 <link rel="preload" as="script" href="dynamic-facilities-extra.js?v=8">
 <link rel="preload" as="script" href="photo-catalog.js?v=4">
-<link rel="preload" as="script" href="phase2-features.js?v=11">
-<link rel="preload" as="script" href="search-ux-upgrade.js?v=8">
-<link rel="preload" as="script" href="nearby.js?v=4">
+<link rel="preload" as="script" href="phase2-features.js?v=12">
+<link rel="preload" as="script" href="search-ux-upgrade.js?v=9">
+<link rel="preload" as="script" href="nearby.js?v=5">
 <link rel="preload" as="script" href="explore.js?v=7">
-<script defer src="app-shell.js?v=48"></script>
+<script defer src="app-shell.js?v=49"></script>
 </head><body data-page="shops" id="top">
 <a href="#main" class="skip-town">本文へ移動</a>
 <!-- frame -->
@@ -59,8 +59,16 @@
 <div class="category-bar"><nav class="category-scroll" id="categoryScroll" aria-label="カテゴリで絞り込み"></nav></div>
 <div class="filter-row"><label><input type="checkbox" id="openNowToggle">営業中の目安</label><label><input type="checkbox" id="reviewOnly">確認日あり</label>
 <button type="button" id="favOnlyBtn" aria-pressed="false">お気に入り</button><button id="pictures" aria-pressed="false" disabled>写真あり</button></div>
+<div class="visit-filters" role="group" aria-label="駐車場と予約">
+ <label><input type="checkbox" id="hasParking">駐車場あり</label>
+ <label><span class="visually-hidden">予約の条件</span><select id="booking">
+  <option value="">予約の条件</option><option value="seat">席を予約可</option>
+  <option value="pickup">受取予約可</option><option value="walkin">予約なしで来店可</option>
+ </select></label>
+</div>
+<p id="visitNote" hidden>公式案内で条件を確認できた施設のみ表示しています。空き状況は各店舗にご確認ください。</p>
 <div class="view-tools">
-<button id="nearby" aria-pressed="false" aria-describedby="locationHelp" disabled><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 2v4m0 12v4M2 12h4m12 0h4m-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg><span>現在地順</span></button>
+<button id="nearby" aria-pressed="false" aria-describedby="locationHelp" disabled><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 2v4m0 12v4M2 12h4m12 0h4m-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg><span>近い順</span></button>
 <button id="landmark" aria-haspopup="dialog" aria-pressed="false" disabled><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 22V3m0 1c5-6 9 5 15-1v11c-6 6-10-5-15 1"/></svg><span>出発地を選ぶ</span></button>
 <button id="showMap" aria-expanded="false" aria-controls="mapPanel" disabled><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>地図で探す</span></button>
 

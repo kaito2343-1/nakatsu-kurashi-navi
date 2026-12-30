@@ -52,7 +52,7 @@ with Server(("127.0.0.1",0),Handler) as server, sync_playwright() as p:
         && s(20,'2027-01-01T00:30:00Z')==='open'
         && s(6001,'2027-01-07T13:10:00Z')==='open'
         && s(6002,'2026-12-24T06:00:00Z')==='open'
-        && s(6002,'2027-01-01T06:00:00Z')==='unknown';
+        && s(6002,'2027-01-01T06:00:00Z')==='closed' && s(6002,'2027-01-04T06:00:00Z')==='open';
     }""")
     assert not errors,errors
     print("7 original articles, 8 images/credits, 5 detail links, 4 widths, dates and photo size OK")

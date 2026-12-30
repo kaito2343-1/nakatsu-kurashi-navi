@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 from public_site import Handler, Server
 
 
-def offline(browser, origin):
+def offline(browser, origin, server):
     ctx = browser.new_context(viewport={"width": 390, "height": 844})
     ctx.route("https://**", lambda r: r.abort())
     page = ctx.new_page()
@@ -19,6 +19,10 @@ def offline(browser, origin):
         return (await cache.keys()).map(r=>r.url)
     }""")
     assert all(k.startswith(origin) and "admin" not in k and "dashboard" not in k for k in keys)
+    # Some Chromium versions still allow requests initiated within a worker
+    # when only the page context is offline. Remove the server as well.
+    server.shutdown()
+    server.server_close()
     ctx.set_offline(True)
     for path, selector in [
         ("shops.html?q=まくどなるど", "#resultCount"),
@@ -124,5 +128,5 @@ if __name__ == "__main__":
         browser = getattr(p, os.getenv("ENGINE", "chromium")).launch(executable_path=os.getenv("BROWSER_PATH"))
         journeys(browser, base)
         if browser.browser_type.name == "chromium":
-            offline(browser, base)
+            offline(browser, base, server)
         browser.close()

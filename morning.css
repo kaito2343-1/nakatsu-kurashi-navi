@@ -46,14 +46,15 @@ body[data-page] .j-search #homeKeyword:focus-visible{outline:none!important}
 .daily a{border-radius:0;border:0;min-height:72px;gap:5px;background:none;line-height:1.45;font-size:15px;color:#154f49}
 .daily a+a{border-left:1px solid #d9e7df}
 .daily svg{width:25px;height:25px}
-.today-links{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin-top:12px;gap:9px}
+.today-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;margin-top:12px;gap:9px}
 .today-links a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:51px;font-size:15px;font-weight:700;line-height:1.6;letter-spacing:.01em}
 .today-links #holidayGuide{grid-column:1/-1;padding:8px 14px;justify-content:flex-start;background:#fff5e3;color:#653618;border-radius:11px}
 #holidayGuide b{background:#b94d18;color:white;font-size:13px;border-radius:5px;padding:2px 8px;white-space:nowrap;flex:none}
 #holidayGuide:after{content:"›";font-size:21px;margin-left:auto}
 .today-links strong{color:var(--sea)}
-#weekLink{position:relative}
-#weekLink:before{content:"";height:20px;width:1px;background:var(--line);position:absolute;left:-5px}
+.today-links a:not(#holidayGuide){font-size:clamp(13px,3.5vw,15px);gap:4px;position:relative;white-space:nowrap}
+@media(max-width:365px){.today-links a:not(#holidayGuide) strong{display:none}}
+#tomorrowLink:before,#weekLink:before{content:"";height:20px;width:1px;background:var(--line);position:absolute;left:-5px}
 .journal .sections{background:none;color:var(--sea);border-top:1px solid var(--line);padding:7px 0 0;border-radius:0}
 .sections a+a:before{background:var(--line)}
 .journal .outing{margin:0;padding:0}

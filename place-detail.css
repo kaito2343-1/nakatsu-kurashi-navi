@@ -225,3 +225,18 @@ html.place-modal, html.place-modal body { overflow: hidden !important; overscrol
 #placeSheet #placeTitle{font-size:clamp(20px,5.2vw,26px);font-weight:800;line-height:1.45;letter-spacing:0}
 #placeSheet :where(dt,dd,p){line-height:1.7}
 #placeSheet .sheet-actions a{font-size:15px;min-height:48px}
+
+/* Source-confirmed visit options across search and saved places. */
+#main .visit-filters{display:grid;grid-template-columns:minmax(115px, .86fr) minmax(0, 1.24fr);align-items:center;gap:8px;margin-block:7px}
+#main .visit-filters label,#main .saved-order{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:650;color:#16283f;min-height:44px;min-width:0}
+#main .visit-filters label:first-child{justify-content:center;background:white;border:1px solid #9dbeb8;border-radius:11px;cursor:pointer}
+#main .visit-filters label:has(:checked:not(option)){background:#e6f4ed;border-color:#2e7d6b}
+#main .visit-filters input{margin:0;accent-color:#126459;width:18px;height:18px}
+#main .visit-filters select,#main .saved-order select{flex:1;min-width:0;min-height:44px;border:1px solid #9dbeb8;border-radius:11px;background:white;font:inherit;font-size:16px;color:#164e46;padding:5px 7px}
+#main #booking:has(option:checked:not([value=""])){background:#e6f4ed;border-color:#2e7d6b}
+#main #visitNote{font-size:13px;color:#475968;line-height:1.55;margin:4px 0 10px}
+#main .saved-order{justify-content:flex-end;gap:12px;margin-top:10px}
+#main .saved-order select{max-width:192px}
+#main #savedDirectory.no-saved :is(.visit-filters,.saved-order,#visitNote){display:none}
+#main .place-card .access-line{align-self:flex-start;margin:6px 0 2px;border-radius:6px;color:#155d4c;background:#e7f4ef;font-size:14px;font-weight:650;line-height:1.6;padding:5px 10px}
+@media(max-width:355px){#main .visit-filters{grid-template-columns:108px minmax(0,1fr);gap:6px}#main .visit-filters label{font-size:13px}}

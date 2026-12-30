@@ -22,6 +22,14 @@
     const slot = place.special.days[day.toISOString().slice(0,10)];
     if (!slot || slot === "regular") return null;
     const minute = day.getUTCHours()*60 + day.getUTCMinutes();
+    if (slot === "garden")
+      return {...closed("館内休館"), hours:"庭園は無料開放"};
+    if (slot === "bothClosed")
+      return {...closed("物産館・レストラン休業"), hours:"物産館・レストランともに休み"};
+    if (slot === "shopOnly") {
+      const status = minute>=540 && minute<1020 ? open("物産館の営業時間内（目安）") : outside;
+      return {...status, hours:"物産館 9:00〜17:00（通常）／レストラン休業"};
+    }
     if (slot === "break") {
       const status = minute < 630 || minute >= 1260 ? outside :
         minute >= 900 && minute < 1020 ? closed("中休み") :
@@ -50,6 +58,12 @@
   }
 
   function evaluate(place, day) {
+    const notice = place.temporaryNotice;
+    if (notice && Number.isFinite(day.getTime())) {
+      const date = day.toISOString().slice(0,10);
+      if (date >= notice.start && (!notice.end || date <= notice.end))
+        return {...closed("休業中"), hours:notice.summary, suspended:true};
+    }
     const override = special(place, day);
     if (override) return override;
     const schedule = place.calendar;

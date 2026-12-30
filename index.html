@@ -16,25 +16,25 @@
 <link rel="stylesheet" href="town.css?v=6">
 <link rel="stylesheet" href="day.css?v=1">
 <link rel="stylesheet" href="journal.css?v=15">
-<link rel="stylesheet" href="place-detail.css?v=5">
+<link rel="stylesheet" href="place-detail.css?v=6">
 <link rel="stylesheet" href="postcards.css?v=3">
 <link rel="stylesheet" href="today.css?v=5">
-<link rel="stylesheet" href="morning.css?v=1">
+<link rel="stylesheet" href="morning.css?v=2">
 <script defer src="town.js?v=6"></script>
 <script defer src="analytics.js?v=8"></script>
-<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="listings.bin?v=9">
+<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="listings.bin?v=10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中津暮らしナビ","inLanguage":"ja","url":"https://kaito2343-1.github.io/nakatsu-kurashi-navi/"}</script>
-<script defer src="plans.js?v=1"></script>
-<script defer src="journal.js?v=21"></script>
+<script defer src="plans.js?v=2"></script>
+<script defer src="journal.js?v=22"></script>
 <script defer src="today.js?v=7"></script>
-<link rel="preload" as="script" href="catalog-runtime.js?v=8">
-<link rel="preload" as="script" href="core-upgrade.js?v=23">
-<link rel="preload" as="script" href="place-detail.js?v=12">
+<link rel="preload" as="script" href="catalog-runtime.js?v=9">
+<link rel="preload" as="script" href="core-upgrade.js?v=24">
+<link rel="preload" as="script" href="place-detail.js?v=13">
 <link rel="preload" as="script" href="supabase-config.js?v=3">
 <link rel="preload" as="script" href="shop-profile-public.js?v=6">
 <link rel="preload" as="script" href="dynamic-facilities-extra.js?v=8">
 <link rel="preload" as="script" href="photo-catalog.js?v=4">
-<script defer src="app-shell.js?v=48"></script>
+<script defer src="app-shell.js?v=49"></script>
 </head><body data-page="home" id="top">
 <a href="#homeMain" class="skip-town">本文へ移動</a>
 <!-- frame -->
@@ -152,8 +152,8 @@
  <div class="j-title"><h2 id="todayName"><img src="photos/nakakura.webp" width="33" height="33" alt="なかくら">きょうの中津</h2><a href="#localDesk">暮らしの案内 →</a></div>
 <nav class="daily" aria-label="生活の早見表"><a href="https://www.city-nakatsu.jp/doc/2025051900015/" aria-label="休日当番医（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>当番医</a><a href="https://www.city-nakatsu.jp/doc/2026011900120/" aria-label="地区別ごみ収集（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>ごみ収集</a><a href="https://www.city-nakatsu.jp/doc/2012042300039/" aria-label="バスの時刻表（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M5 18V6q0-3 7-3t7 3v12H5Zm0-11h14M5 13h14M8 16h1m6 0h1M7 19v2m10-2v2"/></svg>バス時刻</a><a href="https://www.pref.oita.jp/soshiki/18700/dourokisei.html" aria-label="道路の通行規制（外部サイト）"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 20 8 4m13 16L16 4M12 5v2m0 4v2m0 4v3"/></svg>道路規制</a></nav>
 <div class="today-links">
- <a id="holidayGuide" href="#winterShops" hidden><b>年末年始</b>お店の特別営業時間を見る</a>
- <a href="#events" id="tEvents">今日の催し</a><a href="#events" id="weekLink">今週末の催し</a>
+ <a id="holidayGuide" href="#winterShops" hidden><b>年末年始</b>施設の休館日・お店の営業時間</a>
+ <a href="#events" id="tEvents">今日の催し</a><a href="#events" id="tomorrowLink">明日の催し</a><a href="#events" id="weekLink">今週末の催し</a>
 </div>
 <nav class="sections" aria-label="中津の新着">
  <a href="#cityUpdates"><b>市の新着</b><span id="topHeadline">中津市からのお知らせを見る</span></a>
@@ -193,11 +193,18 @@
 
 <section id="localDesk" class="j-section">
  <div class="j-title"><h2>暮らしの案内</h2><a href="#life">子育て・窓口 →</a></div>
- <a id="holidayBus" href="season.html">年末年始のバス・窓口・地域行事 →</a>
+ <a id="holidayBus" href="season.html">年末年始の休館日・バス・窓口 →</a>
  <a id="tAlert" hidden></a>
  <details id="winterShops" hidden>
-  <summary>年末年始のお店の営業時間</summary>
+  <summary>年末年始のお店・施設の営業時間</summary>
   <div>
+   <a href="shops.html?place=22">中津城（元日は館内休館）<span>詳細 →</span></a>
+   <a href="shops.html?place=6002">道の駅やまくに（部門別の休み）<span>詳細 →</span></a>
+   <a href="shops.html?place=23">福澤諭吉旧居・福澤記念館<span>詳細 →</span></a>
+   <a href="shops.html?place=2072">中津市歴史博物館<span>詳細 →</span></a>
+   <a href="shops.html?place=4076">耶馬溪サイクリングターミナル<span>詳細 →</span></a>
+   <a href="shops.html?place=4077">耶馬トピア<span>詳細 →</span></a>
+   <a href="shops.html?place=4078">もみじの湯<span>詳細 →</span></a>
    <a href="shops.html?place=2029">ミスタードーナツ ゆめタウン中津ショップ<span>詳細 →</span></a>
    <a href="shops.html?place=6003">珈琲館 ゆめタウン中津店<span>詳細 →</span></a>
    <a href="shops.html?place=809">や台ずし 中津駅南口町（寿司）<span>詳細 →</span></a>

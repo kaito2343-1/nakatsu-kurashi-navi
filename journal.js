@@ -26,7 +26,7 @@
     ['park','なかつプレーパーク 外あそびの日'],['play','なかつプレーパーク おっちょるデー'],
     ['futsal','耶馬溪フットサル交流大会'],['sports','3世代交流耶馬溪軽スポーツ大会']
   ]);
-  function updateEvents(rows){
+  function updateEvents(rows, notices){
     if(!Array.isArray(rows))return;
     const extra=new Map();
     for(const r of rows){
@@ -35,10 +35,22 @@
       const venue=park?'中津市教育福祉センター横・10〜12時。雨天時は要確認':'やばすぽ・チーム申込制。締切・空き状況は市の案内へ';
       extra.set(r.kind+r.start,[r.start,r.start,types.get(r.kind),venue,r.doc,false,['子ども向け',...(park&&r.free===true?['無料']:[])],r.date]);
     }
-    events=manual.concat([...extra.values()]).sort((a,b)=>a[1].localeCompare(b[1]));
+    // A single city article can cover several dates. A dated cancellation of
+    // one occurrence must not suppress the next occurrence of the same event.
+    const warnings = (Array.isArray(notices) ? notices : [])
+      .filter(n => /中止|延期|取りやめ/.test(n?.title) && /^\d{13}$/.test(n.id));
+    events=manual.concat([...extra.values()]).filter(([start,end,,,source]) => {
+      const doc = String(source).replace(/^https:\/\/www\.city-nakatsu\.jp\/doc\/(\d+)\/$/,"$1");
+      return !warnings.some(n => {
+        if (String(n.id)!==doc) return false;
+        const dates = [...n.title.normalize("NFKC").matchAll(/(\d{1,2})月(\d{1,2})日/g)];
+        return !dates.length || start !== end || dates.some(([,m,d]) =>
+          Number(m)===Number(start.slice(5,7)) && Number(d)===Number(start.slice(8)));
+      });
+    }).sort((a,b)=>a[1].localeCompare(b[1]));
     draw();
   }
-  document.addEventListener('town:calendar',e=>updateEvents(e.detail));
+  document.addEventListener('town:calendar',e=>updateEvents(e.detail?.rows,e.detail?.notices));
   const field = document.querySelector("#eventDay");
   const list = document.querySelector("#dates");
   const today = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
@@ -46,7 +58,16 @@
   const word=document.getElementById('eventWord');
   const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
   word.addEventListener('input',()=>draw());
-  let mode = "0";
+  const preset = new URLSearchParams(location.search).get("when");
+  let mode = ({tomorrow:"1",weekend:"weekend",today:"0"})[preset] || "0";
+  if (!["0","1","weekend"].includes(mode)) mode = "0";
+  if (location.hash === "#events" && ["0","1","weekend","next","all"].includes(history.state?.eventDayMode))
+    mode = history.state.eventDayMode;
+  function selectMode(value) {
+    mode=value;
+    try { history.replaceState({...history.state,eventDayMode:value},""); } catch {}
+    draw();
+  }
   const shifted = (iso,n) => new Date(Date.parse(iso+"T00:00:00Z")+n*86400000).toISOString().slice(0,10);
   const short = iso => iso.slice(5).replace("-","/");
   function days(period=mode) {
@@ -56,9 +77,9 @@
       if(period==="next"){const sat=dow===0?6:13-dow;return [shifted(now,sat),shifted(now,sat+1)];}
       return dow === 0 ? [now] : [shifted(now,6-dow),shifted(now,7-dow)];
     }
-    if (mode === "all") return [];
-    if (mode === "date") return [field.value];
-    return [shifted(now,Number(mode))];
+    if (period === "all") return [];
+    if (period === "date") return [field.value];
+    return [shifted(now,Number(period))];
   }
   function matches(day,start,end,museum) {
     if(museum==="library")return day>=start && day<=end && day!=="2027-02-16";
@@ -67,7 +88,7 @@
     return !museum || window.nakatsuHours?.evaluate(rule,new Date(day+"T12:00:00Z"))?.state !== "closed";
   }
   document.addEventListener('town:date',draw);
-  function countLink(id,title,count){
+  function eventLink(id,title){
     const el=document.getElementById(id);
     const n=document.createElement('strong');
     n.textContent='→';
@@ -80,11 +101,9 @@
       notice.hidden = now > "2026-12-30";
       notice.style.display = notice.hidden ? "none" : "block";
     }
-    const count = events.filter(([s,e,,, ,museum])=>matches(now,s,e,museum)).length;
-    countLink('tEvents','今日の催し',count);
-    const weekend=days('weekend');
-    const total=events.filter(([s,e,,,,museum])=>weekend.some(day=>matches(day,s,e,museum))).length;
-    countLink('weekLink','今週末の催し',total);
+    eventLink("tEvents","今日の催し");
+    eventLink("tomorrowLink","明日の催し");
+    eventLink("weekLink","今週末の催し");
     field.min = now;
     if (mode === "date" && (!field.value || field.value < now)) mode="0";
     const selected = days();
@@ -174,11 +193,11 @@
   }
   filters.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));draw();});
   clear.onclick=()=>{word.value="";filters.forEach(b=>b.setAttribute('aria-pressed','false'));filters[0].focus();draw();};
-  for(const id of ['weekLink','tEvents'])document.getElementById(id).addEventListener('click',()=>{word.value='';filters.forEach(b=>b.setAttribute('aria-pressed','false'));},true);
+  for(const id of ['weekLink','tEvents','tomorrowLink'])document.getElementById(id).addEventListener('click',()=>{word.value='';filters.forEach(b=>b.setAttribute('aria-pressed','false'));},true);
   let last=today();
   setInterval(()=>{if(last!==today()){last=today();draw();}},30000);
   field.addEventListener("change", () => { mode=field.value?"date":"all"; draw(); });
-  picks.forEach(button => button.onclick=()=>{ mode=button.dataset.offset || "all"; draw(); });
+  picks.forEach(button => button.onclick=()=>selectMode(button.dataset.offset || "all"));
   document.addEventListener("nakatsu:app-ready",draw);
   window.addEventListener("pageshow",draw);
   document.addEventListener("visibilitychange",draw);
@@ -321,7 +340,9 @@
   let saved;
   try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
   let current=usable(saved?.data) ? saved.data : initial;
-  const sendCalendar=()=>document.dispatchEvent(new CustomEvent('town:calendar',{detail:current.calendar}));
+  const sendCalendar=()=>document.dispatchEvent(new CustomEvent('town:calendar',{
+    detail:{rows:current.calendar || [],notices:current.events}
+  }));
   sendCalendar();
   render(current);
   const age=Date.now()-saved?.time;
@@ -485,6 +506,7 @@
   bar.hidden=false;
   bar.firstElementChild.onclick=()=>show(-1);
   bar.lastElementChild.onclick=()=>show(1);
+  document.getElementById('tomorrowLink').onclick=()=>document.querySelector('.day-picks [data-offset="1"]').click();
   document.getElementById('weekLink').onclick=()=>document.querySelector('[data-offset="weekend"]').click();
   const rail=document.querySelector('.editorial');
   rail.addEventListener('keydown',e=>{

@@ -54,6 +54,8 @@
     if (cached !== undefined) return cached;
     const source = [
       facility.name, displayCategory(facility), facility.description, facility.address,
+      facility.visitInfo?.parking ? "駐車場あり" : "", facility.visitInfo?.reservation,
+      facility.visitInfo?.services?.join(" "), facility.temporaryNotice?.summary,
       currentMemo(facility), (facility.tags || []).join(" "), (facility.aliases || []).join(" ")
     ].join(" ");
     const text = normalizeText(source);
@@ -202,12 +204,12 @@
       mapUrl: /^https?:\/\//i.test(f.mapUrl || "") ? f.mapUrl : ""
     });
     const status = window.getOpenStatus(f);
-    const live = window.nakatsuShopUpdates?.status(f);
+    const live = !status.suspended && window.nakatsuShopUpdates?.status(f);
     const liveText = live && live !== "臨時休業" ? live + "（" +
       new Date(f.shopStatus.updated).toLocaleTimeString("ja-JP", {
         timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit"
       }) + "更新）" : "";
-    const notes = [["店舗のおすすめ", f.recommendation], ["店舗からのお知らせ", f.shopNotice]]
+    const notes = status.suspended ? "" : [["店舗のおすすめ", f.recommendation], ["店舗からのお知らせ", f.shopNotice]]
       .filter(([, value]) => value)
       .map(([label, value]) => '<p class="shop-update"><strong>' + label + "</strong>" + safeText(value) + "</p>").join("");
     return { address, phone, tel, map, phoneOnly, status, liveText, notes,
@@ -219,8 +221,12 @@
   // 中津の曜日・時刻を使う。曖昧な記載や曜日ごとに異なる時間は推測しない。
   window.getOpenStatus = function (facility, at = Date.now()) {
     const unknown = { state: "unknown", label: "" };
+    if (facility.temporaryNotice) {
+      const closure = window.nakatsuHours?.evaluate(facility, new Date(at + 32400000));
+      if (closure?.suspended) return closure;
+    }
     if (window.nakatsuShopUpdates?.status(facility) === "臨時休業") {
-      return { state: "closed", label: "臨時休業" };
+      return { state: "closed", label: "臨時休業", hours:"店舗から休業のお知らせがあります" };
     }
     // A municipal address check is not confirmation of reception or consultation hours.
     if (facility.civic?.kind === "hospital") return {state:"unknown",label:"受診前に要確認"};
@@ -237,6 +243,10 @@
     const now = new Date(at + 9 * 3600000);
     const specific = window.nakatsuHours?.evaluate(facility, now);
     if (specific) return specific;
+    const mmdd = (now.getUTCMonth()+1)*100 + now.getUTCDate();
+    if (facility.id && !facility.ownerHours && !facility.calendar && (mmdd===1231 || mmdd<=103)
+        && !facility.special?.days?.[now.toISOString().slice(0,10)])
+      return {state:"unknown",label:"年末年始の営業を要確認"};
     const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
     let weekday = now.getUTCDay();
     const fullDay = /^24時間(営業)?$/.test(hours);
@@ -278,7 +288,12 @@
     const reviewedOnly = document.getElementById("reviewOnly")?.checked;
     const photosOnly = document.getElementById("pictures")?.getAttribute("aria-pressed") === "true";
     const directOnly = photosOnly && document.getElementById('directPhoto')?.checked;
+    const parking = document.getElementById("hasParking")?.checked;
+    const booking = document.getElementById("booking")?.value;
+    const order = document.getElementById("savedOrder")?.value;
     const results = facilities.filter(function (facility) {
+      if (parking && !facility.visitInfo?.parking) return false;
+      if (booking && facility.visitInfo?.booking !== booking) return false;
       if (photosOnly && !getFacilityImageUrl(facility)) {
         const shot = photoForCard(facility);
         if (!shot || (directOnly && shot.building)) return false;
@@ -297,6 +312,18 @@
       return true;
     });
     if (state.distances) return results.sort((a,b) => state.distances.get(a.id)-state.distances.get(b.id));
+    if (isFavoritesPage && order) {
+      if (order === "name") return results.sort((a,b) => a.name.localeCompare(b.name,"ja"));
+      const saved = new Map(state.favorites.map((id,index) => [id,index]));
+      results.sort((a,b) => saved.get(b.id)-saved.get(a.id));
+      if (order === "open") {
+        const rank = {open:0, unknown:1, closed:2};
+        const now = Date.now();
+        const score = new Map(results.map(f => [f,rank[window.getOpenStatus(f,now).state]]));
+        results.sort((a,b) => score.get(a)-score.get(b));
+      }
+      return results;
+    }
     if (photosOnly && !terms.length) {
       const direct = f => !!getFacilityImageUrl(f) || !!window.nakatsuPhoto?.(f);
       return results.sort((a,b)=>Number(direct(b))-Number(direct(a)));
@@ -460,6 +487,8 @@
       (preview ? '<dl class="place-preview">' + preview + '</dl>' :
         '<p class="card-desc">' + safeText(f.description || "詳しい情報は確認中です。") + '</p>') +
       (art ? '</div>' : '') +
+      (f.visitInfo?.parking || f.visitInfo?.reservation ? '<p class="access-line">' +
+        [f.visitInfo.parking && "駐車場 "+f.visitInfo.parking, f.visitInfo.reservation].filter(Boolean).map(safeText).join("　") + '</p>' : "") +
       info.notes +
       '<div class="card-actions">' +
         '<a class="place-open" ' + link + '>詳細を見る' + icon("arrow") + '</a>' +
@@ -580,7 +609,7 @@
     const initial = getPresetByKey(saved?.category ?? params.get("category"));
     state.category = initial && !isFavoritesPage ? initial.key : "all";
     state.keyword = (saved?.keyword ?? params.get("q") ?? "").trim();
-    state.openNowOnly = !isFavoritesPage && (saved?.openNowOnly ?? (params.get("open") === "1"));
+    state.openNowOnly = saved?.openNowOnly ?? (params.get("open") === "1");
     state.favoritesOnly = isFavoritesPage || saved?.favoritesOnly === true;
     state.keyword = state.keyword.slice(0,120);
     if (keywordInput) keywordInput.value = state.keyword;
@@ -589,6 +618,26 @@
       review.checked = saved?.reviewed ?? (params.get("reviewed") === "1");
       review.onchange = () => window.render();
       resetBtn.addEventListener("click", () => { review.checked = false; }, true);
+    }
+    const parking = document.getElementById("hasParking");
+    const booking = document.getElementById("booking");
+    const order = document.getElementById("savedOrder");
+    if (parking && booking) {
+      parking.checked = saved?.parking ?? params.get("parking") === "1";
+      const restore = (select,value) => {
+        if ([...select.options].some(option => option.value === value)) select.value = value;
+      };
+      restore(booking,saved?.booking ?? params.get("booking"));
+      if (order) restore(order,saved?.order);
+      for (const field of [parking,booking,order]) field?.addEventListener("change", () => window.render());
+      resetBtn.addEventListener("click", () => {
+        parking.checked = false;
+        booking.value = "";
+        if (order) order.value = "recent";
+      }, true);
+      document.addEventListener("nakatsu:rendered", () => {
+        document.getElementById("visitNote").hidden = !parking.checked && !booking.value;
+      });
     }
     if (openNowToggle) openNowToggle.checked = state.openNowOnly;
 
@@ -698,6 +747,31 @@
         loadFavorites();
         window.render();
       });
+      if (document.getElementById("cardList")) {
+        let previousDay = Math.floor((Date.now()+32400000)/86400000);
+        let lastSet;
+        document.addEventListener("nakatsu:rendered", () => {
+          lastSet = state.openNowOnly ? getFilteredFacilities().map(f=>f.id).join(",") : "";
+        });
+        const tick = () => {
+          if (document.hidden || document.querySelector("dialog[open]")) return;
+          const day = Math.floor((Date.now()+32400000)/86400000);
+          const changed = day !== previousDay;
+          previousDay = day;
+          if (changed || (state.openNowOnly && getFilteredFacilities().map(f=>f.id).join(",") !== lastSet))
+            return window.render();
+          for (const card of document.querySelectorAll(".place-card[data-id]")) {
+            const row = facilities.find(f => f.id === Number(card.dataset.id));
+            if (!row) continue;
+            const badge = card.querySelector(".place-state"), status = window.getOpenStatus(row);
+            if (badge && (!badge.classList.contains("is-"+status.state) || (status.label && badge.textContent !== status.label)))
+              return window.render();
+          }
+        };
+        const next = () => setTimeout(() => { tick(); next(); }, 60050 - Date.now()%60000);
+        next();
+        document.addEventListener("close",tick,true);
+      }
       document.addEventListener("nakatsu:app-ready", () => window.render(), { once: true });
     } catch (error) {
       console.error("中津暮らしナビ改善パッチでエラー:", error);

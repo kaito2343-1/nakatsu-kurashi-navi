@@ -37,6 +37,7 @@ SOURCES = [
     "data/batch006.js",
     "data/review-20261229.js",
     "data/dot-approved.js",
+    "data/review-20261230.js",
     "data/opening-rules.js",
 ]
 

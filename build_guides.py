@@ -62,6 +62,10 @@ def generate_guides(root,rows):
             facts = ''
             if not extra:
                 facts = f'<p>{escape(f["address"])}<br>通常時間　{escape(f["hours"])}</p>'
+                if f.get('special'):
+                    s = f['special']
+                    facts += (f'<p><b>2026年末〜2027年始</b>　{escape(s["summary"])} '
+                              f'<a href="{escape(s["source"])}">公式発表</a>（{escape(s["checked"])}確認）</p>')
             note = '<a href="places/2034.html">建物の住所と地図を見る</a>' if extra and f else ''
             anchor=ref=''
             if timed:

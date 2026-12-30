@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert '/owner' not in (out/'sitemap.txt').read_text()
     for file in out.rglob('*.html'):
         if 'analytics.js' in file.read_text():
-            assert 'analytics.js?v=12' in file.read_text(),file
+            assert 'analytics.js?v=13' in file.read_text(),file
     b=getattr(pw,os.getenv('ENGINE','chromium')).launch(executable_path=os.getenv('BROWSER_PATH'))
     ctx=b.new_context(service_workers='block',viewport={'width':320,'height':700})
     calls=[]
