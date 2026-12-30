@@ -1,0 +1,81 @@
+{
+  "sha256": "800c2073d9f093cdac1c189b2135288adbb1a2b35d809c17b3c231d125711587",
+  "checked_on": "2026-12-30",
+  "results": [
+    {
+      "store_id": 620,
+      "field": "instagram",
+      "status": "applied"
+    },
+    {
+      "store_id": 709,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 709,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 710,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 808,
+      "field": "temporaryNotice",
+      "status": "manual"
+    },
+    {
+      "store_id": 2002,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 2003,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2004,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2005,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2015,
+      "field": "reservation",
+      "status": "manual"
+    },
+    {
+      "store_id": 2034,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 2034,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2036,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 2036,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 6163,
+      "field": "reservation",
+      "status": "manual"
+    }
+  ]
+}
