@@ -33,7 +33,7 @@ with Server(('127.0.0.1',0), Handler) as server,sync_playwright() as pw:
             p.wait_for_function("effects.includes('saveRipple')",timeout=3000)
         checks=home+p.evaluate('effects')
         print(b.browser_type.name,reduced,checks[:15],flush=True)
-        for item in ['townBirds','nakatsuCastle','nakatsuSun','nakatsuTitle','heading','event','star','saveRipple']:
+        for item in ['nakatsuRule','nakatsuCastle','nakatsuSun','nakatsuTitle','heading','event','star','saveRipple']:
             assert (item in checks)==(reduced=='no-preference'),item
         p.close()
     b.close()

@@ -1,22 +1,22 @@
 // 公開ページだけを保存。ログイン・管理画面・外部API・検索語を含むURLは保存しない。
 const PREFIX = "nakatsu-kurashi-navi-";
-const CACHE = PREFIX + "v74";
+const CACHE = PREFIX + "v75";
 const pages = [
   "index.html", "shops.html", "tourism.html", "rankings.html", "favorites.html", "business.html", "articles.html",
   "season.html","market.html","ig.html","changes.html","day.html","cafe.html","nakadono.html","station.html","family.html","karaage.html","yabakei.html"
 ];
 const assets = [
   "morning.css?v=2","photos/nakakura.webp",
-  "analytics.js?v=13","analytics.js?v=12","analytics.js?v=11","analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
+  "analytics.js?v=14","analytics.js?v=13","analytics.js?v=12","analytics.js?v=11","analytics.js?v=10","analytics.js?v=9","analytics.js?v=8","analytics.js?v=7","analytics.js?v=6","business.css?v=1","analytics.js?v=5",
   "changes.css?v=1","changes.js?v=3",
-  "day.css?v=1","analytics.js?v=4","town.css?v=6","town.js?v=6","guide.css?v=1","directory-search.css?v=2","analytics.js?v=2","directory.css?v=3","directory-groups.css?v=1",
+  "day.css?v=1","analytics.js?v=4","town.css?v=6","town.js?v=6","guide.css?v=2","guide.css?v=1","directory-search.css?v=2","analytics.js?v=2","directory.css?v=3","directory-groups.css?v=1",
   "app-shell.js?v=49","explore.css?v=9", ...(typeof DecompressionStream === "function" ? ["listings.bin?v=10","catalog-runtime.js?v=9"] : ["catalog.js?v=19"]),
   "supabase-config.js?v=3","shop-profile-public.js?v=6","dynamic-facilities-extra.js?v=8",
   "core-upgrade.js?v=24","phase2-features.js?v=12","search-ux-upgrade.js?v=9","nearby.js?v=5","explore.js?v=7","ranking.js?v=4",
   "photo-catalog.js?v=4","articles.css?v=2","place-detail.js?v=13","place-detail.css?v=6",
   "photos/landmarks/moat.webp","photos/landmarks/ninomaru.webp","photos/landmarks/hall.webp","photos/landmarks/bridge.webp","photos/landmarks/tunnel.webp",
   "photos/aeon.webp","photos/cinema.webp","photos/karaage.webp","photos/road.webp","photos/station.webp","photos/youme.webp",
-  "plans.js?v=2","saved.css?v=3","journal.css?v=15","journal.js?v=22","today.js?v=7","today.css?v=5","postcards.css?v=3","postcards.webp","shops-art.webp","photos/search-castle.webp","photos/shops-art-mini.webp","photos/postcards-mini.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
+  "plans.js?v=2","saved.css?v=3","journal.css?v=16","journal.js?v=23","today.js?v=7","today.css?v=5","postcards.css?v=3","postcards.webp","shops-art.webp","photos/search-castle.webp","photos/shops-art-mini.webp","photos/postcards-mini.webp","castle-small.webp","castle.webp","manifest.webmanifest","icons/favicon-32.png",
   "icons/icon-192.png","icons/icon-512.png","icons/icon-192-maskable.png","icons/icon-512-maskable.png","icons/apple-touch-icon.png"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
@@ -28,7 +28,7 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Reuse only static assets. Dot refreshes the catalog under the same URL.
-    const oldName = PREFIX + "v73";
+    const oldName = PREFIX + "v74";
     const missing = [...pages];
     const previous = (await caches.keys()).includes(oldName) ? await caches.open(oldName) : null;
     await Promise.all(assets.map(async path => {

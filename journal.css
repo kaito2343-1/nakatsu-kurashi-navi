@@ -293,3 +293,9 @@ body[data-page=home]{background:linear-gradient(#f1f8f6 0,#fff 870px) !important
 #cityUpdates #cityFeed a small{color:#10594f;font-weight:700}
 #cityUpdates #cityFeed a time{font-variant-numeric:tabular-nums}
 #cityUpdates #cityFeed .postcard{border-radius:13px}
+
+#eventGuides{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:white}
+#eventGuides summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--sea);padding:13px 14px}
+#eventGuides ul{margin:0;padding:0 14px;list-style:none}
+#eventGuides a{display:block;padding:12px 0;border-top:1px solid var(--line);color:var(--deep);line-height:1.55;font-weight:700}
+#eventGuides small{display:block;color:var(--sea);font-size:13px}

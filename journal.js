@@ -13,7 +13,7 @@
     ["2026-12-12", "2027-01-03", "クリスマスイルミネーション", "八面山四季の丘公園・18〜21時", "2026111600098"],
     ["", "2026-12-25", "周防灘に潜む謎を追え！", "周防灘周辺の７市町", dec],
     ["2026-11-21", "2027-01-11", "渡邊雲僲展", "中津市歴史博物館", dec, true],
-    ["2027-01-10", "2027-01-10", "新春山国", "コアやまくにタウンホール", jan],
+    ["2027-01-10", "2027-01-10", "新春山国", "コアやまくにタウンホール", "https://ayumukunchi.com/coreyamakuni/%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88/"],
     ["", "2027-01-31", "Loveファンタジア中津2026", "中津駅前洞門広場・北口", jan],
     ["2026-11-29", "2027-02-21", "イルミネーション in コアやまくに", "コアやまくに", dec],
     ["2026-11-29", "2027-02-21", "アイススケートリンク", "コアやまくに", dec],
@@ -51,6 +51,9 @@
     draw();
   }
   document.addEventListener('town:calendar',e=>updateEvents(e.detail?.rows,e.detail?.notices));
+  const guides = document.getElementById("eventGuides");
+  const guideLinks = [...(guides?.querySelectorAll("a[data-source]") || [])];
+  const sourceUrl = source => source.startsWith("https://") ? source : "https://www.city-nakatsu.jp/doc/" + source + "/";
   const field = document.querySelector("#eventDay");
   const list = document.querySelector("#dates");
   const today = () => new Date(Date.now()+32400000).toISOString().slice(0,10);
@@ -96,6 +99,12 @@
   }
   function draw() {
     const now = today();
+    for (const a of guideLinks) {
+      const {day, until, source} = a.dataset;
+      a.parentElement.hidden = until < now || !events.some(event =>
+        event[0] === day && event[1] === until && sourceUrl(event[4]) === source);
+    }
+    if (guides) guides.hidden = guideLinks.every(a => a.parentElement.hidden);
     const notice = document.getElementById("marketNotice");
     if (notice) {
       notice.hidden = now > "2026-12-30";
@@ -131,7 +140,9 @@
       const matching = selected.filter(day=>matches(day,start,end,museum));
       if (selected.length && !matching.length) continue;
       const link = document.createElement("a");
-      link.href = source.startsWith("https://") ? source : "https://www.city-nakatsu.jp/doc/" + source + "/";
+      const official = sourceUrl(source);
+      const detail = guideLinks.find(a => a.dataset.day === start && a.dataset.until === end && a.dataset.source === official);
+      link.href = detail?.href || official;
       const time = document.createElement("time");
       const period=selected.length>1?matching:start===end||start<=now?[end]:[start,end];
       time.dateTime=period[0];
@@ -167,7 +178,7 @@
             if(matches(d,start,end,museum))matching.push(d);
           }
         }
-        if(matching.length)row.append(nakatsuPlanButton(title,venue,link.href,matching));
+        if(matching.length)row.append(nakatsuPlanButton(title,venue,official,matching));
       }
       rows.push(row);
     }
