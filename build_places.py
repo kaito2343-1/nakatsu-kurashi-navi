@@ -105,6 +105,19 @@ def generate(root, rows):
         if photo and photo['name']==f['name']:
             schema['image']=BASE+photo['src']
             figure = f"""<figure><img src="../{e(photo['src'])}" alt="{name}の外観"><figcaption>{e(photo['date'])}撮影・<a href="{e(photo['source'])}">{e(photo['author'])}</a> / <a href="{e(photo['licenseUrl'])}">{e(photo['license'])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>"""
+        elif not photo and not notice:
+            # A locator photo of the host building is never a tenant image or schema:image.
+            mall = None
+            if official.startswith("https://www.izumi.jp/tenpo/nakatsu/shop/") and "蛭子町3丁目99" in addr:
+                mall = photos["21"]
+            elif official.startswith("https://sankoh.aeonmall.jp/shop/") and "イオンモール三光 " in addr:
+                mall = photos["20"]
+            if mall:
+                location = e(mall["name"]) + "の外観"
+                figure = (f'<figure class="host-building"><strong>入居施設の外観　{e(mall["name"])}</strong><img loading="lazy" decoding="async" src="../{e(mall["src"])}" alt="{location}">'
+                          f'<figcaption>入居先の建物を撮影した写真です。<br>'
+                          f'{e(mall["date"])}撮影・<a href="{e(mall["source"])}">{e(mall["author"])}</a> / '
+                          f'<a href="{e(mall["licenseUrl"])}">{e(mall["license"])}</a>（縮小・WebP変換）<br>現在の外観と異なる場合があります。</figcaption></figure>')
         note = '' if notice else e(f.get('memo',''))
         if f.get('calendar',{}).get('rule') == 'raffine' and f.get('hoursChecked') and note == '最終受付は19:30。':
             note = ''

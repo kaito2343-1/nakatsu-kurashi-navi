@@ -27,7 +27,7 @@ def enhance(text, listing_id):
     fields = dict(re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>',facts,re.S))
     if ''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k,v in fields.items()) != facts:
         raise ValueError('Unexpected detail fields')
-    alert, sep, photo = before.partition('<figure>')
+    alert, sep, photo = before.partition('<figure')
     nav = action(maps,'地図を見る','地図を見る')
     phone = re.search(r'href="(tel:[0-9-]+)"',fields.get('電話',''))
     if phone: nav += action(phone[1],'電話する','電話する')
