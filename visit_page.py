@@ -2,6 +2,7 @@
 from html import escape
 import re
 
+from local_topics import EXTRA
 from build_guides import GUIDES, TIME_GUIDES
 
 ICONS = {
@@ -54,7 +55,7 @@ def enhance(text, listing_id):
     head = head.replace('<a href="./">お店・施設一覧へ</a>',
         '<div class="trail"><a href="../">ホーム</a>　›　<a href="./">お店・施設一覧</a></div>')
     guides = ''.join(f'<li><a href="../{slug}">{escape(title)}</a></li>'
-        for slug,(title,_,_,items) in GUIDES.items() if slug not in TIME_GUIDES
+        for slug,(title,_,_,items) in (GUIDES | EXTRA).items() if slug not in TIME_GUIDES
         and any(row[1]==listing_id for row in items))
     if guides and '休業中' not in alert:
         tail = tail.replace('</main>',f'<h2>この施設が登場する特集</h2><ul>{guides}</ul></main>')

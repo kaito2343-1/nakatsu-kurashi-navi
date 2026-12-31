@@ -1,0 +1,23 @@
+name: Notify IndexNow after publication
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare public pages and wait for the production release
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/previous" "$BEFORE"
+          (cd "$RUNNER_TEMP/previous" && CF_PAGES_BRANCH=main python3 build_pages.py)
+          CF_PAGES_BRANCH=main python3 build_pages.py
+          python3 indexnow.py "$RUNNER_TEMP/previous/dist"
