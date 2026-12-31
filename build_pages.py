@@ -16,6 +16,8 @@ def render(dest, origin, preview):
     (dest/'_redirects').unlink()
     (dest/'404.html').write_text('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ページが見つかりません｜中津暮らしナビ</title><h1>ページが見つかりません</h1><a href="/">中津暮らしナビへ戻る</a></html>')
     if not preview and origin == 'https://nakatsu-navi.pages.dev':
+        from indexnow import publish
+        publish(dest, os.environ.get("CF_PAGES_COMMIT_SHA",""))
         home = dest/'index.html'
         tag = '<meta name="google-site-verification" content="qndv8MTnh_a2hEuZevGwr0Tr2zxliLsF9amn8fSvf40" />'
         home.write_text(home.read_text().replace('<head>', '<head>'+tag, 1))
@@ -24,6 +26,8 @@ def render(dest, origin, preview):
             headers.write('  X-Robots-Tag: noindex, nofollow\n')
     (dest/'robots.txt').write_text('User-agent: *\n'+('Disallow: /\n' if preview else 'Allow: /\nSitemap: '+origin+'/sitemap.xml\n'))
     build_events(dest, origin)
+    from local_topics import publish_topics
+    publish_topics(dest, origin)
     for p in [*dest.rglob('*.html'),dest/'sitemap.xml',dest/'sitemap.txt']:
         text=p.read_text()
         text=re.sub(r'analytics\.js\?v=\d+', 'analytics.js?v=14', text)

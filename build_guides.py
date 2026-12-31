@@ -66,10 +66,12 @@ COMPARISONS = {
 }
 
 
-def generate_guides(root,rows):
+def generate_guides(root,rows,extra_only=False):
+    from local_topics import EXTRA, CHOICES
+    pages = EXTRA if extra_only else GUIDES
     from urllib.parse import quote
     by_id = {f['id']:f for f in rows if f.get('reviewed')}
-    for slug,(title,desc,query,items) in GUIDES.items():
+    for slug,(title,desc,query,items) in pages.items():
         path = slug+'.html'
         url = BASE+path
         entries,links,summary=[],[],[]
@@ -78,7 +80,7 @@ def generate_guides(root,rows):
         analytics=9 if timed else 4
         if not timed:
             date = '2026年12月31日'
-            question, choices = COMPARISONS[slug]
+            question, choices = (CHOICES if extra_only else COMPARISONS)[slug]
             if len(choices) != len(items):
                 raise ValueError("Guide comparison mismatch: " + slug)
         for index,(heading,number,text,*extra) in enumerate(items):
@@ -110,14 +112,18 @@ def generate_guides(root,rows):
                 if not extra:
                     if f.get('closed') and not any(x in f['closed'] for x in ('確認中','要確認')):
                         facts += '<p>休み　' + escape(f['closed']) + '</p>'
-                    publisher = '中津耶馬渓観光協会' if source.startswith('https://nakatsuyaba.com/') else '店舗公式'
+                    publisher = '中津耶馬渓観光協会' if source.startswith('https://nakatsuyaba.com/') else '公式'
                     ref = f'<a class="guide-ref" href="{escape(source)}">{publisher}の案内を見る ↗</a>'
+                if extra_only:
+                    facts += '<p>掲載データ更新日　'+escape(f['updatedAt'])+'</p>'
             links.append(f'<section class="guide-panel"{anchor}><h2>{heading}</h2><p>{text}</p>{facts}<a class="guide-link" href="{escape(target)}">{escape(name)} →</a>{note}{ref}</section>')
         overview=('<h2>通常営業時間の早見表</h2><p>年末年始などは時間が変わることがあります。店名を選ぶと詳しい案内に移動します。</p><nav class="guide-list" aria-label="店名と通常営業時間">'+''.join(summary)+'</nav>') if timed else ''
         if not timed:
             overview = (f'<nav class="compare" aria-label="{escape(question)}"><h2>{escape(question)}</h2>'
                         + ''.join(summary) + '</nav><p class="reviewed">通常の利用時間です。年末年始や臨時休業は、下の各案内先でご確認ください。</p>')
-        related=''.join(f'<a href="{k}.html">{v[0]}</a>' for k,v in GUIDES.items() if k!=slug)
+        related=''.join(f'<a href="{k}.html">{v[0]}</a>' for k,v in pages.items() if k!=slug)
+        if extra_only:
+            related = '<a href="articles.html#local-topics">目的別ガイド一覧・選定方法</a>' + related
         schema=json.dumps({'@context':'https://schema.org','@type':'ItemList','name':title,'url':url,'itemListElement':entries},ensure_ascii=False).replace('<',r'\u003c')
         (root/path).write_text(f'''<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -137,6 +143,8 @@ def generate_guides(root,rows):
 <h2>あわせて読む</h2><a href="day.html">ランチ・親子の遊び場・居酒屋を時間で比較 →</a><nav class="guide-chips">{related}</nav>
 </main><footer class="site-footer"><a href="business.html">掲載・情報修正のご連絡</a></footer></body></html>
 ''')
+    if extra_only:
+        return
     from build_day import build_day
     build_day(root,rows,BASE)
     return [k+'.html' for k in GUIDES]+['day.html']
