@@ -17,6 +17,10 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
+          # The first rollout ended before sending anything. Include its unsent URLs once.
+          if [ "$BEFORE" = "10f79dbabbb2c36aa3f2ff734a3b7967a39f3c05" ]; then
+            BEFORE=$(git rev-parse "$BEFORE^")
+          fi
           git worktree add --detach "$RUNNER_TEMP/previous" "$BEFORE"
           (cd "$RUNNER_TEMP/previous" && CF_PAGES_BRANCH=main python3 build_pages.py)
           CF_PAGES_BRANCH=main python3 build_pages.py

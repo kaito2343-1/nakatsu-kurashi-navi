@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 from urllib.request import Request, urlopen
-from urllib.error import URLError
+import subprocess
 
 HOST = "nakatsu-navi.pages.dev"
 ROOT = "https://" + HOST + "/"
@@ -38,8 +38,11 @@ def changes(previous, current):
     return sorted(u for u in a.keys() | b.keys() if a.get(u)!=b.get(u))
 
 def live(name):
-    with urlopen(ROOT+name,timeout=8) as response:
-        return response.read(100).decode().strip()
+    # Avoid a cached miss from requests made before Cloudflare switched releases.
+    result = subprocess.run(['curl','--silent','--show-error','--fail','--max-time','8',
+        '-H','Cache-Control: no-cache',ROOT+name+'?check='+str(time.time_ns())],
+        stdout=subprocess.PIPE,check=True)
+    return result.stdout.strip().decode('ascii')
 
 def notify(urls, sha):
     if not urls:
@@ -47,17 +50,19 @@ def notify(urls, sha):
         return
     if not re.fullmatch('[a-f0-9]{40}',sha):
         raise ValueError("Missing release identifier")
-    for attempt in range(24):
+    for attempt in range(12):
         try:
-            if live(MARKER)==sha and live(PROOF)==KEY:
+            deployed = live(MARKER)
+            print("Attempt",attempt+1,"expected",sha[:9],"published",deployed[:9],flush=True)
+            if deployed==sha and live(PROOF)==KEY:
                 break
-        except (URLError,TimeoutError,UnicodeError):
-            pass
+        except (subprocess.CalledProcessError,UnicodeError) as error:
+            print("Waiting for public files:",error,flush=True)
         time.sleep(8)
     else:
         raise RuntimeError("Production release not confirmed. No submission.")
     body = json.dumps(dict(host=HOST,key=KEY,keyLocation=ROOT+PROOF,urlList=urls)).encode()
-    request = Request("https://api.indexnow.org/indexnow",body,{'Content-Type':'application/json; charset=utf-8'})
+    request = Request("https://api.indexnow.org/indexnow",body,{'Content-Type':'application/json; charset=utf-8','User-Agent':'NakatsuNavi/1.0'})
     with urlopen(request,timeout=20) as response:
         print("IndexNow",response.status,"URLs",len(urls))
         if response.status not in (200,202):
