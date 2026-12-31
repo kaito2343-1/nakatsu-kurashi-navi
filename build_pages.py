@@ -1,8 +1,10 @@
 """Cloudflare Pages: python3 build_pages.py ; output dist. Keep previews out of search."""
-import base64, hashlib, json, os, re, shutil, tempfile
+import gzip, base64, hashlib, json, os, re, shutil, tempfile
 from pathlib import Path
 from build_host import build
 from visit_page import enhance
+from event_pages import build_events
+from search_data import place_data
 
 def render(dest, origin, preview):
     if dest.exists():
@@ -21,9 +23,10 @@ def render(dest, origin, preview):
         with (dest/'_headers').open('a') as headers:
             headers.write('  X-Robots-Tag: noindex, nofollow\n')
     (dest/'robots.txt').write_text('User-agent: *\n'+('Disallow: /\n' if preview else 'Allow: /\nSitemap: '+origin+'/sitemap.xml\n'))
+    build_events(dest, origin)
     for p in [*dest.rglob('*.html'),dest/'sitemap.xml',dest/'sitemap.txt']:
         text=p.read_text()
-        text=re.sub(r'analytics\.js\?v=\d+', 'analytics.js?v=13', text)
+        text=re.sub(r'analytics\.js\?v=\d+', 'analytics.js?v=14', text)
         text=re.sub(re.escape(origin)+r'/([A-Za-z0-9/_-]+)\.html',lambda m:origin+'/'+m[1].removesuffix('index') if m[1] in ('index','places/index') else origin+'/'+m[1],text)
         text=re.sub(r'href="((?:\.\./)?(?:places/)?)([a-z0-9-]+)\.html(?=["?#])',lambda m:'href="'+(m[1] or './') if m[2]=='index' else 'href="'+m[1]+m[2],text)
         p.write_text(text)
@@ -72,8 +75,10 @@ def render(dest, origin, preview):
     if not urls or len(set(urls)) != len(urls) or urls != (dest/'sitemap.txt').read_text().splitlines():
         raise ValueError('Sitemap disagreement')
     with (dest/'_headers').open('a') as headers:
-        for file in ('sitemap.xml','sitemap.txt','robots.txt'):
+        for file in ('sitemap.xml','sitemap.txt','sitemap-events.xml','robots.txt'):
             headers.write('/'+file+'\n  Cache-Control: public, max-age=300, must-revalidate\n')
+    with gzip.open(dest/'listings.bin') as stream:
+        listings = {row['id']: row for row in json.load(stream) if row.get('reviewed')}
     for path in urls:
         relative = path.removeprefix(origin+'/')
         assert path.startswith(origin+'/') and not relative.endswith('.html')
@@ -83,6 +88,7 @@ def render(dest, origin, preview):
             raise ValueError('Unindexable sitemap URL: '+path)
         if re.fullmatch(r'places/[0-9]+', relative):
             text = enhance(text, int(target.stem))
+            text = place_data(text, listings[int(target.stem)], path)
             title = re.search(r'<h1>(.*?)</h1>',text)[1]
             from html import unescape
             crumbs = {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[

@@ -26,6 +26,7 @@ with Server(('127.0.0.1',0),Handler) as server, sync_playwright() as p:
     plain=b.new_page(java_script_enabled=False,service_workers='block')
     plain.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     plain.goto(base)
+    plain.locator('#localGuides > summary').click()
     plain.locator('#walk a[data-place="22"]').click()
     expect(plain.locator('h1')).to_contain_text('中津城')
     plain.goto(base+'places/')

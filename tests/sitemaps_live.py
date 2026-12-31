@@ -1,20 +1,36 @@
-"""Check the deployed files directly, independently of Search Console."""
-from pathlib import Path
+"""Check the current Cloudflare release instead of the legacy GitHub Pages host."""
 from urllib.request import urlopen
 from xml.etree import ElementTree
+from urllib.robotparser import RobotFileParser
 
-root = Path(__file__).resolve().parents[1]
-base = 'https://kaito2343-1.github.io/nakatsu-kurashi-navi/'
-for name, types in [('sitemap.xml',('application/xml','text/xml')),('sitemap.txt',('text/plain',))]:
+base = 'https://nakatsu-navi.pages.dev/'
+
+
+def get(name, types):
     with urlopen(base+name,timeout=30) as response:
         assert response.status == 200 and response.url == base+name, response.url
         assert response.headers.get_content_type() in types, response.headers
-        content = response.read()
-        assert content == (root/name).read_bytes(), name+' differs from this checkout'
-        print(name, response.status, len(content), 'bytes')
-    if name.endswith('.xml'):
-        urls = [node.text for node in ElementTree.fromstring(content).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-    else:
-        assert content.decode('utf8').splitlines()==urls
-assert urls and len(urls)==len(set(urls)) and all(url.startswith(base) for url in urls)
-print(len(urls),'matching unique URLs')
+        data = response.read()
+        print(name, response.status, len(data), 'bytes')
+        return data
+
+
+def urls_in(sitemap):
+    xml = get(sitemap, ('application/xml', 'text/xml'))
+    return [node.text for node in ElementTree.fromstring(xml).findall(
+        './/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+
+
+rules = RobotFileParser()
+rules.parse(get('robots.txt', ('text/plain',)).decode().splitlines())
+assert base+'sitemap.xml' in rules.site_maps()
+urls = urls_in('sitemap.xml')
+assert get('sitemap.txt', ('text/plain',)).decode().splitlines() == urls
+assert urls and len(urls) == len(set(urls))
+assert all(u.startswith(base) and not u.endswith('.html') and '?' not in u and '#' not in u for u in urls)
+for agent in ('OAI-SearchBot', 'Googlebot', 'bingbot', 'PerplexityBot'):
+    assert all(rules.can_fetch(agent, url) for url in urls + rules.site_maps())
+events = [url for url in urls if url.startswith(base+'event-')]
+if events:
+    assert events == urls_in('sitemap-events.xml')
+print(len(urls), 'matching URLs including', len(events), 'active events. Public crawl policy OK')

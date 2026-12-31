@@ -5,20 +5,20 @@ from frame import frame
 from build_places import BASE
 
 GUIDES = {
-    'station':('中津駅周辺のカフェ・ランチ・居酒屋','電車の前後に寄れる店を、朝の待ち合わせ、昼食、夕食に分けて紹介します。','中津駅',[
+    'station':('中津駅周辺のカフェ・ランチ・居酒屋','中津駅で待ち合わせるなら、ランチは正午からのひのでグリル、早めの夕食は16時からの二十八萬石が候補です。水曜は二十八萬石が休みなので、島田のぜんちゃんの営業日も確認してみてください。','中津駅',[
         ('朝の待ち合わせ',605,'南口から徒歩8分。駅から離れる時間と帰りの時間を見込んでおきましょう。'),
         ('日ノ出町でお昼に',620,'昼と夜の間に休憩があります。遅い昼食なら、昼の終了時刻を確認してから。'),
         ('夕方から食事をするなら',204,'日ノ出町で夕方から開く店。早めに集まるときの候補です。'),
         ('島田で魚料理を',203,'ラストオーダーは22時30分。帰りの電車の時刻と合わせてご確認ください。')]),
-    'karaage':('中津からあげの持ち帰り３軒','朝から買いたい、店内で食べたい、夕方に受け取りたい。時間と食べ方で３軒を比べられます。','からあげ',[
+    'karaage':('中津からあげの持ち帰り３軒','中津で朝に揚げたてを買うなら、ぶんごや本店の揚げ物は9時から。中央町のチキンハウスは店内と持ち帰りで時間が違い、万田のもり山は通常20時まで営業しています。','からあげ',[
         ('豊後町で朝から買う',16,'店が開くのは8時30分。揚げ物を買うなら9時以降に。日曜は定休です。'),
         ('昼は座って食べたい',709,'昼の店内利用は14時まで。持ち帰りは店内よりも早く始まり、夕方まで利用できます。'),
         ('夕方、万田で受け取る',15,'不定休のため、出発前に電話で営業と受け取り時間を確認しておくと安心です。')]),
-    'yabakei':('耶馬溪・山国の道の駅と温泉','本耶馬渓から山国へ。車で立ち寄る前に、土産店、直売所、温泉の受付時間を確認できます。','耶馬渓',[
-        ('本耶馬渓でお土産を選ぶ',4077,'土産店と食事処の利用時間は異なります。食事も予定しているときは施設の案内を確認してください。'),
-        ('山国で直売所へ寄る',6002,'販売所の時間はレストランと異なります。食事をするならラストオーダーの14時30分までに。'),
-        ('帰りに温泉へ',4079,'温泉の最終受付は20時30分。閉館時刻より早いのでご注意ください。')]),
-    'family':('中津市の子どもの室内遊び場','雨の日の外出先を、休館日や昼休みで選べます。市の案内で対象年齢や予約の要否、月ごとの行事も確認してください。','屋内',[
+    'yabakei':('耶馬溪・山国の道の駅と温泉','本耶馬渓から山国へドライブするときは、食事と買い物の順番に気をつけて。道の駅やまくには販売所が17時まででも、レストランの注文は14時までです。','耶馬渓',[
+        ('本耶馬渓でお土産を選ぶ',4077,'食事は11時から14時まで。木曜は券売機で注文する食事の提供がないので、昼食も兼ねる日はご注意ください。'),
+        ('山国で直売所へ寄る',6002,'販売所の時間はレストランと異なります。レストランは11時から14時30分までで、注文は14時までです。'),
+        ('帰りに温泉へ',4079,'温泉の受付は20時30分まで。夕食もとるなら、レストランの注文締切が19時30分なので先に食事を。第1・第3火曜は定休です。')]),
+    'family':('中津市の子どもの室内遊び場','雨の日にお昼をまたいで遊ぶなら、サンリブ中津3階のプレイルームが候補です。桜っ子広場は正午から1時間休み。日曜日に出かける場合も、利用できる施設が違います。','屋内',[
         ('昼をまたいで遊ぶなら',2034,'サンリブ中津3階の「なかつ・こどもいきいきプレイルーム」は9時30分から18時まで、受付は17時30分まで。第1・第3月曜が休みです。', 'プレイルームの案内'),
         ('午前と午後で時間を選ぶ',None,'教育福祉センター内の桜っ子広場は9時30分〜12時と13時〜16時。火曜・日曜・祝日が休みです。','桜っ子広場の案内'),
         ('平日の午前中に',None,'如水こども園内の「なずな」と、いずみの園サマリア館内の「ポール」は9時〜14時。土日・祝日が休みです。','支援センターの行事予定')]),
@@ -43,6 +43,29 @@ TIME_GUIDES = {
 }
 GUIDES.update(TIME_GUIDES)
 
+# Each comparison links to its own source-backed section. Short labels identify
+# the decision, and the full schedules below keep service-specific exceptions.
+COMPARISONS = {
+    "station": ("中津駅で何時に待ち合わせる？", [
+        ("朝のコーヒー", "中津駅南口から徒歩約8分"),
+        ("ランチ", "12:00〜15:00。日曜定休"),
+        ("早めの夕食", "16:00開店。水曜定休"),
+        ("夜の魚料理", "17:00開店。注文は22:30まで")]),
+    "karaage": ("何時に、どう食べる？", [
+        ("朝に買う", "開店は8:30、揚げ物は9:00から"),
+        ("座って食べる", "店内は11:00〜14:00。持ち帰りは10:00から"),
+        ("夕方に寄る", "通常20:00まで。不定休のため電話で確認")]),
+    "yabakei": ("食事・買い物・温泉の締切", [
+        ("本耶馬渓", "食事は14:00まで。木曜は提供内容に注意"),
+        ("山国で昼食", "注文は14:00、販売所は17:00まで"),
+        ("帰りに入浴", "夕食の注文は19:30、入浴受付は20:30まで")]),
+    "family": ("昼休みと受付時間を比べる", [
+        ("お昼をまたぐ", "なかつ・こどもいきいきプレイルーム", "9:30〜18:00。受付は17:30まで"),
+        ("午後から遊ぶ", "桜っ子広場", "午後は13:00〜16:00。日曜・祝日・火曜休み"),
+        ("朝9時から", "なずな・ポール", "平日9:00〜14:00。祝日は休み")]),
+}
+
+
 def generate_guides(root,rows):
     from urllib.parse import quote
     by_id = {f['id']:f for f in rows if f.get('reviewed')}
@@ -53,7 +76,12 @@ def generate_guides(root,rows):
         timed=slug in TIME_GUIDES
         date='2026年12月28日' if slug=='market' else '2026年12月27日' if timed else '2026年12月24日'
         analytics=9 if timed else 4
-        for heading,number,text,*extra in items:
+        if not timed:
+            date = '2026年12月31日'
+            question, choices = COMPARISONS[slug]
+            if len(choices) != len(items):
+                raise ValueError("Guide comparison mismatch: " + slug)
+        for index,(heading,number,text,*extra) in enumerate(items):
             f = by_id[number] if number else None
             source = 'https://www.city-nakatsu.jp/doc/2020090400021/' if extra else f['officialUrl']
             name = extra[0] if extra else f['name']
@@ -73,8 +101,22 @@ def generate_guides(root,rows):
                 summary.append(f'<a href="#shop-{number}">{escape(name)}<span>{escape(f["hours"])}</span></a>')
                 if source.startswith('https://'):
                     ref=f'<a href="{escape(source,quote=True)}">公式案内で確認 ↗</a>'
-            links.append(f'<section class="guide-panel"{anchor}><h2>{heading}</h2><p>{text}</p>{facts}<a class="guide-link" href="{target}">{name} →</a>{note}{ref}</section>')
+            else:
+                anchor = f' id="choice-{index+1}"'
+                choice = choices[index]
+                label = choice[1] if extra else name
+                summary.append(f'<a href="#choice-{index+1}"><strong>{escape(choice[0])}</strong>'
+                               f'<span>{escape(label)}<small>{escape(choice[-1])}</small></span></a>')
+                if not extra:
+                    if f.get('closed') and not any(x in f['closed'] for x in ('確認中','要確認')):
+                        facts += '<p>休み　' + escape(f['closed']) + '</p>'
+                    publisher = '中津耶馬渓観光協会' if source.startswith('https://nakatsuyaba.com/') else '店舗公式'
+                    ref = f'<a class="guide-ref" href="{escape(source)}">{publisher}の案内を見る ↗</a>'
+            links.append(f'<section class="guide-panel"{anchor}><h2>{heading}</h2><p>{text}</p>{facts}<a class="guide-link" href="{escape(target)}">{escape(name)} →</a>{note}{ref}</section>')
         overview=('<h2>通常営業時間の早見表</h2><p>年末年始などは時間が変わることがあります。店名を選ぶと詳しい案内に移動します。</p><nav class="guide-list" aria-label="店名と通常営業時間">'+''.join(summary)+'</nav>') if timed else ''
+        if not timed:
+            overview = (f'<nav class="compare" aria-label="{escape(question)}"><h2>{escape(question)}</h2>'
+                        + ''.join(summary) + '</nav><p class="reviewed">通常の利用時間です。年末年始や臨時休業は、下の各案内先でご確認ください。</p>')
         related=''.join(f'<a href="{k}.html">{v[0]}</a>' for k,v in GUIDES.items() if k!=slug)
         schema=json.dumps({'@context':'https://schema.org','@type':'ItemList','name':title,'url':url,'itemListElement':entries},ensure_ascii=False).replace('<',r'\u003c')
         (root/path).write_text(f'''<!DOCTYPE html>
@@ -83,7 +125,7 @@ def generate_guides(root,rows):
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">
 <meta property="og:title" content="{title}｜中津暮らしナビ"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{BASE}icons/icon-512.png">
-<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="town.css?v=6"><link rel="stylesheet" href="guide.css?v=1">
+<link rel="icon" href="icons/favicon-32.png"><link rel="stylesheet" href="town.css?v=6"><link rel="stylesheet" href="guide.css?v=2">
 <script defer src="town.js?v=6"></script><script defer src="analytics.js?v={analytics}"></script>
 <script type="application/ld+json">{schema}</script></head>
 <body data-page="guide"><a href="#guide" class="skip-town">本文へ移動</a>
