@@ -1,0 +1,363 @@
+{
+  "schema_version": "1.0",
+  "task": "daily_store_review",
+  "checked_on": "2027-01-01",
+  "results": [
+    {
+      "store_id": 2058,
+      "name": "オートバックス 中津店",
+      "changes": [
+        {
+          "store_id": 2058,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "spaces": 50
+          },
+          "source_url": "https://shop.autobacs.com/ja/retail/shops/510742",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2059,
+      "name": "イエローハット 中津店",
+      "changes": [
+        {
+          "store_id": 2059,
+          "field": "special",
+          "before": null,
+          "after": {
+            "from": "2027-01-01",
+            "to": "2027-01-04",
+            "days": {
+              "2027-01-01": "休業",
+              "2027-01-02": "休業",
+              "2027-01-03": "09:30〜18:30",
+              "2027-01-04": "09:30〜18:30"
+            },
+            "note": "公式店舗の2026年末・2027年始営業時間。通常営業時間は変更しない。"
+          },
+          "source_url": "https://www.yellowhat.jp/yellowhat/store/store_information?store_code=0358",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2059,
+          "field": "reservation",
+          "before": null,
+          "after": {
+            "web_service_booking": true,
+            "phone_booking": "交換商品購入の場合のみ"
+          },
+          "source_url": "https://www.yellowhat.jp/yellowhat/store/store_information?store_code=0358",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2066,
+      "name": "大分ダイハツ販売 中津店",
+      "changes": [
+        {
+          "store_id": 2066,
+          "field": "special",
+          "before": null,
+          "after": {
+            "from": "2027-01-01",
+            "to": "2027-01-26",
+            "days": {
+              "2027-01-01": "休業",
+              "2027-01-02": "休業",
+              "2027-01-03": "休業",
+              "2027-01-05": "休業",
+              "2027-01-12": "休業",
+              "2027-01-13": "休業",
+              "2027-01-18": "休業",
+              "2027-01-19": "休業",
+              "2027-01-26": "休業"
+            },
+            "note": "公式店舗の2027年1月営業カレンダーに休業日表示。日付限定、特に1月18日月曜も休業。"
+          },
+          "source_url": "https://oita.dd.daihatsu.co.jp/shop/nakatsu/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2066,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "spaces": 6,
+            "priority_spaces": 1
+          },
+          "source_url": "https://oita.dd.daihatsu.co.jp/shop/nakatsu/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2066,
+          "field": "services",
+          "before": null,
+          "after": [
+            "急速充電器",
+            "無料Wi-Fi",
+            "キッズスペース",
+            "試乗・入庫予約"
+          ],
+          "source_url": "https://oita.dd.daihatsu.co.jp/shop/nakatsu/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2067,
+      "name": "Honda Cars 大分 中津下池永店",
+      "changes": [
+        {
+          "store_id": 2067,
+          "field": "special",
+          "before": null,
+          "after": {
+            "from": "2027-01-01",
+            "to": "2027-01-27",
+            "days": {
+              "2027-01-01": "休業",
+              "2027-01-02": "休業",
+              "2027-01-03": "休業",
+              "2027-01-04": "休業",
+              "2027-01-05": "休業",
+              "2027-01-06": "休業",
+              "2027-01-12": "休業",
+              "2027-01-13": "休業",
+              "2027-01-19": "休業",
+              "2027-01-20": "休業",
+              "2027-01-26": "休業",
+              "2027-01-27": "休業"
+            },
+            "note": "公式個店営業カレンダーの2027年1月休業日。1/1現在休業表示。通常の営業日・時間は変更しない。"
+          },
+          "source_url": "https://honda-mobility-kyushu.co.jp/shop_49/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2067,
+          "field": "services",
+          "before": null,
+          "after": {
+            "service_reception": "10:00〜17:30",
+            "online_booking": "24時間受付",
+            "accessibility": [
+              "車椅子用駐車スペース",
+              "AED",
+              "出入口段差解消",
+              "バリアフリートイレ",
+              "キッズコーナー"
+            ]
+          },
+          "source_url": "https://honda-mobility-kyushu.co.jp/shop_49/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 7131,
+      "name": "あじ処 安兵衛",
+      "changes": [
+        {
+          "store_id": 7131,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "spaces": 3
+          },
+          "source_url": "https://theoita.com/syokusaiaiyou/3421/",
+          "checked_on": "2027-01-01",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7131,
+          "field": "services",
+          "before": null,
+          "after": {
+            "seats": 60
+          },
+          "source_url": "https://theoita.com/syokusaiaiyou/3421/",
+          "checked_on": "2027-01-01",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 7137,
+      "name": "うどんや 卯呑や",
+      "changes": [
+        {
+          "store_id": 7137,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "spaces": 14
+          },
+          "source_url": "https://nakatsuyaba.com/pages/261/",
+          "checked_on": "2027-01-01",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 7176,
+      "name": "ステーキレストランもみのき",
+      "changes": [
+        {
+          "store_id": 7176,
+          "field": "officialUrl",
+          "before": "https://www.city-nakatsu.jp/doc/2026083100084/file_contents/file_202691215423_1.pdf",
+          "after": "https://www.steak-restaurant-mominoki.com/",
+          "source_url": "https://www.steak-restaurant-mominoki.com/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7176,
+          "field": "phone",
+          "before": "",
+          "after": "0979-24-5505",
+          "source_url": "https://www.steak-restaurant-mominoki.com/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7176,
+          "field": "hours",
+          "before": "営業時間確認中",
+          "after": "水〜土12:00〜14:00（LO14:00）、水〜日17:30〜20:00（LO20:00）",
+          "source_url": "https://www.steak-restaurant-mominoki.com/about",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7176,
+          "field": "closed",
+          "before": "定休日確認中",
+          "after": "月曜（祝日営業）、火曜、日曜ランチ休み",
+          "source_url": "https://www.steak-restaurant-mominoki.com/about",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7176,
+          "field": "reservation",
+          "before": null,
+          "after": {
+            "method": "電話",
+            "takeout": "当日まで要予約、店頭受取のみ（予約状況により受付不可の場合あり）"
+          },
+          "source_url": "https://www.steak-restaurant-mominoki.com/",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 7253,
+      "name": "レストインろくめいかん",
+      "changes": [
+        {
+          "store_id": 7253,
+          "field": "phone",
+          "before": "",
+          "after": "0979-55-2027",
+          "source_url": "https://page.line.me/431adkmb",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7253,
+          "field": "sns",
+          "before": null,
+          "after": {
+            "line": "https://page.line.me/431adkmb",
+            "facebook": "https://www.facebook.com/soba.shinyabkei/"
+          },
+          "source_url": "https://page.line.me/431adkmb",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7253,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "spaces": 20,
+            "large_vehicle": true
+          },
+          "source_url": "https://nakatsuyaba.com/pages/251/",
+          "checked_on": "2027-01-01",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 7253,
+          "field": "services",
+          "before": null,
+          "after": {
+            "non_smoking": "全席禁煙"
+          },
+          "source_url": "https://page.line.me/431adkmb",
+          "checked_on": "2027-01-01",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    }
+  ]
+}
