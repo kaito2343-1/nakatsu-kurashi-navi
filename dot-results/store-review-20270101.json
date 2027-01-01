@@ -1,0 +1,109 @@
+{
+  "sha256": "310cbddc13501030eb4557d654b3eed0688df30cfa3a7bf399a40bcbce4698b6",
+  "checked_on": "2027-01-01",
+  "results": [
+    {
+      "store_id": 2058,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 2059,
+      "field": "special",
+      "status": "manual",
+      "priority": "urgent"
+    },
+    {
+      "store_id": 2059,
+      "field": "reservation",
+      "status": "manual"
+    },
+    {
+      "store_id": 2066,
+      "field": "special",
+      "status": "manual",
+      "priority": "urgent"
+    },
+    {
+      "store_id": 2066,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 2066,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2067,
+      "field": "special",
+      "status": "manual",
+      "priority": "urgent"
+    },
+    {
+      "store_id": 2067,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 7131,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 7131,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 7137,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 7176,
+      "field": "officialUrl",
+      "status": "manual"
+    },
+    {
+      "store_id": 7176,
+      "field": "phone",
+      "status": "manual"
+    },
+    {
+      "store_id": 7176,
+      "field": "hours",
+      "status": "manual"
+    },
+    {
+      "store_id": 7176,
+      "field": "closed",
+      "status": "manual"
+    },
+    {
+      "store_id": 7176,
+      "field": "reservation",
+      "status": "manual"
+    },
+    {
+      "store_id": 7253,
+      "field": "phone",
+      "status": "manual"
+    },
+    {
+      "store_id": 7253,
+      "field": "sns",
+      "status": "manual"
+    },
+    {
+      "store_id": 7253,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 7253,
+      "field": "services",
+      "status": "manual"
+    }
+  ]
+}
