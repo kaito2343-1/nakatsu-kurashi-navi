@@ -1,0 +1,87 @@
+{
+  "sha256": "35c8f386d6716af91d2bc02516d7951e9bd72678f0b4b60e07ca8cf6f1d0b81f",
+  "checked_on": "2027-01-02",
+  "results": [
+    {
+      "store_id": 2015,
+      "field": "payment",
+      "status": "manual"
+    },
+    {
+      "store_id": 2029,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2043,
+      "field": "payment",
+      "status": "manual"
+    },
+    {
+      "store_id": 2043,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 4003,
+      "field": "payment",
+      "status": "manual"
+    },
+    {
+      "store_id": 4003,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 4003,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 4087,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 5081,
+      "field": "special",
+      "status": "manual",
+      "priority": "urgent"
+    },
+    {
+      "store_id": 5081,
+      "field": "payment",
+      "status": "manual"
+    },
+    {
+      "store_id": 5081,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2006,
+      "field": "payment",
+      "status": "manual"
+    },
+    {
+      "store_id": 2006,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2013,
+      "field": "parking",
+      "status": "manual"
+    },
+    {
+      "store_id": 2013,
+      "field": "services",
+      "status": "manual"
+    },
+    {
+      "store_id": 2027,
+      "field": "address",
+      "status": "manual"
+    }
+  ]
+}
