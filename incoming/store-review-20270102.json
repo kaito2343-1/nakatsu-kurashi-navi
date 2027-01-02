@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0",
+  "task": "daily_store_review",
+  "checked_on": "2027-01-02",
+  "results": [
+    {
+      "store_id": 2015,
+      "name": "ほっともっと 中津中央町店",
+      "changes": [
+        {
+          "store_id": 2015,
+          "field": "payment",
+          "before": null,
+          "after": {
+            "cash": true,
+            "cards": [
+              "Visa",
+              "Mastercard",
+              "JCB",
+              "American Express",
+              "Diners Club",
+              "Discover",
+              "銀聯"
+            ],
+            "e_money": [
+              "iD",
+              "QUICPay",
+              "nanaco",
+              "WAON",
+              "楽天Edy",
+              "交通系IC（PiTaPa不可）"
+            ],
+            "qr": [
+              "PayPay",
+              "d払い",
+              "au PAY",
+              "楽天ペイ",
+              "メルペイ",
+              "Alipay",
+              "WeChat Pay",
+              "Smart Code",
+              "ゆうちょPay",
+              "銀行Pay"
+            ]
+          },
+          "source_url": "https://store.hottomotto.com/b/hottomotto/info/64108/",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2029,
+      "name": "ミスタードーナツ ゆめタウン中津ショップ",
+      "changes": [
+        {
+          "store_id": 2029,
+          "field": "services",
+          "before": null,
+          "after": {
+            "non_smoking": "全席禁煙",
+            "飲茶": true,
+            "ドーナツビュッフェ": false,
+            "ドーナツポップつめ放題": false
+          },
+          "source_url": "https://md.mapion.co.jp/b/misterdonut/info/1295/",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2043,
+      "name": "ダイソー イオンモール三光店",
+      "changes": [
+        {
+          "store_id": 2043,
+          "field": "payment",
+          "before": null,
+          "after": [
+            "イオンクレジット",
+            "電子マネー",
+            "PayPay",
+            "WAON"
+          ],
+          "source_url": "https://www.daiso-sangyo.co.jp/shop/detail/008185",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2043,
+          "field": "services",
+          "before": null,
+          "after": {
+            "floor": "イオンモール三光1階",
+            "store_size": "大型店"
+          },
+          "source_url": "https://www.daiso-sangyo.co.jp/shop/detail/008185",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 4003,
+      "name": "はま寿司 中津店",
+      "changes": [
+        {
+          "store_id": 4003,
+          "field": "payment",
+          "before": null,
+          "after": {
+            "cards": true,
+            "shareholder_vouchers": true,
+            "points": [
+              "Vポイント",
+              "楽天ポイント",
+              "dポイント"
+            ],
+            "cashless": [
+              "交通系IC",
+              "楽天Edy",
+              "iD",
+              "QUICPay",
+              "PayPay",
+              "メルペイ",
+              "au PAY",
+              "d払い",
+              "楽天ペイ",
+              "J-Coin Pay",
+              "Bank Pay",
+              "AEON Pay",
+              "Alipay+",
+              "JCB PREMO",
+              "銀聯QR",
+              "WeChatPay",
+              "Smart Code"
+            ]
+          },
+          "source_url": "https://maps.hama-sushi.co.jp/jp/detail/6151.html",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 4003,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true
+          },
+          "source_url": "https://maps.hama-sushi.co.jp/jp/detail/6151.html",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 4003,
+          "field": "services",
+          "before": null,
+          "after": {
+            "non_smoking": true,
+            "baby_seat": true,
+            "counter": true,
+            "wheelchair_seat": true,
+            "accessible_toilet": true,
+            "AED": true,
+            "delivery": "Uber Eats（サービスの営業時間別）",
+            "lane": "ストレートレーン"
+          },
+          "source_url": "https://maps.hama-sushi.co.jp/jp/detail/6151.html",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 4087,
+      "name": "薦神社",
+      "changes": [
+        {
+          "store_id": 4087,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "spaces": 80,
+            "free": true
+          },
+          "source_url": "https://nakatsuyaba.com/pages/201/",
+          "checked_on": "2027-01-02",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 5081,
+      "name": "ラフィネ ゆめタウン中津店",
+      "changes": [
+        {
+          "store_id": 5081,
+          "field": "special",
+          "before": null,
+          "after": {
+            "from": "2027-01-02",
+            "to": "2027-01-04",
+            "days": {
+              "2027-01-02": "10:00〜20:00",
+              "2027-01-03": "10:00〜20:00",
+              "2027-01-04": "10:00〜19:00"
+            },
+            "note": "公式年末年始一覧p5。1/4は通常19:30より30分早い。通常時間は変更しない。"
+          },
+          "source_url": "https://www.bodywork.co.jp/static/data/holidays/26-27newyear_holidays13.pdf#page=5",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 5081,
+          "field": "payment",
+          "before": null,
+          "after": [
+            "クレジットカード",
+            "ゆめか"
+          ],
+          "source_url": "https://www.bodywork.co.jp/search/detail/600122/",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 5081,
+          "field": "services",
+          "before": null,
+          "after": {
+            "floor": "ゆめタウン中津3階",
+            "予約": "公式WEB予約可",
+            "着替え": "有料レンタル",
+            "プロヴァンスバス": true
+          },
+          "source_url": "https://www.bodywork.co.jp/search/detail/600122/",
+          "checked_on": "2027-01-02",
+          "confidence": "high",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2006,
+      "name": "ガスト 中津店",
+      "changes": [
+        {
+          "store_id": 2006,
+          "field": "payment",
+          "before": null,
+          "after": {
+            "cards": [
+              "Visa",
+              "Mastercard",
+              "JCB",
+              "American Express",
+              "Diners Club",
+              "銀聯",
+              "Discover",
+              "JCB PREMO"
+            ],
+            "e_money": [
+              "iD",
+              "QUICPay+",
+              "楽天Edy",
+              "交通系IC",
+              "WAON"
+            ]
+          },
+          "source_url": "https://store-info.skylark.co.jp/gusto/map/011686/",
+          "checked_on": "2027-01-02",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2006,
+          "field": "services",
+          "before": null,
+          "after": {
+            "morning_menu": false,
+            "kara_yoshi": true
+          },
+          "source_url": "https://store-info.skylark.co.jp/gusto/map/011686/",
+          "checked_on": "2027-01-02",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2013,
+      "name": "CoCo壱番屋 大分中津店",
+      "changes": [
+        {
+          "store_id": 2013,
+          "field": "parking",
+          "before": null,
+          "after": {
+            "available": true,
+            "shared": true
+          },
+          "source_url": "https://tenpo.ichibanya.co.jp/map/2153/",
+          "checked_on": "2027-01-02",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        },
+        {
+          "store_id": 2013,
+          "field": "services",
+          "before": null,
+          "after": {
+            "seats": 45,
+            "takeout_mobile_order": true
+          },
+          "source_url": "https://tenpo.ichibanya.co.jp/map/2153/",
+          "checked_on": "2027-01-02",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    },
+    {
+      "store_id": 2027,
+      "name": "モスバーガー 中津如水店",
+      "changes": [
+        {
+          "store_id": 2027,
+          "field": "address",
+          "before": "住所確認中",
+          "after": "大分県中津市大字下池永861-1",
+          "source_url": "https://kosodatenotane.jp/spots/detail/3be67447-1513-40ff-92c8-fddcbc7416f4",
+          "checked_on": "2027-01-02",
+          "confidence": "medium",
+          "scope": "store",
+          "apply": "manual_review"
+        }
+      ]
+    }
+  ]
+}
